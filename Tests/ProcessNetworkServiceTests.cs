@@ -206,6 +206,41 @@ public class ProcessNetworkServiceTests
     }
 
     [Fact]
+    public void MainViewModel_OpenAboutCommand_FiresRequestEvent()
+    {
+        var fakeNet = new FakeNetworkService();
+        var fakeSettings = new FakeSettingsService();
+        var fakePing = new FakePingService();
+        var fakeAuto = new FakeAutoStartService();
+        var fakeProc = new FakeProcessNetworkService();
+
+        var vm = new MainViewModel(fakeNet, fakeSettings, fakePing, fakeAuto, fakeProc);
+        bool fired = false;
+        vm.RequestOpenAbout += () => fired = true;
+
+        vm.OpenAboutCommand.Execute(null);
+
+        Assert.True(fired);
+    }
+
+    [Fact]
+    public void MainViewModel_VersionAndDeveloperMetadata_MatchesSpecification()
+    {
+        var fakeNet = new FakeNetworkService();
+        var fakeSettings = new FakeSettingsService();
+        var fakePing = new FakePingService();
+        var fakeAuto = new FakeAutoStartService();
+        var fakeProc = new FakeProcessNetworkService();
+
+        var vm = new MainViewModel(fakeNet, fakeSettings, fakePing, fakeAuto, fakeProc);
+
+        Assert.Equal("2.0.0", vm.AppVersion);
+        Assert.Equal("Lex", vm.DeveloperName);
+        Assert.Equal("https://github.com/iamlexxx/InternetMeter", vm.RepositoryUrl);
+        Assert.Equal("https://github.com/iamlexxx/InternetMeter", Views.AboutWindow.GitHubRepositoryUrl);
+    }
+
+    [Fact]
     public void ProcessTrafficInfo_PropertiesAndFormatting()
     {
         var item = new ProcessTrafficInfo

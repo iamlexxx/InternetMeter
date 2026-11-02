@@ -467,6 +467,7 @@
                 <Separator/>
                 <MenuItem Header="Start with Windows" IsCheckable="True" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
                 <Separator/>
+                <MenuItem Header="About InternetMeter..." Command="{Binding OpenAboutCommand}"/>
                 <MenuItem Header="Reset Position" Command="{Binding ResetPositionCommand}"/>
                 <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
             </ContextMenu>

@@ -1,17 +1,17 @@
-# Graph Report - InternetMeter  (2026-10-29)
+# Graph Report - InternetMeter  (2026-11-02)
 
 ## Corpus Check
-- 197 files · ~269,294 words
+- 199 files · ~270,738 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 55 file(s) not represented in the graph (top: .csv 53, (none) 2)
 
 ## Summary
-- 3975 nodes · 6170 edges · 203 communities (172 shown, 31 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 461 edges (avg confidence: 0.8)
+- 4000 nodes · 6223 edges · 187 communities (159 shown, 28 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 463 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `429f049e`
+- Built from commit: `e3675efe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - gray
 - design_system.py
 - cip/generate.py
-- card
+- button
 - Window
 - slide_search_core.py
 - Tailwind CSS Utility Reference
@@ -63,23 +63,23 @@
 - ui-visual-validator/SKILL.md
 - generate-slide.py
 - ModernDarkMenuRenderer
-- test_style_taxonomy.py
+- test_design_system_mode.py
 - Routing by Task Type
-- NetworkService
-- csv
+- IReadOnlyList
+- json
 - shadcn/ui Theming & Customization
 - TestTailwindConfigGenerator
 - AppSettings
 - Asset Organization Guide
 - Primary Color Meanings
 - Core Logo Types
-- IReadOnlyList
+- test_data_contracts.py
 - Workflow
 - 3. Logo Usage
 - Brand Consistency Checklist
 - CIP Mockup Prompt Engineering
 - Color Semantics
-- .OnStartup
+- test_core_data_quality.py
 - ThemeTokens
 - .GetRecords
 - Design Principles
@@ -101,7 +101,6 @@
 - Layout Patterns
 - Tailwind Integration
 - Layout Patterns
-- TailwindConfigGenerator
 - TestWebStackFreshness
 - InternetMeter.Models
 - update.md
@@ -117,14 +116,14 @@
 - embed-tokens.cjs
 - validate-tokens.cjs
 - MainWindow
-- TestSearchDomains
-- QuotaAlertLevel
+- read_rows
+- _select_palette_for_mode
 - Core Visual Elements
 - inject-brand-context.cjs
 - CIP Design Style Guide
-- .EnsureWithinWorkingArea
+- MainWindow
 - DataCapConfigViewModel
-- logo/search.py
+- TestSearchDomains
 - sync-brand-to-tokens.cjs
 - Brand
 - Slide Strategies
@@ -132,15 +131,17 @@
 - generate-tokens.cjs
 - duration
 - Slide Strategies
+- .test_full_configuration_typescript
 - InternetMeter.Tests.csproj
-- GhostModeTests
-- LatencyTier
+- Window
+- .generate
 - Instructions
 - Window
-- button
+- BandwidthSample
 - IPingService
 - Error Analysis and Resolution
 - NativeMethods
+- .validate_config
 - DarkColorTable
 - Error Tracking and Monitoring
 - Slides Reference
@@ -148,15 +149,16 @@
 - HTML Slide Template
 - Error Analysis and Resolution
 - Error Tracking and Monitoring
-- [1.0.1] — 2026-10-29
+- EqualityToBooleanConverter
 - Slides
 - TestBm25CoreBehavior
 - cip/core.py
-- input
+- TestStyleTaxonomy
 - Changelog
 - IProcessNetworkService
 - ProcessNetworkService
-- test_text_layout_resilience.py
+- csv
+- logo/search.py
 - Window
 - DesignSystemGenerator
 - radius
@@ -164,55 +166,40 @@
 - create.md
 - RollingHistoryService
 - BandwidthAnalyticsWindow
-- test_design_system_mode.py
+- _palette_is_dark
 - ProcessTrafficInfo
 - ITrafficJournalService
 - test_relevance_evaluator.py
-- DataCapServiceTests
-- PingService
 - DataCapQuotaInfo
+- PingService
+- QuotaAlertLevel
 - ProcessUsageRecord
 - Code Review Excellence
 - .PlotCanvas_MouseMove
 - Async Python Patterns
 - TrafficJournalService
 - Python Performance Optimization
-- Tab15mBtn
+- GraphCanvas
 - NetworkAdapterInfo
-- BandwidthSample
+- split_values
 - PART_Popup
 - InlineData
 - FakeProcessNetworkService
 - DownloadBrush
-- NetworkHealthTelemetry
-- CrosshairLine
-- $type
-- PingTelemetry
-- radius
-- lg
+- OpacityToBooleanConverter
+- ThemePalette
+- primary
+- secondary
 - .FormatSpeed
 - Border
-- padding-y
 - sm
-- none
-- OpacityToBooleanConverter
-- 16
 - xl
-- 1
-- 3
-- 8
-- destructive
-- destructive-foreground
-- muted
-- primary-foreground
-- ring
-- secondary-foreground
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainViewModel` - 176 edges
-2. `Window` - 115 edges
+1. `MainViewModel` - 182 edges
+2. `Window` - 116 edges
 3. `AppSettings` - 72 edges
-4. `MainWindow` - 68 edges
+4. `MainWindow` - 70 edges
 5. `BandwidthAnalyticsViewModel` - 61 edges
 6. `TailwindConfigGenerator` - 58 edges
 7. `Window` - 49 edges
@@ -221,21 +208,21 @@
 10. `TestTailwindConfigGenerator` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Fixed` --references--> `EqualityToBooleanConverter`  [INFERRED]
-  CHANGELOG.md → Converters/Converters.cs
 - `Added` --references--> `AppSettings`  [INFERRED]
   CHANGELOG.md → Models/AppSettings.cs
 - `Added` --references--> `RollingHistoryService`  [INFERRED]
   CHANGELOG.md → Services/RollingHistoryService.cs
 - `Added` --references--> `TrafficJournalService`  [INFERRED]
   CHANGELOG.md → Services/TrafficJournalService.cs
+- `Fixed` --references--> `EqualityToBooleanConverter`  [INFERRED]
+  CHANGELOG.md → Converters/Converters.cs
 - `Fixed` --references--> `InverseBooleanToVisibilityConverter`  [INFERRED]
   CHANGELOG.md → Converters/Converters.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (203 total, 31 thin omitted)
+## Communities (187 total, 28 thin omitted)
 
 ### Community 0 - "ShadcnInstaller"
 Cohesion: 0.05
@@ -246,8 +233,8 @@ Cohesion: 0.06
 Nodes (31): BM25, _contains_phrase(), detect_domain(), _domain_keywords(), _exact_match_diagnostic(), _exact_row_identity(), _exact_stack_identifier(), _file_signature() (+23 more)
 
 ### Community 2 - "validate_data.py"
-Cohesion: 0.06
-Nodes (44): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract() (+36 more)
+Cohesion: 0.09
+Nodes (33): TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract(), _check_catalog_summary(), _check_chart_contract(), _check_color_contract(), _check_core_data_contract() (+25 more)
 
 ### Community 3 - "gray"
 Cohesion: 0.05
@@ -261,13 +248,13 @@ Nodes (17): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_markdo
 Cohesion: 0.19
 Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
-### Community 6 - "card"
-Cohesion: 0.20
-Nodes (12): $type, $value, bg, bg, padding, shadow, card, bg (+4 more)
+### Community 6 - "button"
+Cohesion: 0.06
+Nodes (45): $type, $value, $type, $value, bg, fg, font-size, hover-bg (+37 more)
 
 ### Community 7 - "Window"
 Cohesion: 0.03
-Nodes (77): AlwaysOnTop, BufferbloatColorHex, BufferbloatStatusText, ConnColorConv, EqualityToBool, InverseBoolToVis, OpacityToBool, CurrentOpacity (+69 more)
+Nodes (76): AlwaysOnTop, BufferbloatColorHex, BufferbloatStatusText, ConnColorConv, EqualityToBool, InverseBoolToVis, OpacityToBool, CurrentOpacity (+68 more)
 
 ### Community 8 - "slide_search_core.py"
 Cohesion: 0.08
@@ -310,16 +297,16 @@ Cohesion: 0.06
 Nodes (34): Accessibility, Available Domains, Available Stacks, Common Rules for Professional UI, Common Sticking Points, Example Workflow, How to Use This Skill, Icons & Visual Elements (+26 more)
 
 ### Community 18 - "spacing"
-Cohesion: 0.09
-Nodes (22): $type, $value, $type, $value, $type, $value, $type, $value (+14 more)
+Cohesion: 0.06
+Nodes (34): $type, $value, $type, $value, $type, $value, $type, $value (+26 more)
 
 ### Community 19 - "MainViewModel"
 Cohesion: 0.02
-Nodes (98): MainViewModel, AccentGlowBrush, AccentGlowHex, Adapters, AlwaysOnTop, BufferbloatColorHex, BufferbloatStatusText, CardBackgroundBrush (+90 more)
+Nodes (102): MainViewModel, AccentGlowBrush, AccentGlowHex, Adapters, AlwaysOnTop, AppVersion, BufferbloatColorHex, BufferbloatStatusText (+94 more)
 
 ### Community 20 - "re"
 Cohesion: 0.11
-Nodes (13): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+5 more)
+Nodes (14): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+6 more)
 
 ### Community 21 - "Form & Input Components"
 Cohesion: 0.06
@@ -342,8 +329,8 @@ Cohesion: 0.07
 Nodes (28): Absolute Don'ts, Approved Backgrounds, Before Using Logo, Clear Space, Co-branding, Color Rules, Color Usage, Color Variants (+20 more)
 
 ### Community 26 - "pathlib"
-Cohesion: 0.08
-Nodes (10): test_sync_parses_bundled_starter_template(), format_brief(), format_results(), main(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation() (+2 more)
+Cohesion: 0.10
+Nodes (8): test_sync_parses_bundled_starter_template(), format_brief(), format_results(), main(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation()
 
 ### Community 27 - "Component Specifications"
 Cohesion: 0.07
@@ -358,8 +345,8 @@ Cohesion: 0.07
 Nodes (28): Accordion, Alert, ARIA Labels, Checkbox and Radio, Color Contrast, Command Palette Navigation, Component-Specific Patterns, Dialog/Modal Navigation (+20 more)
 
 ### Community 30 - "AutoStartService"
-Cohesion: 0.09
-Nodes (5): AutoStartService, IAutoStartService, AutoStartServiceTests, FakeAutoStartService, FakeAutoStartService
+Cohesion: 0.08
+Nodes (5): AutoStartService, IAutoStartService, FakeAutoStartService, FakeAutoStartService, GhostModeTests
 
 ### Community 31 - "Asset Approval Checklist"
 Cohesion: 0.08
@@ -382,8 +369,8 @@ Cohesion: 0.08
 Nodes (24): Accessibility, Accessibility Requirements, ARIA States, Color Contrast, Color Variants, Disabled States, Error Messages, Error States (+16 more)
 
 ### Community 36 - "color"
-Cohesion: 0.11
-Nodes (19): $type, $value, background, foreground, muted-foreground, primary, primary-hover, secondary (+11 more)
+Cohesion: 0.06
+Nodes (31): $type, $value, background, destructive, destructive-foreground, foreground, muted, muted-foreground (+23 more)
 
 ### Community 37 - "UI Styling Skill"
 Cohesion: 0.08
@@ -399,7 +386,7 @@ Nodes (23): Art Direction Styles (Reuse from Banner), Color & Contrast, Design B
 
 ### Community 40 - "design-tokens-starter.json"
 Cohesion: 0.15
-Nodes (12): component, $type, $value, dark, semantic, $schema, $type, $value (+4 more)
+Nodes (12): $type, $value, dark, semantic, primitive, $schema, $type, $value (+4 more)
 
 ### Community 41 - "Capabilities"
 Cohesion: 0.09
@@ -419,30 +406,30 @@ Nodes (21): Accessibility Visual Verification, Advanced Validation Techniques, A
 
 ### Community 45 - "generate-slide.py"
 Cohesion: 0.13
-Nodes (11): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+3 more)
+Nodes (10): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+2 more)
 
-### Community 47 - "test_style_taxonomy.py"
-Cohesion: 0.10
-Nodes (6): _query_wants_dark(), _resolve_color_mode(), _style_is_dark_primary(), TestModeResolution, read_rows(), TestStyleTaxonomy
+### Community 47 - "test_design_system_mode.py"
+Cohesion: 0.14
+Nodes (6): _filter_anti_patterns_for_mode(), _query_wants_dark(), _resolve_color_mode(), _style_is_dark_primary(), TestAntiPatternGating, TestModeResolution
 
 ### Community 48 - "Routing by Task Type"
 Cohesion: 0.10
 Nodes (19): Banner Design Tasks, Brand Identity Tasks, Component Creation, Corporate Identity Program Tasks, Design Routing Guide, Design System Migration, Icon Design Tasks, Implementation Tasks (+11 more)
 
-### Community 49 - "NetworkService"
-Cohesion: 0.17
-Nodes (6): AdapterSnapshot, BytesReceived, BytesSent, TimestampStopwatchTicks, NetworkService, ServiceTests
+### Community 49 - "IReadOnlyList"
+Cohesion: 0.24
+Nodes (5): NetworkAdapterInfo, Description, Id, IsAllSources, Name
 
-### Community 50 - "csv"
-Cohesion: 0.07
-Nodes (11): generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url(), load_backgrounds_config(), load_brand_colors(), main() (+3 more)
+### Community 50 - "json"
+Cohesion: 0.16
+Nodes (9): generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url(), load_backgrounds_config(), load_brand_colors(), main() (+1 more)
 
 ### Community 51 - "shadcn/ui Theming & Customization"
 Cohesion: 0.10
 Nodes (19): Base Color Presets, Best Practices, Color Customization, Color Format, Component Customization, CSS Variable System, Customize Styles, Customize Variants (+11 more)
 
 ### Community 53 - "AppSettings"
-Cohesion: 0.04
+Cohesion: 0.05
 Nodes (47): AppSettings, AlwaysOnTop, BillingCycleResetDay, CompactLeft, CompactTop, CriticalThresholdPercent, DataCapEnabled, DataCapGigabytes (+39 more)
 
 ### Community 54 - "Asset Organization Guide"
@@ -457,9 +444,9 @@ Nodes (18): Accessibility Considerations, Analogous, Black, Blue, Color Combinat
 Cohesion: 0.11
 Nodes (18): 1. Wordmark (Logotype), 2. Lettermark (Monogram), 3. Pictorial Mark (Brand Mark), 4. Abstract Mark, 5. Mascot, 6. Emblem, 7. Combination Mark, Aesthetic Styles (+10 more)
 
-### Community 57 - "IReadOnlyList"
-Cohesion: 0.24
-Nodes (5): NetworkAdapterInfo, Description, Id, IsAllSources, Name
+### Community 57 - "test_data_contracts.py"
+Cohesion: 0.21
+Nodes (5): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), _check_reasoning_contract()
 
 ### Community 58 - "Workflow"
 Cohesion: 0.11
@@ -480,6 +467,10 @@ Nodes (17): Apparel (Polo/T-Shirt), Base Prompt Structure, Business Card, CIP Mo
 ### Community 62 - "Color Semantics"
 Cohesion: 0.11
 Nodes (17): Accent, Applying Semantic Tokens, Background & Foreground, Border & Ring, Color Semantics, Dark Mode Overrides, Destructive, Interactive States (+9 more)
+
+### Community 63 - "test_core_data_quality.py"
+Cohesion: 0.15
+Nodes (10): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _check_typography_contract(), _configured_font_names(), _declared_weights() (+2 more)
 
 ### Community 64 - "ThemeTokens"
 Cohesion: 0.12
@@ -526,12 +517,12 @@ Cohesion: 0.13
 Nodes (14): AIDA (Attention-Interest-Desire-Action), Before-After-Bridge, Contrast Patterns, Copywriting Formulas, Core Formulas, Cost of Inaction, FAB (Features-Advantages-Benefits), Formula-to-Slide Mapping (+6 more)
 
 ### Community 76 - "Fact"
-Cohesion: 0.16
-Nodes (10): ThemePalette, CyberpunkNeon, EmeraldSky, MonochromeStealth, SolarAmber, FakeAutoStartService, FakeNetworkService, FakeProcessNetworkService (+2 more)
+Cohesion: 0.22
+Nodes (8): SingleInstanceTests, FakeAutoStartService, FakeNetworkService, FakeProcessNetworkService, Journal, FakeSettingsService, CurrentSettings, ThemeCustomizerTests
 
 ### Community 78 - "InternetMeter 🌐⚡"
-Cohesion: 0.12
-Nodes (16): 1. 🎮 Gaming & VoIP Network Health Monitor, 2. 📊 Monthly Data Cap & Hotspot Quota Alerts, 3. 📈 Rolling 60-Minute Detailed Bandwidth Analytics Window, 4. 🔍 Process Network Inspector & Historical Journal, 5. 🎨 Designer Themes & Windows 11 Acrylic Blur, 6. 👻 Ghost Mode & Screen Edge Snapping, 🛠️ Architecture & Tech Stack, 🚀 Building & Running (+8 more)
+Cohesion: 0.11
+Nodes (17): 1. 🎮 Gaming & VoIP Network Health Monitor, 2. 📊 Monthly Data Cap & Hotspot Quota Alerts, 3. 📈 Rolling 60-Minute Detailed Bandwidth Analytics Window, 4. 🔍 Process Network Inspector & Historical Journal, 5. 🎨 Designer Themes & Windows 11 Acrylic Blur, 6. 👻 Ghost Mode & Screen Edge Snapping, 🛠️ Architecture & Tech Stack, 👤 Author & Developer (+9 more)
 
 ### Community 79 - "Banner Design - Multi-Format Creative Banner System"
 Cohesion: 0.14
@@ -582,12 +573,12 @@ Cohesion: 0.05
 Nodes (36): BandwidthAnalyticsViewModel, AccentGlowBrush, AverageRateSubtext, AverageRateText, CardBackgroundBrush, CardBorderBrush, CurrentSamples, CurrentTheme (+28 more)
 
 ### Community 95 - "Window"
-Cohesion: 0.09
-Nodes (25): FormattedTotal, FormattedTotalDownload, FormattedTotalUpload, IsActive, PercentageOfTotal, bd, ClearSearchBtn, EmptyStateText (+17 more)
+Cohesion: 0.08
+Nodes (27): FormattedTotal, FormattedTotalDownload, FormattedTotalUpload, IsActive, PercentageOfTotal, bd, ClearSearchBtn, EmptyStateText (+19 more)
 
 ### Community 96 - "CultureInfo"
-Cohesion: 0.20
-Nodes (5): ConnectionStatusColorConverter, EqualityToBooleanConverter, InverseBooleanToVisibilityConverter, MultiplyConverter, InternetMeter.Converters
+Cohesion: 0.23
+Nodes (4): ConnectionStatusColorConverter, InverseBooleanToVisibilityConverter, MultiplyConverter, InternetMeter.Converters
 
 ### Community 97 - "Instructions"
 Cohesion: 0.14
@@ -605,13 +596,13 @@ Nodes (8): args, fs, minimal, MINIMAL_TOKENS, path, projectRoot, tokensPath, wra
 Cohesion: 0.24
 Nodes (11): extensions, formatReport(), fs, getFiles(), main(), parseArgs(), path, patterns (+3 more)
 
-### Community 101 - "MainWindow"
-Cohesion: 0.08
-Nodes (5): AdaptersMenu, MainContextMenu, MainWindow, ContextMenu, MenuItem
+### Community 102 - "read_rows"
+Cohesion: 0.19
+Nodes (3): read_rows(), TestLandingAndStackContract, TestReasoningContract
 
-### Community 103 - "QuotaAlertLevel"
-Cohesion: 0.25
-Nodes (6): QuotaAlertLevel, Critical95, Exceeded100, Normal, Warning80, QuotaAlertNotification
+### Community 103 - "_select_palette_for_mode"
+Cohesion: 0.22
+Nodes (4): _contrast_ratio(), _derive_dark_palette(), _select_palette_for_mode(), TestPaletteSelection
 
 ### Community 104 - "Core Visual Elements"
 Cohesion: 0.18
@@ -625,9 +616,13 @@ Nodes (10): extractColorsFromTable(), extractCoreAttributes(), extractHexColors(
 Cohesion: 0.18
 Nodes (10): Bold Dynamic, CIP Design Style Guide, Classic Traditional, Color Psychology, Corporate Minimal, Fresh Modern, Luxury Premium, Modern Tech (+2 more)
 
+### Community 107 - "MainWindow"
+Cohesion: 0.08
+Nodes (4): Fixed, MainContextMenu, MainWindow, ContextMenu
+
 ### Community 108 - "DataCapConfigViewModel"
-Cohesion: 0.09
-Nodes (15): IDataCapService, CurrentQuota, DataCapConfigViewModel, BillingCyclePreviewText, BillingCycleResetDay, CancelCommand, CriticalThresholdPercent, DataCapGigabytes (+7 more)
+Cohesion: 0.10
+Nodes (13): DataCapConfigViewModel, BillingCyclePreviewText, BillingCycleResetDay, CancelCommand, CriticalThresholdPercent, DataCapGigabytes, EnableToastNotifications, IsEnabled (+5 more)
 
 ### Community 110 - "sync-brand-to-tokens.cjs"
 Cohesion: 0.29
@@ -661,25 +656,21 @@ Nodes (9): Common Structures, Duarte Sparkline Pattern, Matching Strategy to Con
 Cohesion: 0.20
 Nodes (8): net8.0-windows, Microsoft.NET.Sdk, coverlet.collector (6.0.0), Microsoft.NET.Test.Sdk (17.8.0), xunit (2.5.3), xunit.runner.visualstudio (2.5.3), net8.0-windows, Microsoft.NET.Sdk
 
-### Community 120 - "GhostModeTests"
-Cohesion: 0.38
-Nodes (3): FakeSettingsService, CurrentSettings, GhostModeTests
-
-### Community 121 - "LatencyTier"
-Cohesion: 0.40
-Nodes (5): LatencyTier, Critical, Moderate, Offline, Optimal
+### Community 120 - "Window"
+Cohesion: 0.21
+Nodes (8): bd, Bg, PART_Track, Window, AboutWindow, Border, Grid, Track
 
 ### Community 122 - "Instructions"
 Cohesion: 0.17
 Nodes (11): 1. Error Tracking Analysis, 2. Error Tracking Service Integration, 3. Structured Logging Implementation, 4. Error Alerting Configuration, 5. Error Grouping and Deduplication, 6. Performance Impact Tracking, 7. Error Recovery Strategies, 8. Error Dashboard (+3 more)
 
 ### Community 123 - "Window"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (16): BillingCyclePreviewText, BillingCycleResetDay, CancelCommand, CriticalThresholdPercent, EnableToastNotifications, IsEnabled, ResetAlertsCommand, SaveCommand (+8 more)
 
-### Community 124 - "button"
-Cohesion: 0.20
-Nodes (10): fg, font-size, hover-bg, button, $type, $value, $type, $value (+2 more)
+### Community 124 - "BandwidthSample"
+Cohesion: 0.24
+Nodes (4): BandwidthSample, IRollingHistoryService, Capacity, Count
 
 ### Community 125 - "IPingService"
 Cohesion: 0.07
@@ -690,8 +681,8 @@ Cohesion: 0.22
 Nodes (8): Context, Do not use this skill when, Error Analysis and Resolution, Instructions, Requirements, Resources, Safety, Use this skill when
 
 ### Community 127 - "NativeMethods"
-Cohesion: 0.13
-Nodes (8): DWM_SYSTEMBACKDROP_TYPE, DWMSBT_AUTO, DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TABBEDWINDOW, DWMSBT_TRANSIENTWINDOW, IO_COUNTERS, NativeMethods
+Cohesion: 0.10
+Nodes (10): [1.1.1] — 2026-10-29, Added, DWM_SYSTEMBACKDROP_TYPE, DWMSBT_AUTO, DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TABBEDWINDOW, DWMSBT_TRANSIENTWINDOW (+2 more)
 
 ### Community 130 - "DarkColorTable"
 Cohesion: 0.11
@@ -721,9 +712,9 @@ Nodes (8): Context, Do not use this skill when, Error Analysis and Resolution, I
 Cohesion: 0.22
 Nodes (8): Context, Do not use this skill when, Error Tracking and Monitoring, Instructions, Output Format, Requirements, Resources, Use this skill when
 
-### Community 138 - "[1.0.1] — 2026-10-29"
-Cohesion: 0.67
-Nodes (3): [1.0.1] — 2026-10-29, Added, Fixed
+### Community 138 - "EqualityToBooleanConverter"
+Cohesion: 0.33
+Nodes (4): [1.0.1] — 2026-10-29, Added, Fixed, EqualityToBooleanConverter
 
 ### Community 139 - "Slides"
 Cohesion: 0.33
@@ -733,45 +724,41 @@ Nodes (5): References (Knowledge Base), Routing, Slides, Subcommands, When to Us
 Cohesion: 0.06
 Nodes (13): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), BM25 (+5 more)
 
-### Community 142 - "input"
-Cohesion: 0.29
-Nodes (8): padding-x, input, $type, $value, focus-ring, padding-x, $type, $value
-
 ### Community 143 - "Changelog"
 Cohesion: 0.06
-Nodes (31): [1.0.0] — 2026-10-29, [1.0.2] — 2026-10-29, [1.1.0] — 2026-10-29, [1.1.1] — 2026-10-29, [1.1.2] — 2026-10-29, [1.2.0] — 2026-10-29, [1.3.0] — 2026-10-29, [1.4.0] — 2026-10-29 (+23 more)
+Nodes (31): [1.0.0] — 2026-10-29, [1.0.2] — 2026-10-29, [1.1.0] — 2026-10-29, [1.1.2] — 2026-10-29, [1.2.0] — 2026-10-29, [1.3.0] — 2026-10-29, [1.4.0] — 2026-10-29, [1.5.0] — 2026-10-29 (+23 more)
 
 ### Community 144 - "IProcessNetworkService"
 Cohesion: 0.14
-Nodes (7): IProcessNetworkService, Journal, CompactModeTests, FakeAutoStartService, FakeNetworkService, FakeProcessNetworkService, Journal
+Nodes (5): IProcessNetworkService, Journal, CompactModeTests, FakeProcessNetworkService, Journal
 
 ### Community 145 - "ProcessNetworkService"
 Cohesion: 0.23
 Nodes (5): CachedMetadata, ProcessCandidate, ProcessNetworkService, Journal, ProcessSnapshot
 
-### Community 146 - "test_text_layout_resilience.py"
-Cohesion: 0.18
-Nodes (3): read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
+### Community 146 - "csv"
+Cohesion: 0.07
+Nodes (6): _rows(), TestNativeDesktopStackFreshness, read_rows(), read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
 
 ### Community 148 - "Window"
 Cohesion: 0.08
 Nodes (28): ActualHeight, ActualWidth, AverageRateSubtext, AverageRateText, ExportCsvCommand, PeakDownloadSubtext, PeakDownloadText, PeakUploadSubtext (+20 more)
 
-### Community 149 - "DesignSystemGenerator"
-Cohesion: 0.06
-Nodes (12): DesignSystemGenerator, apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows(), split_values() (+4 more)
-
 ### Community 150 - "radius"
-Cohesion: 0.19
-Nodes (14): $type, $value, $type, $value, $type, $value, primitive, radius (+6 more)
+Cohesion: 0.13
+Nodes (22): $type, $value, lg, $type, $value, $type, $value, $type (+14 more)
 
 ### Community 153 - "RollingHistoryService"
 Cohesion: 0.35
 Nodes (4): RollingHistoryService, Capacity, Count, RollingHistoryServiceTests
 
-### Community 155 - "test_design_system_mode.py"
-Cohesion: 0.09
-Nodes (10): _contrast_ratio(), _derive_dark_palette(), _filter_anti_patterns_for_mode(), _palette_is_dark(), _relative_luminance(), _select_palette_for_mode(), TestAntiPatternGating, TestEndToEndCoherence (+2 more)
+### Community 154 - "BandwidthAnalyticsWindow"
+Cohesion: 0.19
+Nodes (5): Tab15mBtn, Tab30mBtn, Tab60mBtn, BandwidthAnalyticsWindow, Button
+
+### Community 155 - "_palette_is_dark"
+Cohesion: 0.18
+Nodes (4): _palette_is_dark(), _relative_luminance(), TestEndToEndCoherence, TestLuminance
 
 ### Community 156 - "ProcessTrafficInfo"
 Cohesion: 0.09
@@ -785,17 +772,17 @@ Nodes (5): ITrafficJournalService, MockJournalService, DlToReturn, RecordsToRetu
 Cohesion: 0.11
 Nodes (3): TestFixtureValidation, TestMetricMath, TestThresholdGate
 
-### Community 159 - "DataCapServiceTests"
-Cohesion: 0.17
-Nodes (5): DataCapService, CurrentQuota, DataCapServiceTests, FakeAutoStartService, SingleInstanceTests
+### Community 159 - "DataCapQuotaInfo"
+Cohesion: 0.07
+Nodes (23): DataCapQuotaInfo, AlertLevel, CapBytes, CycleEndUtc, CycleStartUtc, DaysRemainingInCycle, FormattedCap, FormattedRemaining (+15 more)
 
 ### Community 160 - "PingService"
-Cohesion: 0.20
-Nodes (4): PingService, CurrentHealth, IsRunning, NetworkHealthTests
+Cohesion: 0.06
+Nodes (22): Application, App, LatencyTier, Critical, Moderate, Offline, Optimal, PingTelemetry (+14 more)
 
-### Community 161 - "DataCapQuotaInfo"
-Cohesion: 0.12
-Nodes (17): DataCapQuotaInfo, AlertLevel, CapBytes, CycleEndUtc, CycleStartUtc, DaysRemainingInCycle, FormattedCap, FormattedRemaining (+9 more)
+### Community 161 - "QuotaAlertLevel"
+Cohesion: 0.25
+Nodes (6): QuotaAlertLevel, Critical95, Exceeded100, Normal, Warning80, QuotaAlertNotification
 
 ### Community 163 - "ProcessUsageRecord"
 Cohesion: 0.10
@@ -806,7 +793,7 @@ Cohesion: 0.29
 Nodes (6): Code Review Excellence, Do not use this skill when, Instructions, Output Format, Resources, Use this skill when
 
 ### Community 165 - ".PlotCanvas_MouseMove"
-Cohesion: 0.28
+Cohesion: 0.24
 Nodes (6): bd, OuterCard, PlotBorder, TooltipBorder, CardBorderBrush, Border
 
 ### Community 166 - "Async Python Patterns"
@@ -821,127 +808,75 @@ Nodes (8): ThemeManager, HistoryStorageModel, Days, Version, ProcessDailyUsage, 
 Cohesion: 0.33
 Nodes (5): Do not use this skill when, Instructions, Python Performance Optimization, Resources, Use this skill when
 
-### Community 169 - "Tab15mBtn"
-Cohesion: 0.50
-Nodes (4): Tab15mBtn, Tab30mBtn, Tab60mBtn, Button
-
 ### Community 170 - "NetworkAdapterInfo"
-Cohesion: 0.09
-Nodes (4): INetworkService, FakeNetworkService, FakeNetworkService, FakeNetworkService
+Cohesion: 0.06
+Nodes (11): INetworkService, AdapterSnapshot, BytesReceived, BytesSent, TimestampStopwatchTicks, NetworkService, FakeNetworkService, FakeNetworkService (+3 more)
 
-### Community 171 - "BandwidthSample"
-Cohesion: 0.21
-Nodes (4): BandwidthSample, IRollingHistoryService, Capacity, Count
+### Community 171 - "split_values"
+Cohesion: 0.47
+Nodes (3): split_values(), style_identities(), TestStyleIdentityContract
 
 ### Community 172 - "PART_Popup"
 Cohesion: 0.67
 Nodes (3): IsSubmenuOpen, PART_Popup, Popup
 
+### Community 174 - "InlineData"
+Cohesion: 0.24
+Nodes (3): AutoStartServiceTests, ConverterTests, UnitFormatterTests
+
 ### Community 175 - "FakeProcessNetworkService"
-Cohesion: 0.19
+Cohesion: 0.17
 Nodes (14): FakeAutoStartService, FakeNetworkService, FakePingService, CurrentHealth, IsRunning, FakeProcessNetworkService, Journal, LastSystemDeltaDl (+6 more)
 
 ### Community 176 - "DownloadBrush"
 Cohesion: 0.15
 Nodes (14): DownloadAreaBrush, UploadAreaBrush, DlDot, DownloadAreaPath, DownloadPath, TooltipDlText, TooltipUlText, UlDot (+6 more)
 
-### Community 177 - "NetworkHealthTelemetry"
-Cohesion: 0.14
-Nodes (9): NetworkGrade, A, APlus, B, C, D, F, NetworkHealthTelemetry (+1 more)
+### Community 177 - "OpacityToBooleanConverter"
+Cohesion: 0.40
+Nodes (3): [1.3.1] — 2026-10-29, Fixed, OpacityToBooleanConverter
 
-### Community 179 - "$type"
-Cohesion: 0.60
-Nodes (5): $type, $value, border, border, border
+### Community 178 - "ThemePalette"
+Cohesion: 0.40
+Nodes (5): ThemePalette, CyberpunkNeon, EmeraldSky, MonochromeStealth, SolarAmber
 
-### Community 183 - "radius"
-Cohesion: 0.60
-Nodes (5): radius, radius, radius, $type, $value
+### Community 179 - "primary"
+Cohesion: 0.67
+Nodes (3): primary, $type, $value
 
-### Community 184 - "lg"
-Cohesion: 0.60
-Nodes (5): lg, $type, $value, lg, lg
+### Community 180 - "secondary"
+Cohesion: 0.67
+Nodes (3): secondary, $type, $value
 
 ### Community 189 - "Border"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (20): CardBackgroundBrush, BoolToVis, DataCapHasAlertWarning, DataCapProgressBrush, IsDataCapEnabled, IsProcessInspectorExpanded, ShowPingLatency, Bg (+12 more)
-
-### Community 190 - "padding-y"
-Cohesion: 0.67
-Nodes (4): padding-y, padding-y, $type, $value
 
 ### Community 191 - "sm"
 Cohesion: 0.60
 Nodes (5): sm, sm, sm, $type, $value
 
-### Community 192 - "none"
-Cohesion: 0.67
-Nodes (4): $type, $value, none, none
-
-### Community 194 - "OpacityToBooleanConverter"
-Cohesion: 0.33
-Nodes (4): [1.3.1] — 2026-10-29, Fixed, OpacityToBooleanConverter, ConverterTests
-
-### Community 195 - "16"
-Cohesion: 0.67
-Nodes (3): $type, $value, 16
-
 ### Community 196 - "xl"
 Cohesion: 0.67
 Nodes (4): xl, xl, $type, $value
 
-### Community 197 - "1"
-Cohesion: 0.67
-Nodes (3): $type, $value, 1
-
-### Community 198 - "3"
-Cohesion: 0.67
-Nodes (3): $type, $value, 3
-
-### Community 199 - "8"
-Cohesion: 0.67
-Nodes (3): $type, $value, 8
-
-### Community 200 - "destructive"
-Cohesion: 0.67
-Nodes (3): destructive, $type, $value
-
-### Community 201 - "destructive-foreground"
-Cohesion: 0.67
-Nodes (3): destructive-foreground, $type, $value
-
-### Community 202 - "muted"
-Cohesion: 0.67
-Nodes (3): muted, $type, $value
-
-### Community 203 - "primary-foreground"
-Cohesion: 0.67
-Nodes (3): primary-foreground, $type, $value
-
-### Community 206 - "ring"
-Cohesion: 0.67
-Nodes (3): ring, $type, $value
-
-### Community 207 - "secondary-foreground"
-Cohesion: 0.67
-Nodes (3): secondary-foreground, $type, $value
-
 ## Knowledge Gaps
-- **467 isolated node(s):** `DWMSBT_AUTO`, `DWMSBT_NONE`, `DWMSBT_MAINWINDOW`, `DWMSBT_TRANSIENTWINDOW`, `DWMSBT_TABBEDWINDOW` (+462 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2218 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **475 isolated node(s):** `DWMSBT_AUTO`, `DWMSBT_NONE`, `DWMSBT_MAINWINDOW`, `DWMSBT_TRANSIENTWINDOW`, `DWMSBT_TABBEDWINDOW` (+470 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2230 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainViewModel` connect `MainViewModel` to `Window`, `Changelog`, `IProcessNetworkService`, `ProcessNetworkService`, `RollingHistoryService`, `BandwidthAnalyticsWindow`, `ProcessTrafficInfo`, `ITrafficJournalService`, `AutoStartService`, `DataCapServiceTests`, `PingService`, `DataCapQuotaInfo`, `.OnPropertyChanged`, `NetworkAdapterInfo`, `BandwidthSample`, `FakeProcessNetworkService`, `NetworkHealthTelemetry`, `AppSettings`, `IReadOnlyList`, `.FormatSpeed`, `Border`, `.OnStartup`, `ThemeTokens`, `Fact`, `.GeneratePoints`, `InternetMeter.Models`, `MainWindow`, `QuotaAlertLevel`, `.EnsureWithinWorkingArea`, `DataCapConfigViewModel`, `GhostModeTests`, `IPingService`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
-- **Are the 23 inferred relationships involving `MainViewModel` (e.g. with `.OnStartup()` and `Window`) actually correct?**
-  _`MainViewModel` has 23 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `MainViewModel` connect `MainViewModel` to `Window`, `Changelog`, `IProcessNetworkService`, `ProcessNetworkService`, `RollingHistoryService`, `BandwidthAnalyticsWindow`, `ProcessTrafficInfo`, `ITrafficJournalService`, `AutoStartService`, `DataCapQuotaInfo`, `PingService`, `QuotaAlertLevel`, `.OnPropertyChanged`, `NetworkAdapterInfo`, `FakeProcessNetworkService`, `IReadOnlyList`, `ThemePalette`, `AppSettings`, `.FormatSpeed`, `ThemeTokens`, `Fact`, `.GeneratePoints`, `InternetMeter.Models`, `MainWindow`, `MainWindow`, `DataCapConfigViewModel`, `BandwidthSample`, `IPingService`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Are the 25 inferred relationships involving `MainViewModel` (e.g. with `.OnStartup()` and `Window`) actually correct?**
+  _`MainViewModel` has 25 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `DWMSBT_AUTO`, `DWMSBT_NONE`, `DWMSBT_MAINWINDOW` to the rest of the system?**
-  _467 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _475 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ShadcnInstaller` be split into smaller, more focused modules?**
   _Cohesion score 0.053555750658472345 - nodes in this community are weakly interconnected._
-- **Why does `DataCapQuotaInfo` connect `DataCapQuotaInfo` to `.OnPropertyChanged`, `ProcessUsageRecord`, `QuotaAlertLevel`, `DataCapConfigViewModel`, `MainViewModel`, `DataCapServiceTests`?**
+- **Why does `DataCapQuotaInfo` connect `DataCapQuotaInfo` to `MainViewModel`, `QuotaAlertLevel`, `.OnPropertyChanged`, `ProcessUsageRecord`?**
   _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `AppSettings` (e.g. with `Added` and `.SettingsService_DefaultValuesAreSound()`) actually correct?**
   _`AppSettings` has 5 INFERRED edges - model-reasoned connections that need verification._

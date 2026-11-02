@@ -17,23 +17,6 @@ public partial class DataCapConfigWindow : Window
         DataContext = _viewModel;
 
         InitializeComponent();
-        Loaded += DataCapConfigWindow_Loaded;
-    }
-
-    private void DataCapConfigWindow_Loaded(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            if (hwnd != IntPtr.Zero)
-            {
-                NativeMethods.ApplySystemBackdrop(hwnd, NativeMethods.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW);
-            }
-        }
-        catch
-        {
-            // Pre-Windows 11 fallback
-        }
     }
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)

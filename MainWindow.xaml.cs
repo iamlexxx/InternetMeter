@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private Forms.NotifyIcon? _notifyIcon;
     private Views.UsageReportWindow? _reportWindow;
     private Views.BandwidthAnalyticsWindow? _analyticsWindow;
+    private Views.AboutWindow? _aboutWindow;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
         _viewModel.RequestOpenUsageReport += OpenUsageReport;
         _viewModel.RequestOpenAnalytics += OpenAnalyticsWindow;
         _viewModel.RequestOpenDataCapConfig += OpenDataCapConfig;
+        _viewModel.RequestOpenAbout += OpenAboutWindow;
         _viewModel.QuotaToastRequested += OnQuotaToastRequested;
         _viewModel.GhostModeChanged += OnGhostModeChanged;
         _viewModel.CompactModeToggled += OnCompactModeToggled;
@@ -390,7 +392,7 @@ public partial class MainWindow : Window
     {
         _notifyIcon = new Forms.NotifyIcon
         {
-            Text = "InternetMeter — Windows Traffic Monitor",
+            Text = "InternetMeter v2.0.0 — by Lex",
             Visible = true,
             Icon = GenerateTrayIcon()
         };
@@ -409,7 +411,7 @@ public partial class MainWindow : Window
         };
 
         var menuRenderer = new ModernDarkMenuRenderer();
-        var menuFont = new Font("Segoe UI", 9.25f, FontStyle.Regular);
+        var menuFont = new System.Drawing.Font("Segoe UI", 9.25f, System.Drawing.FontStyle.Regular);
 
         var trayMenu = new Forms.ContextMenuStrip
         {
@@ -641,6 +643,12 @@ public partial class MainWindow : Window
         };
         compactItem.Click += (s, e) => _viewModel.IsCompactMode = compactItem.Checked;
         trayMenu.Items.Add(compactItem);
+
+        var aboutItem = new Forms.ToolStripMenuItem("About InternetMeter...", null, (s, e) => OpenAboutWindow())
+        {
+            ForeColor = Color.FromArgb(248, 250, 252)
+        };
+        trayMenu.Items.Add(aboutItem);
 
         var resetItem = new Forms.ToolStripMenuItem("Reset Position", null, (s, e) => ResetToTopRight())
         {
@@ -910,6 +918,29 @@ public partial class MainWindow : Window
         });
     }
 
+    public void OpenAboutWindow()
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (_aboutWindow == null || !_aboutWindow.IsLoaded)
+            {
+                _aboutWindow = new Views.AboutWindow
+                {
+                    Owner = this
+                };
+                _aboutWindow.Show();
+            }
+            else
+            {
+                if (_aboutWindow.WindowState == WindowState.Minimized)
+                {
+                    _aboutWindow.WindowState = WindowState.Normal;
+                }
+                _aboutWindow.Activate();
+            }
+        });
+    }
+
     private void OnQuotaToastRequested(QuotaAlertNotification n)
     {
         Dispatcher.InvokeAsync(() =>
@@ -1026,16 +1057,16 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void ApplyDarkMenuTheme(Forms.ToolStripDropDownItem item, Forms.ToolStripRenderer renderer, Font font)
+    private static void ApplyDarkMenuTheme(Forms.ToolStripDropDownItem item, Forms.ToolStripRenderer renderer, System.Drawing.Font font)
     {
-        if (item.DropDown != null)
+        if (item.DropDown is Forms.ToolStripDropDownMenu menu)
         {
-            item.DropDown.Renderer = renderer;
-            item.DropDown.Font = font;
-            item.DropDown.BackColor = Color.FromArgb(22, 24, 34);
-            item.DropDown.ForeColor = Color.FromArgb(248, 250, 252);
-            item.DropDown.ShowImageMargin = true;
-            item.DropDown.ShowCheckMargin = false;
+            menu.Renderer = renderer;
+            menu.Font = font;
+            menu.BackColor = Color.FromArgb(22, 24, 34);
+            menu.ForeColor = Color.FromArgb(248, 250, 252);
+            menu.ShowImageMargin = true;
+            menu.ShowCheckMargin = false;
         }
     }
 
@@ -1101,9 +1132,9 @@ public partial class MainWindow : Window
             {
                 checkPen.StartCap = LineCap.Round;
                 checkPen.EndCap = LineCap.Round;
-                Point p1 = new(x + 3, y + 7);
-                Point p2 = new(x + 6, y + 11);
-                Point p3 = new(x + 12, y + 4);
+                var p1 = new PointF(x + 3.5f, y + 7.5f);
+                var p2 = new PointF(x + 6.5f, y + 11.5f);
+                var p3 = new PointF(x + 12.0f, y + 4.5f);
 
                 g.DrawLine(checkPen, p1, p2);
                 g.DrawLine(checkPen, p2, p3);
@@ -1124,14 +1155,15 @@ public partial class MainWindow : Window
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            var color = e.Item.Selected ? Color.FromArgb(248, 250, 252) : Color.FromArgb(148, 163, 184); // #94A3B8
+            var isSelected = e.Item?.Selected == true;
+            var color = isSelected ? Color.FromArgb(248, 250, 252) : Color.FromArgb(148, 163, 184); // #94A3B8
             using var brush = new SolidBrush(color);
 
             var r = e.ArrowRectangle;
-            Point[] points = [
-                new(r.Left + 3, r.Top + r.Height / 2 - 4),
-                new(r.Left + 7, r.Top + r.Height / 2),
-                new(r.Left + 3, r.Top + r.Height / 2 + 4)
+            PointF[] points = [
+                new PointF(r.Left + 3f, r.Top + r.Height / 2f - 4f),
+                new PointF(r.Left + 7f, r.Top + r.Height / 2f),
+                new PointF(r.Left + 3f, r.Top + r.Height / 2f + 4f)
             ];
             g.FillPolygon(brush, points);
         }

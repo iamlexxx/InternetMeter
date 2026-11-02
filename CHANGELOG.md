@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] — 2026-11-02
+
+### Added
+- **Client Version Display & Developer Attribution**:
+  - **Dedicated Frosted Dark About Modal Dialog ([`Views/AboutWindow.xaml`](file:///c:/GitHub/InternetMeter/Views/AboutWindow.xaml))**:
+    - Frosted acrylic dark dialog featuring the `InternetMeter` branding and `v2.0.0` emerald badge.
+    - Official developer attribution: **Lex** (Lead Developer).
+    - Interactive repository launcher connecting directly to [https://github.com/iamlexxx/InternetMeter](https://github.com/iamlexxx/InternetMeter).
+    - Full technical specifications card: .NET 8.0 WPF, Win32 DWM Acrylic & Mica shell, NDIS 6.x telemetry, RFC 3550 jitter calculation, zero external dependencies, and MIT license.
+  - **Context Menu & System Tray Integration**:
+    - Added `About InternetMeter...` in both HUD Right-Click Context Menu and Windows System Tray Menu.
+    - Updated Windows System Tray hover tooltip to `InternetMeter v2.0.0 — by Lex`.
+  - **Project & Assembly Metadata**:
+    - Configured `<Version>2.0.0</Version>`, `<Authors>Lex</Authors>`, `<RepositoryUrl>` in [`InternetMeter.csproj`](file:///c:/GitHub/InternetMeter/InternetMeter.csproj).
+    - Added reactive ViewModel metadata properties (`AppVersion`, `DeveloperName`, `RepositoryUrl`) and `OpenAboutCommand` in [`MainViewModel.cs`](file:///c:/GitHub/InternetMeter/ViewModels/MainViewModel.cs).
+  - **Unit Test Coverage**:
+    - Added automated verification in [`Tests/ProcessNetworkServiceTests.cs`](file:///c:/GitHub/InternetMeter/Tests/ProcessNetworkServiceTests.cs) testing `OpenAboutCommand` event firing and metadata property binding (**108 passing tests**).
+
+---
+
 ## [1.9.0] — 2026-10-29
 
 ### Added

@@ -8,6 +8,14 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon></ApplicationIcon>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Authors>Lex</Authors>
+    <Company>Lex</Company>
+    <Product>InternetMeter</Product>
+    <RepositoryUrl>https://github.com/iamlexxx/InternetMeter</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/iamlexxx/InternetMeter</PackageProjectUrl>
   </PropertyGroup>
 
   <ItemGroup>

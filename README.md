@@ -5,7 +5,9 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Automated Tests](https://img.shields.io/badge/Tests-106%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
+[![Automated Tests](https://img.shields.io/badge/Tests-108%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
 
@@ -149,7 +151,7 @@ flowchart TD
 ### Clone & Build
 ```powershell
 # Clone the repository
-git clone https://github.com/YourUsername/InternetMeter.git
+git clone https://github.com/iamlexxx/InternetMeter.git
 cd InternetMeter
 
 # Restore dependencies & compile
@@ -174,6 +176,14 @@ All user configurations and persistent historical traffic logs are stored in:
 ├── settings.json         # User preferences, themes, scale, data cap, hotkeys
 └── usage_history.json    # Daily aggregated traffic journal by process
 ```
+
+---
+
+## 👤 Author & Developer
+
+- **Lead Developer**: **Lex**
+- **GitHub**: [@iamlexxx](https://github.com/iamlexxx)
+- **Official Repository**: [https://github.com/iamlexxx/InternetMeter](https://github.com/iamlexxx/InternetMeter)
 
 ---
 

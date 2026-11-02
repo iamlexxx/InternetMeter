@@ -93,12 +93,21 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action? RequestOpenUsageReport;
     public event Action? RequestOpenAnalytics;
     public event Action? RequestOpenDataCapConfig;
+    public event Action? RequestOpenAbout;
     public event Action<QuotaAlertNotification>? QuotaToastRequested;
     public event Action<bool>? GhostModeChanged;
     public event Action<bool>? CompactModeToggled;
     public event Action<ThemePalette>? ThemeChanged;
     public event Action<double>? UiScaleChanged;
     public event Action<bool>? AcrylicBlurChanged;
+
+    public const string CurrentVersion = "2.0.0";
+    public const string Developer = "Lex";
+    public const string GitHubUrl = "https://github.com/iamlexxx/InternetMeter";
+
+    public string AppVersion => CurrentVersion;
+    public string DeveloperName => Developer;
+    public string RepositoryUrl => GitHubUrl;
 
     public ObservableCollection<NetworkAdapterInfo> Adapters { get; } = new();
     public ObservableCollection<ProcessTrafficInfo> TopProcesses { get; } = new();
@@ -178,6 +187,7 @@ public class MainViewModel : INotifyPropertyChanged
         OpenUsageReportCommand = new RelayCommand(() => RequestOpenUsageReport?.Invoke());
         OpenAnalyticsCommand = new RelayCommand(() => RequestOpenAnalytics?.Invoke());
         OpenDataCapConfigCommand = new RelayCommand(() => RequestOpenDataCapConfig?.Invoke());
+        OpenAboutCommand = new RelayCommand(() => RequestOpenAbout?.Invoke());
         ResetPositionCommand = new RelayCommand(() => RequestResetPosition?.Invoke());
         ExitCommand = new RelayCommand(() => System.Windows.Application.Current?.Shutdown());
 
@@ -867,6 +877,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand OpenUsageReportCommand { get; }
     public ICommand OpenAnalyticsCommand { get; }
     public ICommand OpenDataCapConfigCommand { get; }
+    public ICommand OpenAboutCommand { get; }
     public ICommand ResetPositionCommand { get; }
     public ICommand ExitCommand { get; }
 
