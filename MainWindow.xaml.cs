@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private Views.BandwidthAnalyticsWindow? _analyticsWindow;
     private Views.AboutWindow? _aboutWindow;
     private bool _openedFromTray;
+    private bool _isAdminPromptOpen;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -383,12 +384,6 @@ public partial class MainWindow : Window
     private void CompactPingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
         ToggleElementToolTip(sender, e);
 
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Visibility = Visibility.Hidden;
-        _notifyIcon?.ShowBalloonTip(1500, "InternetMeter", "Widget minimized to system tray. Double-click tray icon to restore.", Forms.ToolTipIcon.Info);
-    }
-
     private void SetupSystemTray()
     {
         _notifyIcon = new Forms.NotifyIcon
@@ -654,18 +649,28 @@ public partial class MainWindow : Window
 
     public void ConfirmAdminForProcessInspector()
     {
+        if (_isAdminPromptOpen) return;
+        _isAdminPromptOpen = true;
+
         Dispatcher.InvokeAsync(() =>
         {
-            bool hasVisibleOwner = IsVisible;
-            var prompt = new Views.AdminPromptWindow(_viewModel.CurrentTheme)
+            try
             {
-                WindowStartupLocation = hasVisibleOwner ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
-                Owner = hasVisibleOwner ? this : null
-            };
+                bool hasVisibleOwner = IsVisible;
+                var prompt = new Views.AdminPromptWindow(_viewModel.CurrentTheme)
+                {
+                    WindowStartupLocation = hasVisibleOwner ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
+                    Owner = hasVisibleOwner ? this : null
+                };
 
-            if (prompt.ShowDialog() == true)
+                if (prompt.ShowDialog() == true)
+                {
+                    _viewModel.ConfirmProcessInspectorAdminRestart();
+                }
+            }
+            finally
             {
-                _viewModel.ConfirmProcessInspectorAdminRestart();
+                _isAdminPromptOpen = false;
             }
         });
     }
@@ -780,7 +785,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private const double FullWidth = 274.0;
+    private const double FullWidth = 242.0;
     private const double CompactWidth = 168.0;
 
     private void OnCompactModeToggled(bool isCompact)

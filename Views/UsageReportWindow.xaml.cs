@@ -106,7 +106,13 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
             }
         }
 
-        scrollViewer?.ScrollToVerticalOffset(verticalOffset);
+        if (verticalOffset > 0)
+        {
+            Dispatcher.InvokeAsync(() =>
+            {
+                FindVisualChild<ScrollViewer>(RecordsGrid)?.ScrollToVerticalOffset(verticalOffset);
+            }, DispatcherPriority.Loaded);
+        }
 
         SummaryTotalText.Text = UnitFormatter.FormatDataSize(summary.TotalCombined);
         SummaryDlText.Text = $"↓ {UnitFormatter.FormatDataSize(summary.TotalDownload)}";

@@ -489,6 +489,7 @@ public class ProcessNetworkService : IProcessNetworkService, IDisposable
             // Keep previously resolved name if the process exited between ETW event and tick
             if (cached != null)
             {
+                _metadataCache[pid] = cached with { CachedAtTicks = nowTicks };
                 return (cached.Name, cached.Icon, cached.ExePath, cached.StartTimeUtc);
             }
         }

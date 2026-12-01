@@ -454,4 +454,76 @@ public class ThemeCustomizerTests
         Assert.Equal(Color.FromRgb(0x33, 0x22, 0x14), vm.CardBorderBrush.Color);
         Assert.Equal(Color.FromRgb(0xF8, 0xFA, 0xFC), vm.TextPrimaryBrush.Color);
     }
+
+    [Fact]
+    public void UsageReportWindow_SortToggle_UpdatesColumnIndicatorsAndRowOrder()
+    {
+        Exception? staEx = null;
+        System.ComponentModel.ListSortDirection? initialTotalDir = null;
+        System.ComponentModel.ListSortDirection? afterAppClickDir = null;
+        System.ComponentModel.ListSortDirection? afterAppSecondClickDir = null;
+        string? firstRowAfterAppAsc = null;
+        string? firstRowAfterUptimeDesc = null;
+
+        var thread = new Thread(() =>
+        {
+            string tempJournal = Path.Combine(Path.GetTempPath(), $"sort_journal_{Guid.NewGuid():N}.json");
+            try
+            {
+                var journal = new TrafficJournalService(tempJournal);
+                var now = DateTime.UtcNow;
+                journal.RecordTraffic("zeta.exe", null, null, 900, 100, 0, 0, true, now.AddMinutes(-2));
+                journal.RecordTraffic("alpha.exe", null, null, 200, 100, 0, 0, true, now.AddMinutes(-30));
+
+                var win = new Views.UsageReportWindow(journal, SpeedUnit.Mbps, isKernelTrackingActive: true);
+                var grid = win.FindName("RecordsGrid") as System.Windows.Controls.DataGrid;
+                var reload = typeof(Views.UsageReportWindow).GetMethod("ReloadData", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var sorting = typeof(Views.UsageReportWindow).GetMethod("RecordsGrid_Sorting", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.NotNull(grid);
+                Assert.NotNull(reload);
+                Assert.NotNull(sorting);
+
+                reload!.Invoke(win, null);
+                var totalCol = grid!.Columns.Single(c => c.SortMemberPath == nameof(ProcessUsageRecord.CombinedBytes));
+                var appCol = grid.Columns.Single(c => c.SortMemberPath == nameof(ProcessUsageRecord.ProcessName));
+                var uptimeCol = grid.Columns.Single(c => c.SortMemberPath == nameof(ProcessUsageRecord.ActiveSeconds));
+                initialTotalDir = totalCol.SortDirection;
+
+                // Click Application -> Ascending first (alpha.exe)
+                sorting!.Invoke(win, new object[] { grid, new System.Windows.Controls.DataGridSortingEventArgs(appCol) });
+                afterAppClickDir = appCol.SortDirection;
+                firstRowAfterAppAsc = ((IReadOnlyList<ProcessUsageRecord>)grid.ItemsSource)[0].ProcessName;
+
+                // Click Application again -> Descending (zeta.exe)
+                sorting.Invoke(win, new object[] { grid, new System.Windows.Controls.DataGridSortingEventArgs(appCol) });
+                afterAppSecondClickDir = appCol.SortDirection;
+
+                // Click Uptime -> Descending first (alpha.exe ran 30m vs zeta.exe 2m)
+                sorting.Invoke(win, new object[] { grid, new System.Windows.Controls.DataGridSortingEventArgs(uptimeCol) });
+                firstRowAfterUptimeDesc = ((IReadOnlyList<ProcessUsageRecord>)grid.ItemsSource)[0].ProcessName;
+
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+            finally
+            {
+                if (File.Exists(tempJournal)) File.Delete(tempJournal);
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal(System.ComponentModel.ListSortDirection.Descending, initialTotalDir);
+        Assert.Equal(System.ComponentModel.ListSortDirection.Ascending, afterAppClickDir);
+        Assert.Equal(System.ComponentModel.ListSortDirection.Descending, afterAppSecondClickDir);
+        Assert.Equal("alpha.exe", firstRowAfterAppAsc);
+        Assert.Equal("alpha.exe", firstRowAfterUptimeDesc);
+    }
 }

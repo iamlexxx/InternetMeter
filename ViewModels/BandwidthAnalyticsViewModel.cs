@@ -102,6 +102,7 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
     }
 
     public ThemeTokens CurrentTokens => ThemeManager.GetTokens(CurrentTheme);
+    public ThemeTokens Theme => CurrentTokens;
     public SolidColorBrush DownloadBrush => CurrentTokens.DownloadBrush;
     public SolidColorBrush UploadBrush => CurrentTokens.UploadBrush;
     public SolidColorBrush AccentGlowBrush => CurrentTokens.AccentGlowBrush;
@@ -114,6 +115,7 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
     private void NotifyThemeProperties()
     {
         OnPropertyChanged(nameof(CurrentTokens));
+        OnPropertyChanged(nameof(Theme));
         OnPropertyChanged(nameof(DownloadBrush));
         OnPropertyChanged(nameof(UploadBrush));
         OnPropertyChanged(nameof(AccentGlowBrush));

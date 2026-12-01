@@ -149,11 +149,35 @@ public class TrafficJournalService : ITrafficJournalService
         IReadOnlyDictionary<string, DateTime?>? activeStartTimes = null,
         long elapsedActiveSeconds = 0)
     {
+        var normalizedActive = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string name in activeProcessNames)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                normalizedActive.Add(NormalizeProcessName(name));
+            }
+        }
+
+        Dictionary<string, DateTime?>? normalizedStarts = null;
+        if (activeStartTimes != null && activeStartTimes.Count > 0)
+        {
+            normalizedStarts = new Dictionary<string, DateTime?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in activeStartTimes)
+            {
+                if (!kv.Value.HasValue || string.IsNullOrWhiteSpace(kv.Key)) continue;
+                string norm = NormalizeProcessName(kv.Key);
+                if (!normalizedStarts.TryGetValue(norm, out var existing) || !existing.HasValue || kv.Value.Value < existing.Value)
+                {
+                    normalizedStarts[norm] = kv.Value.Value;
+                }
+            }
+        }
+
         lock (_lock)
         {
             foreach (var kvp in _sessionRecords)
             {
-                bool isActive = activeProcessNames.Contains(kvp.Key);
+                bool isActive = normalizedActive.Contains(kvp.Key);
                 kvp.Value.IsActive = isActive;
                 if (!isActive)
                 {
@@ -167,7 +191,10 @@ public class TrafficJournalService : ITrafficJournalService
                         kvp.Value.ActiveSeconds += elapsedActiveSeconds;
                     }
 
-                    if (activeStartTimes != null && activeStartTimes.TryGetValue(kvp.Key, out var startUtc) && startUtc.HasValue)
+                    if (normalizedStarts != null &&
+                        normalizedStarts.TryGetValue(kvp.Key, out var startUtc) &&
+                        startUtc.HasValue &&
+                        (!kvp.Value.ProcessStartTimeUtc.HasValue || startUtc.Value < kvp.Value.ProcessStartTimeUtc.Value))
                     {
                         kvp.Value.ProcessStartTimeUtc = startUtc.Value;
                     }
@@ -176,9 +203,8 @@ public class TrafficJournalService : ITrafficJournalService
 
             if (elapsedActiveSeconds > 0)
             {
-                foreach (string activeName in activeProcessNames)
+                foreach (string normalizedName in normalizedActive)
                 {
-                    string normalizedName = NormalizeProcessName(activeName);
                     if (_sessionRecords.ContainsKey(normalizedName))
                     {
                         GetOrCreateTodayUsage(normalizedName).ActiveSec += elapsedActiveSeconds;
@@ -248,7 +274,11 @@ public class TrafficJournalService : ITrafficJournalService
                     : list.OrderBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
                 "uptime" => descending
                     ? list.OrderByDescending(r => GetEffectiveUptimeSortSeconds(r, timeframe, nowUtc)).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
-                    : list.OrderBy(r => GetEffectiveUptimeSortSeconds(r, timeframe, nowUtc)).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                    : list.OrderBy(r =>
+                    {
+                        double sec = GetEffectiveUptimeSortSeconds(r, timeframe, nowUtc);
+                        return sec < 0 ? double.MaxValue : sec;
+                    }).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
                 "share" => descending
                     ? list.OrderByDescending(r => r.PercentageOfTotal).ThenByDescending(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
                     : list.OrderBy(r => r.PercentageOfTotal).ThenBy(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
@@ -264,12 +294,27 @@ public class TrafficJournalService : ITrafficJournalService
     public (long TotalDownload, long TotalUpload, long TotalCombined, int ActiveCount, int ClosedCount) GetSummary(
         TrafficTimeframe timeframe)
     {
-        var records = GetRecords(timeframe, SpeedUnit.MBps);
-        long dl = records.Sum(r => r.TotalDownloadBytes);
-        long ul = records.Sum(r => r.TotalUploadBytes);
-        int active = records.Count(r => r.IsActive);
-        int closed = records.Count(r => !r.IsActive);
-        return (dl, ul, dl + ul, active, closed);
+        lock (_lock)
+        {
+            IEnumerable<ProcessUsageRecord> records = timeframe == TrafficTimeframe.Session
+                ? _sessionRecords.Values
+                : AggregateHistoricalRecords(timeframe);
+
+            long dl = 0;
+            long ul = 0;
+            int active = 0;
+            int closed = 0;
+
+            foreach (var r in records)
+            {
+                dl += r.TotalDownloadBytes;
+                ul += r.TotalUploadBytes;
+                if (r.IsActive) active++;
+                else closed++;
+            }
+
+            return (dl, ul, dl + ul, active, closed);
+        }
     }
 
     public (long TotalDownload, long TotalUpload, long TotalCombined) GetBillingCycleUsage(DateTime cycleStartUtc, DateTime cycleEndUtc)

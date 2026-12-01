@@ -343,5 +343,55 @@ public class ProcessNetworkServiceTests
         Assert.Equal(1024 * 1024, fakeProc.LastSystemDeltaDl);
         Assert.Equal(512 * 1024, fakeProc.LastSystemDeltaUl);
     }
+
+    [Fact]
+    public void ResolveMetadata_WhenCachedProcessExitsAfterExpiry_RefreshesCacheTimestamp()
+    {
+        var tempJournal = Path.Combine(Path.GetTempPath(), $"pns_cache_{Guid.NewGuid():N}.json");
+        try
+        {
+            using var service = new ProcessNetworkService(
+                journal: new TrafficJournalService(tempJournal),
+                etwMonitor: new IdleEtwMonitor());
+
+            var cacheField = typeof(ProcessNetworkService).GetField("_metadataCache", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var cachedType = typeof(ProcessNetworkService).GetNestedType("CachedMetadata", System.Reflection.BindingFlags.NonPublic);
+            var resolveMethod = typeof(ProcessNetworkService).GetMethod("ResolveMetadata", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(cacheField);
+            Assert.NotNull(cachedType);
+            Assert.NotNull(resolveMethod);
+
+            int exitedPid = int.MaxValue - 42;
+            long initialTicks = 100;
+            long expiredTicks = initialTicks + System.Diagnostics.Stopwatch.Frequency * 45;
+
+            var cache = (System.Collections.IDictionary)cacheField!.GetValue(service)!;
+            var seedEntry = Activator.CreateInstance(cachedType!, "exited.exe", null, @"C:\exited.exe", DateTime.UtcNow.AddMinutes(-10), initialTicks);
+            cache[exitedPid] = seedEntry!;
+
+            var resolved = resolveMethod!.Invoke(service, new object[] { exitedPid, expiredTicks });
+            Assert.NotNull(resolved);
+
+            var updatedEntry = cache[exitedPid]!;
+            long updatedTicks = (long)cachedType.GetProperty("CachedAtTicks")!.GetValue(updatedEntry)!;
+            Assert.Equal(expiredTicks, updatedTicks);
+        }
+        finally
+        {
+            if (File.Exists(tempJournal)) File.Delete(tempJournal);
+        }
+    }
+
+    private sealed class IdleEtwMonitor : IEtwNetworkMonitor
+    {
+        public bool IsRunning => false;
+        public bool IsElevated => false;
+        public string? LastError => null;
+        public bool Start() => false;
+        public void Stop() { }
+        public IReadOnlyDictionary<int, (long ReceivedBytes, long SentBytes)> DrainTrafficDeltas() =>
+            new Dictionary<int, (long ReceivedBytes, long SentBytes)>();
+        public void Dispose() { }
+    }
 }
 

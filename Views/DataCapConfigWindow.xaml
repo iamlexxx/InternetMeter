@@ -112,7 +112,7 @@
                     BorderThickness="0,0,0,1"
                     BorderBrush="{Binding Theme.CardBorderBrush}"
                     CornerRadius="9,9,0,0"
-                    Padding="14,10"
+                    Height="44"
                     MouseDown="Header_MouseDown">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -120,7 +120,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
                         <Path Data="{StaticResource BarChartIconGeometry}"
                               Fill="{Binding Theme.UploadBrush}"
                               Width="14"
@@ -132,11 +132,10 @@
                     </StackPanel>
 
                     <Button Grid.Column="1"
+                            Content="✕"
                             Style="{StaticResource ThemeWindowCloseBtnStyle}"
                             Click="CloseButton_Click"
-                            ToolTip="Close (Esc)">
-                        <TextBlock Text="✕" FontSize="11" FontWeight="Bold"/>
-                    </Button>
+                            ToolTip="Close (Esc)"/>
                 </Grid>
             </Border>
 

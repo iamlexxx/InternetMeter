@@ -82,18 +82,18 @@
             </Setter>
         </Style>
 
-        <!-- Window Control Button Style -->
+        <!-- Window Minimize Control Button Style -->
         <Style x:Key="TitleBarBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{Binding DataContext.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="32"/>
-            <Setter Property="Height" Value="28"/>
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -189,13 +189,14 @@
                 </Border>
 
                 <!-- Right Window Control Buttons -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
                     <Button Style="{StaticResource TitleBarBtnStyle}" Click="MinimizeButton_Click" ToolTip="Minimize">
                         <TextBlock Text="─" FontSize="11"/>
                     </Button>
-                    <Button Style="{StaticResource TitleBarBtnStyle}" Click="CloseButton_Click" ToolTip="Close (Esc)">
-                        <TextBlock Text="✕" FontSize="11"/>
-                    </Button>
+                    <Button Content="✕"
+                            Style="{StaticResource ThemeWindowCloseBtnStyle}"
+                            Click="CloseButton_Click"
+                            ToolTip="Close (Esc)"/>
                 </StackPanel>
                 </Grid>
             </Border>

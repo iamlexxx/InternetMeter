@@ -208,8 +208,41 @@ public class TrafficJournalServiceTests : IDisposable
         var shareAsc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "share", descending: false);
         Assert.Equal(new[] { "mid.exe", "Alpha.exe", "zeta.exe" }, shareAsc.Select(r => r.ProcessName).ToArray());
 
-        // Uptime
+        // Uptime (descending & ascending both keep closed '—' rows at the bottom)
         var uptimeDesc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "uptime", descending: true);
         Assert.Equal(new[] { "Alpha.exe", "zeta.exe", "mid.exe" }, uptimeDesc.Select(r => r.ProcessName).ToArray());
+
+        var uptimeAsc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "uptime", descending: false);
+        Assert.Equal(new[] { "zeta.exe", "Alpha.exe", "mid.exe" }, uptimeAsc.Select(r => r.ProcessName).ToArray());
+    }
+
+    [Fact]
+    public void UpdateActiveProcessList_RetainsEarliestStartTime_NormalizesNames_AndSummarizesHistorical()
+    {
+        var earliest = DateTime.UtcNow.AddHours(-2);
+        var younger = DateTime.UtcNow.AddMinutes(-3);
+
+        _journal.RecordTraffic("chrome.exe", null, null, 2000, 500, 0, 0, true, earliest);
+        _journal.RecordTraffic("other.exe", null, null, 1000, 200, 0, 0, true, younger);
+
+        // Pass un-normalized "chrome" and a newer child-PID start time
+        _journal.UpdateActiveProcessList(
+            new HashSet<string> { "chrome" },
+            new Dictionary<string, DateTime?> { ["chrome"] = younger },
+            elapsedActiveSeconds: 12);
+
+        var session = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps);
+        var chrome = session.Single(r => r.ProcessName == "chrome.exe");
+        var other = session.Single(r => r.ProcessName == "other.exe");
+
+        Assert.True(chrome.IsActive);
+        Assert.Equal(earliest, chrome.ProcessStartTimeUtc);
+        Assert.Equal(12, chrome.ActiveSeconds);
+        Assert.False(other.IsActive);
+
+        var todaySummary = _journal.GetSummary(TrafficTimeframe.Today);
+        var monthSummary = _journal.GetSummary(TrafficTimeframe.Month);
+        Assert.Equal((3000L, 700L, 3700L, 1, 1), todaySummary);
+        Assert.Equal((3000L, 700L, 3700L, 1, 1), monthSummary);
     }
 }
