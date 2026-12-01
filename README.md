@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-108%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-134%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -18,24 +18,24 @@
 InternetMeter lives unobtrusively on your desktop as an elegant floating HUD or ultra-compact ribbon, displaying microsecond-accurate physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
 
 ```
-┌────────────────────────────────────────────────────────┐
-│  ● All Sources       ● 18 ms       📌   [MB/s]   ✕   │
-├────────────────────────────────────────────────────────┤
-│  ↓ 14.82 MB/s   ╱╲╱╲╱╲_                                │
-│  ↑  2.15 MB/s   ~/\~/\~~                               │
-├────────────────────────────────────────────────────────┤
-│  42.6 GB / 100.0 GB (42.6%)             18 days left   │
-│  [=====================>                             ] │
-├────────────────────────────────────────────────────────┤
-│  Session: ↓ 1.42 GB  ↑ 280 MB               ▲ Apps (4) │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │ [Live] Total                           ↗ Report  │  │
-│  │  🌐 brave.exe                ↓ 12.40  ↑ 0.12 MB/s│  │
-│  │  🎮 steam.exe                ↓  2.10  ↑ 0.05 MB/s│  │
-│  │  💬 discord.exe              ↓  0.18  ↑ 0.08 MB/s│  │
-│  │  🎧 spotify.exe              ↓  0.14  ↑ 0.01 MB/s│  │
-│  └──────────────────────────────────────────────────┘  │
-└────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────┐
+│  ⚡ All Sources    18 ms         📌   [MB/s]   │
+├────────────────────────────────────────────────┤
+│  ↓ 14.82 MB/s   ╱╲╱╲╱╲_                        │
+│  ↑  2.15 MB/s   ~/\~/\~~                       │
+├────────────────────────────────────────────────┤
+│  42.6 GB / 100.0 GB (42.6%)      18 days left  │
+│  [=====================>                     ] │
+├────────────────────────────────────────────────┤
+│  Session: ↓ 1.42 GB  ↑ 280 MB         ▲ Apps   │
+│  ┌──────────────────────────────────────────┐  │
+│  │ [Live] Total                   ↗ Report  │  │
+│  │  🌐 brave.exe        ↓ 12.40  ↑ 0.12 MB/s│  │
+│  │  🎮 steam.exe        ↓  2.10  ↑ 0.05 MB/s│  │
+│  │  💬 discord.exe      ↓  0.18  ↑ 0.08 MB/s│  │
+│  │  🎧 spotify.exe      ↓  0.14  ↑ 0.01 MB/s│  │
+│  └──────────────────────────────────────────┘  │
+└────────────────────────────────────────────────┘
 ```
 
 ---
@@ -67,10 +67,10 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 - **Instant CSV Export**: One-click RFC 4180 CSV export dumped directly to Downloads folder.
 
 ### 4. 🔍 Process Network Inspector & Historical Journal
-- **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network`, when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback.
-- **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 or top 8 data hogs with native process executable icons.
-- **Live vs Cumulative Toggles**: Toggle between instantaneous throughput (`MB/s`) and cumulative session transfer (`MB/GB`).
-- **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Searchable historical journal with timeframe filtering (`Today`, `Last 7 Days`, `Last 30 Days`, `This Year`, `All Time`), sorting, and CSV export.
+- **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network` when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback. Expanding the **Apps** / Process Inspector drawer (`▾ Apps` or `Ctrl+Shift+P`) without admin privileges prompts to relaunch as Administrator for accurate ETW tracking.
+- **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 applications with native process executable icons.
+- **Live vs Cumulative Toggles**: Toggle between instantaneous throughput and cumulative session transfer (`MB`/`GB`).
+- **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
 
 ### 5. 🎨 Designer Themes & UI Scaling
 - **Five Curated Palettes**:
@@ -78,12 +78,12 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
   - **Cyberpunk Neon**: Electric `#F43F5E` (Hot Magenta $\downarrow$) and `#06B6D4` (Cyan $\uparrow$).
   - **Monochrome Stealth**: Crisp `#F8FAFC` typography with muted `#64748B` slate accents.
   - **Solar Amber**: Warm `#F59E0B` (Amber $\downarrow$) and `#EAB308` (Gold $\uparrow$) blue-light reduction setup.
-  - **Light (Daylight)**: Clean `#F8FAFC` daylight surface with `#059669` download $\downarrow$, `#0284C7` upload $\uparrow$, and high-contrast `#0F172A` slate typography.
-- **Proportional UI Scaling**: Scales proportionally across high-DPI displays:
-  - `85% (Compact)` ($232.9\text{ px}$ width)
-  - `100% (Standard)` ($274.0\text{ px}$ width)
-  - `125% (Large)` ($342.5\text{ px}$ width)
-  - `150% (Extra Large)` ($411.0\text{ px}$ width)
+  - **Light (Daylight)**: Clean `#F8FAFC` daylight surface with `#059669` download $\downarrow$, `#0284C7` upload $\uparrow$, and high-contrast `#0F172A` slate typography across all HUD panels, menus, and modal windows.
+- **Proportional UI Scaling**: Scales proportionally across high-DPI displays (`242.0 px` base HUD width):
+  - `85% (Compact)` ($205.7\text{ px}$ width)
+  - `100% (Standard)` ($242.0\text{ px}$ width)
+  - `125% (Large)` ($302.5\text{ px}$ width)
+  - `150% (Extra Large)` ($363.0\text{ px}$ width)
 
 ### 6. 👻 Ghost Mode & Screen Edge Snapping
 - **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.
@@ -109,23 +109,25 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 ```mermaid
 flowchart TD
     subgraph UI ["Presentation Layer (WPF / Win32)"]
-        MW["MainWindow.xaml (Full HUD & Micro Ribbon)"]
-        URW["UsageReportWindow.xaml (Historical Journal)"]
+        MW["MainWindow.xaml (Compact HUD, Micro Ribbon & Tray Menu)"]
+        URW["UsageReportWindow.xaml (Session & Historical Journal)"]
         BAW["BandwidthAnalyticsWindow.xaml (Vector Graph)"]
         DCW["DataCapConfigWindow.xaml (Quota Dialog)"]
+        ABW["AboutWindow.xaml & AboutDetailsWindow.xaml (App Info & Specs)"]
+        APW["AdminPromptWindow.xaml (Elevation Prompt)"]
     end
 
     subgraph VM ["ViewModel Layer (MVVM)"]
         MVM["MainViewModel"]
-        URVM["UsageReportViewModel"]
         BAVM["BandwidthAnalyticsViewModel"]
         DCVM["DataCapConfigViewModel"]
     end
 
     subgraph Services ["Core Telemetry & Service Layer"]
         NS["NetworkService (NDIS Traffic Sampling)"]
-        PNS["ProcessNetworkService (ETW / Sockets)"]
-        TJS["TrafficJournalService (JSON Journal Persistence)"]
+        ENM["EtwNetworkMonitorService (Kernel TCP/UDP ETW)"]
+        PNS["ProcessNetworkService (ETW + Process/Socket Attribution)"]
+        TJS["TrafficJournalService (Session & JSON History Persistence)"]
         PS["PingService (ICMP & RFC 3550 Jitter Engine)"]
         RHS["RollingHistoryService (3,600s Ring Buffer)"]
         DCS["DataCapService (Leap-Safe Quota & Alerts)"]
@@ -134,12 +136,14 @@ flowchart TD
     end
 
     UI --> VM
+    UI --> TJS
     VM --> Services
+    PNS --> ENM
 ```
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with Win32 DWM interop
-- **Testing**: xUnit with 106 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 134 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party NuGets**: Clean, self-contained architecture with minimal memory footprint ($< 25\text{ MB}$ resting RAM).
 
 ---
@@ -162,7 +166,10 @@ dotnet build -c Release
 # Run automated tests
 dotnet test Tests/InternetMeter.Tests.csproj
 
-# Publish self-contained or framework-dependent release executable
+# Publish release executable (recommended helper closes any running publish\InternetMeter.exe first)
+.\build.bat
+
+# Or publish directly via dotnet CLI
 dotnet publish InternetMeter.csproj -c Release -r win-x64 --self-contained false -o publish
 ```
 
