@@ -1,7 +1,7 @@
 # InternetMeter 🌐⚡
 
-> **A high-performance, frosted glass desktop network telemetry widget for Windows 10 & 11.**  
-> Engineered with **.NET 8 (WPF)**, hardware-accelerated **Win32 DWM Acrylic**, real-time NDIS throughput sampling, RFC 3550 gaming jitter diagnostics, and per-process traffic attribution.
+> **A lightweight floating desktop network telemetry, analytics, and gaming diagnostic HUD for Windows 10 & 11.**  
+> Engineered with **.NET 8 (WPF)**, native **Win32 ETW / NDIS** telemetry, RFC 3550 gaming jitter diagnostics, and per-process traffic attribution.
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -15,7 +15,7 @@
 
 ## 📸 Overview & Visual Modes
 
-InternetMeter lives unobtrusively on your desktop as an elegant floating HUD or ultra-compact ribbon, displaying microsecond-accurate physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
+InternetMeter lives unobtrusively on your desktop as an elegant floating HUD or ultra-compact ribbon, displaying real-time physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
 
 ```
 ┌────────────────────────────────────────────────┐
@@ -47,20 +47,20 @@ Transforms the classic ping indicator into a live competitive gaming diagnostic 
 - **RFC 3550 Interarrival Jitter Smoothing**: Calculates packet delay variance in real-time:
   $$J_i = J_{i-1} + \frac{|D(i-1, i)| - J_{i-1}}{16}$$
 - **Rolling Packet Loss Tracker**: 20-sample sliding window calculating drop percentages ($0.0\%$ to $100\%$).
-- **Bufferbloat Early Warning Engine**: Detects queue saturation under heavy traffic loads ($\ge 2.5\text{ MB/s}$), badging ping spikes directly on the HUD (`⚠ Bufferbloat`).
+- **Bufferbloat Early Warning Engine**: Detects queue saturation under heavy traffic loads ($\ge 2.5\text{ MB/s}$), color-coding the ping badge and surfacing delay penalties in the diagnostic flyout card (`⚠ High Queue Saturation`).
 - **Composite Quality Grading**: Automatic benchmark grades (**A+ Esports Ready**, **A**, **B**, **C**, **D**, **F**).
-- **Interactive Flyout Card**: Single-click on the ping badge reveals a frosted glass telemetry diagnostic flyout.
+- **Interactive Flyout Card**: Clicking or hovering on the ping badge reveals a telemetry diagnostic flyout card.
 
 ### 2. 📊 Monthly Data Cap & Hotspot Quota Alerts
 Ideal for metered broadband, cellular 4G/5G hotspots, and remote work tethering:
 - **Leap-Safe Billing Cycles**: Automatically calculates cycle boundaries handling months with 28, 29, 30, or 31 days and leap years.
-- **HUD Glass Progress Gauge**: Frosted progress bar with dynamic threshold coloring (Emerald `#10B981` $\to$ Amber `#F59E0B` $\to$ Crimson `#EF4444`).
-- **Tiered Action Center Toast Notifications**: Dispatches native Windows balloon notifications at Warning ($80\%$), Critical ($95\%$), and Exceeded ($100\%$) consumption thresholds with single-fire deduplication.
+- **HUD Progress Gauge**: Compact progress bar with dynamic threshold coloring (Emerald `#10B981` $\to$ Amber `#F59E0B` $\to$ Crimson `#EF4444`).
+- **Tiered Action Center Toast Notifications**: Dispatches native Windows balloon notifications at configurable Warning (`50%–90%`, default `80%`), Critical (`85%–99%`, default `95%`), and Exceeded (`100%`) consumption thresholds with single-fire deduplication.
 - **Dedicated Configuration Modal**: Quick presets (`25 GB` to `2 TB`), reset day slider ($1 - 31$), and live cycle date calculation preview.
 
 ### 3. 📈 Rolling 60-Minute Detailed Bandwidth Analytics Window
 Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
-- **Continuous Ring Buffer**: Up to 3,600 samples recorded at 1Hz ($< 1.5\text{ MB}$ memory footprint).
+- **Continuous Ring Buffer**: Lightweight 3,600-sample in-memory ring buffer recorded at 1 Hz.
 - **Multi-Resolution Timeframes**: Switch smoothly between `15 Minutes`, `30 Minutes`, and `60 Minutes`.
 - **Interactive Crosshair Scrubber**: Hover over the graph to inspect exact throughput, timestamps, and the top transmitting application active at that precise second.
 - **Hero Metrics**: Peak download throughput, peak upload throughput, total moved volume, and average rates.
@@ -142,9 +142,9 @@ flowchart TD
 ```
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
-- **Framework**: Windows Presentation Foundation (WPF) with Win32 DWM interop
+- **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
 - **Testing**: xUnit with 134 automated tests in [`Tests/`](Tests/)
-- **Zero Third-Party NuGets**: Clean, self-contained architecture with minimal memory footprint ($< 25\text{ MB}$ resting RAM).
+- **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---
 
@@ -196,7 +196,23 @@ All user configurations and persistent historical traffic logs are stored in:
 
 ---
 
-## 📄 License
+## 🙏 Credits & Open-Source Acknowledgments
 
-This project is licensed under the [MIT License](LICENSE).
+While the shipping `InternetMeter` executable relies solely on the built-in .NET 8 BCL and Windows Win32 APIs (zero third-party runtime packages), this project builds upon the following open-source repositories, test tooling, and open standards:
+
+| Project / Standard | Usage | Repository / Source | License |
+|---|---|---|---|
+| **.NET Runtime & WPF** | Application runtime, networking BCL, and WPF UI framework | [dotnet/runtime](https://github.com/dotnet/runtime) · [dotnet/wpf](https://github.com/dotnet/wpf) | MIT License |
+| **xUnit.net** | Automated unit & UI test framework in [`Tests/`](Tests/) | [xunit/xunit](https://github.com/xunit/xunit) | Apache 2.0 |
+| **Coverlet** | Code coverage instrumentation for test runs in [`Tests/`](Tests/) | [coverlet-coverage/coverlet](https://github.com/coverlet-coverage/coverlet) | MIT License |
+| **Microsoft Test SDK** | .NET test host runner integration in [`Tests/`](Tests/) | [microsoft/vstest](https://github.com/microsoft/vstest) | MIT License |
+| **IETF RFC 3550 & RFC 4180** | RTP interarrival jitter estimator and standard CSV export formatting | IETF Open Specifications | Open Standard |
+
+---
+
+## 📄 License & Disclaimer
+
+This project is open source and licensed under the [MIT License](LICENSE).
+
+> **Disclaimer:** This software is shared freely as open source and is provided **"AS IS"** without warranty of any kind. **Use it at your own risk** — the author is not liable for any system issues, network telemetry inaccuracies, data loss, or damages resulting from running this software on your device.
 
