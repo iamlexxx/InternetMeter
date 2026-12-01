@@ -39,5 +39,17 @@ public class UnitFormatterTests
         Assert.Equal("2.5 MB", UnitFormatter.FormatDataSize((long)(2.5 * 1024 * 1024)));
         Assert.Equal("3.20 GB", UnitFormatter.FormatDataSize((long)(3.20 * 1024 * 1024 * 1024)));
     }
+
+    [Fact]
+    public void FormatUptime_FormatsDurationsGracefully()
+    {
+        Assert.Equal("—", UnitFormatter.FormatUptime(0));
+        Assert.Equal("—", UnitFormatter.FormatUptime(-5));
+        Assert.Equal("—", UnitFormatter.FormatUptime((TimeSpan?)null));
+        Assert.Equal("42s", UnitFormatter.FormatUptime(42));
+        Assert.Equal("14m 05s", UnitFormatter.FormatUptime(14 * 60 + 5));
+        Assert.Equal("3h 08m", UnitFormatter.FormatUptime(3 * 3600 + 8 * 60 + 22));
+        Assert.Equal("2d 5h", UnitFormatter.FormatUptime((2 * 24 + 5) * 3600 + 1800));
+    }
 }
 

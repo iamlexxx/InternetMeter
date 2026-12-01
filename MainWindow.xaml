@@ -274,14 +274,14 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="{x:Type ContextMenu}">
-                                    <Border Background="#161822"
-                                            BorderBrush="#334155"
+                                    <Border Background="{Binding CardBackgroundBrush}"
+                                            BorderBrush="{Binding CardBorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="8"
                                             Padding="4"
                                             SnapsToDevicePixels="True">
                                         <Border.Effect>
-                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
+                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
                                         </Border.Effect>
                                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                                     </Border>
@@ -291,7 +291,7 @@
                     </Style>
                 </ContextMenu.Style>
                 <ContextMenu.Resources>
-                    <!-- Dark Theme Separator -->
+                    <!-- Theme-Aware Separator -->
                     <Style TargetType="{x:Type Separator}">
                         <Setter Property="Height" Value="1"/>
                         <Setter Property="Margin" Value="4,3"/>
@@ -299,7 +299,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="{x:Type Separator}">
-                                    <Border Height="1" Background="#2A2F45" SnapsToDevicePixels="True"/>
+                                    <Border Height="1" Background="{Binding DividerBrush}" SnapsToDevicePixels="True"/>
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
@@ -317,8 +317,8 @@
 
                                 <!-- Checkmark / Custom Icon Container -->
                                 <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Border x:Name="CheckMarkBox" Width="15" Height="15" CornerRadius="3" Background="#1E2436" Visibility="Collapsed">
-                                        <TextBlock Text="✓" Foreground="#10B981" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                    <Border x:Name="CheckMarkBox" Width="15" Height="15" CornerRadius="3" Background="{Binding CurrentTokens.ActiveBadgeBgBrush}" Visibility="Collapsed">
+                                        <TextBlock Text="✓" Foreground="{Binding CurrentTokens.ActiveBadgeFgBrush}" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
                                     </Border>
                                     <ContentPresenter x:Name="Icon" ContentSource="Icon" Width="16" Height="16"/>
                                 </Grid>
@@ -333,7 +333,7 @@
                                 <!-- Shortcut Gesture -->
                                 <TextBlock Grid.Column="2"
                                            Text="{TemplateBinding InputGestureText}"
-                                           Foreground="#8494AB"
+                                           Foreground="{Binding TextMutedBrush}"
                                            FontSize="11"
                                            VerticalAlignment="Center"/>
                             </Grid>
@@ -343,11 +343,11 @@
                                 <Setter TargetName="CheckMarkBox" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{Binding CurrentTokens.RowSelectedBgBrush}"/>
+                                <Setter Property="Foreground" Value="{Binding CurrentTokens.RowSelectedFgBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#8494AB"/>
+                                <Setter Property="Foreground" Value="{Binding TextMutedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -376,12 +376,12 @@
                                 <!-- Submenu Indicator Arrow -->
                                 <Path Grid.Column="3"
                                       Data="M 0 0 L 4 4 L 0 8 Z"
-                                      Fill="#94A3B8"
+                                      Fill="{Binding TextSecondaryBrush}"
                                       VerticalAlignment="Center"
                                       HorizontalAlignment="Right"
                                       Margin="0,0,2,0"/>
 
-                                <!-- Explicitly Styled Dark Submenu Popup -->
+                                <!-- Theme-Aware Submenu Popup -->
                                 <Popup x:Name="PART_Popup"
                                        AllowsTransparency="True"
                                        Placement="Right"
@@ -390,14 +390,14 @@
                                        IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                        Focusable="False"
                                        PopupAnimation="Fade">
-                                    <Border Background="#161822"
-                                            BorderBrush="#334155"
+                                    <Border Background="{Binding CardBackgroundBrush}"
+                                            BorderBrush="{Binding CardBorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="8"
                                             Padding="4"
                                             SnapsToDevicePixels="True">
                                         <Border.Effect>
-                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
+                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
                                         </Border.Effect>
                                         <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
                                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
@@ -408,21 +408,22 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{Binding CurrentTokens.RowSelectedBgBrush}"/>
+                                <Setter Property="Foreground" Value="{Binding CurrentTokens.RowSelectedFgBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSubmenuOpen" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#202434"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{Binding CurrentTokens.RowSelectedBgBrush}"/>
+                                <Setter Property="Foreground" Value="{Binding CurrentTokens.RowSelectedFgBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#64748B"/>
+                                <Setter Property="Foreground" Value="{Binding TextMutedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
 
                     <!-- Top-level MenuItem Style applying SubmenuItem & SubmenuHeader templates -->
                     <Style TargetType="{x:Type MenuItem}">
-                        <Setter Property="Foreground" Value="#F8FAFC"/>
+                        <Setter Property="Foreground" Value="{Binding TextPrimaryBrush}"/>
                         <Setter Property="FontFamily" Value="Segoe UI, Segoe UI Variable Text"/>
                         <Setter Property="FontSize" Value="12"/>
                         <Setter Property="FontWeight" Value="Normal"/>
@@ -525,26 +526,36 @@
                 <!-- Top Controls Header -->
             <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" MaxWidth="96"/>
+                    <ColumnDefinition Width="Auto" MaxWidth="102"/>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Adapter Name / Status Indicator -->
+                <!-- Adapter Name / App Icon -->
                 <Button Grid.Column="0" 
                         Style="{StaticResource GlassButtonStyle}"
                         HorizontalAlignment="Left"
                         Click="AdapterButton_Click"
                         ToolTip="Click to switch Network Adapter">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="7" Height="7" Margin="0,0,5,0"
-                                 Fill="{Binding IsConnected, Converter={StaticResource ConnColorConv}}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Grid Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center">
+                            <Path Data="{StaticResource AppLogoArcGeometry}"
+                                  Stroke="{Binding DownloadBrush}"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Stretch="Uniform"/>
+                            <Path Data="{StaticResource AppLogoBoltGeometry}"
+                                  Fill="{Binding UploadBrush}"
+                                  Stretch="Uniform"
+                                  Margin="1.5"/>
+                        </Grid>
                         <TextBlock Text="{Binding SelectedAdapterName}"
                                    Foreground="{Binding TextSecondaryBrush}"
                                    FontSize="11"
                                    FontWeight="Medium"
-                                   MaxWidth="80"
+                                   MaxWidth="78"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Button>
@@ -844,47 +855,36 @@
                         </Border>
 
                         <!-- Open Report Modal Button -->
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="⚠ Admin"
-                                    Command="{Binding RestartAsAdminCommand}"
-                                    Visibility="{Binding IsKernelTrackingActive, Converter={StaticResource InverseBoolToVis}}"
-                                    Foreground="#F59E0B"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    FontSize="8.5"
-                                    FontWeight="SemiBold"
-                                    Cursor="Hand"
-                                    Margin="0,0,6,0"
-                                    ToolTip="Standard Mode misses Winsock apps (e.g. Speedtest). Click to restart as Admin for Kernel ETW tracking."/>
-                            <Button Content="↗ Report"
-                                    Command="{Binding OpenUsageReportCommand}"
-                                    Foreground="{Binding UnitBadgeTextBrush}"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    FontSize="9"
-                                    FontWeight="SemiBold"
-                                    Cursor="Hand"
-                                    ToolTip="Open Full Data Usage Report (Ctrl+Shift+R)">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" Padding="2,1">
-                                                        <ContentPresenter/>
-                                                    </Border>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </StackPanel>
+                        <Button Grid.Column="2"
+                                Content="↗ Report"
+                                Command="{Binding OpenUsageReportCommand}"
+                                Foreground="{Binding UnitBadgeTextBrush}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                FontSize="9"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                ToolTip="Open Full Data Usage Report (Ctrl+Shift+R)">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" Padding="2,1">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </Grid>
 
                     <!-- Apps List -->

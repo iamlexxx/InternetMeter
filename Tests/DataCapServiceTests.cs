@@ -41,8 +41,8 @@ public class DataCapServiceTests : IDisposable
         public long UlToReturn { get; set; }
         public List<ProcessUsageRecord> RecordsToReturn { get; set; } = new();
 
-        public void RecordTraffic(string processName, string? exePath, ImageSource? icon, long deltaDownloadBytes, long deltaUploadBytes, double currentDlSpeed, double currentUlSpeed, bool isActive) { }
-        public void UpdateActiveProcessList(ISet<string> activeProcessNames) { }
+        public void RecordTraffic(string processName, string? exePath, ImageSource? icon, long deltaDownloadBytes, long deltaUploadBytes, double currentDlSpeed, double currentUlSpeed, bool isActive, DateTime? processStartTimeUtc = null) { }
+        public void UpdateActiveProcessList(ISet<string> activeProcessNames, IReadOnlyDictionary<string, DateTime?>? activeStartTimes = null, long elapsedActiveSeconds = 0) { }
         public IReadOnlyList<ProcessUsageRecord> GetRecords(TrafficTimeframe timeframe, SpeedUnit unit, string? searchFilter = null, string sortBy = "Total", bool descending = true) => RecordsToReturn;
         public (long TotalDownload, long TotalUpload, long TotalCombined, int ActiveCount, int ClosedCount) GetSummary(TrafficTimeframe timeframe) => (DlToReturn, UlToReturn, DlToReturn + UlToReturn, 1, 0);
         public void ResetSession() { }

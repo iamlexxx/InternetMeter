@@ -53,6 +53,8 @@ public class ProcessNetworkServiceTests
     {
         public List<ProcessTrafficInfo> MockResults { get; set; } = new();
         public ITrafficJournalService Journal { get; set; } = new TrafficJournalService(Path.Combine(Path.GetTempPath(), $"journal_{Guid.NewGuid():N}.json"));
+        public bool IsElevated { get; set; } = true;
+        public bool IsKernelTrackingActive => IsElevated;
         public int UpdateTrafficCallCount { get; private set; }
         public long LastSystemDeltaDl { get; private set; }
         public long LastSystemDeltaUl { get; private set; }
@@ -130,6 +132,41 @@ public class ProcessNetworkServiceTests
         Assert.False(vm.IsProcessInspectorExpanded);
         Assert.Equal("▾ Apps", vm.ProcessInspectorToggleGlyph);
         Assert.False(fakeSettings.CurrentSettings.IsProcessInspectorExpanded);
+    }
+
+    [Fact]
+    public void MainViewModel_ToggleProcessInspector_RequiresAdmin_WhenNotElevated()
+    {
+        var fakeNet = new FakeNetworkService();
+        var fakeSettings = new FakeSettingsService();
+        var fakePing = new FakePingService();
+        var fakeAuto = new FakeAutoStartService();
+        var fakeProc = new FakeProcessNetworkService { IsElevated = false };
+
+        var vm = new MainViewModel(fakeNet, fakeSettings, fakePing, fakeAuto, fakeProc);
+        int promptRequests = 0;
+        int adminRequests = 0;
+        vm.RequestConfirmAdminForProcessInspector += () => promptRequests++;
+        vm.RequestRestartAsAdmin += () => adminRequests++;
+
+        vm.ToggleProcessInspectorCommand.Execute(null);
+
+        Assert.False(vm.IsProcessInspectorExpanded);
+        Assert.Equal("▾ Apps", vm.ProcessInspectorToggleGlyph);
+        Assert.Equal(1, promptRequests);
+        Assert.Equal(0, adminRequests);
+        Assert.False(fakeSettings.CurrentSettings.IsProcessInspectorExpanded);
+
+        vm.ConfirmProcessInspectorAdminRestart();
+        Assert.Equal(1, adminRequests);
+        Assert.True(fakeSettings.CurrentSettings.IsProcessInspectorExpanded);
+
+        vm.CancelPendingProcessInspectorExpansion();
+        Assert.False(fakeSettings.CurrentSettings.IsProcessInspectorExpanded);
+
+        vm.IsProcessInspectorExpanded = true;
+        Assert.False(vm.IsProcessInspectorExpanded);
+        Assert.Equal(2, promptRequests);
     }
 
     [Fact]

@@ -34,5 +34,10 @@ public class ProcessUsageRecord
 
     public DateTime FirstSeenUtc { get; set; } = DateTime.UtcNow;
     public DateTime LastActiveUtc { get; set; } = DateTime.UtcNow;
+
+    public DateTime? ProcessStartTimeUtc { get; set; }
+    public long ActiveSeconds { get; set; }
+    public string FormattedUptime { get; set; } = "—";
+    public string? UptimeTooltip { get; set; }
 }
 

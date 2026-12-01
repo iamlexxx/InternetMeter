@@ -6,9 +6,9 @@
         xmlns:models="clr-namespace:InternetMeter.Models"
         mc:Ignorable="d"
         Title="Application Data Usage Report — InternetMeter"
-        Width="640"
+        Width="720"
         Height="540"
-        MinWidth="540"
+        MinWidth="600"
         MinHeight="400"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -321,6 +321,7 @@
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
                           CanUserResizeRows="False"
+                          CanUserSortColumns="True"
                           SelectionMode="Single"
                           GridLinesVisibility="Horizontal"
                           HorizontalGridLinesBrush="{Binding Theme.GridLineBrush}"
@@ -330,6 +331,7 @@
                           BorderThickness="0"
                           Foreground="{Binding Theme.TextPrimaryBrush}"
                           HeadersVisibility="Column"
+                          Sorting="RecordsGrid_Sorting"
                           MouseDoubleClick="RecordsGrid_MouseDoubleClick">
 
                     <DataGrid.Resources>
@@ -342,6 +344,66 @@
                             <Setter Property="Padding" Value="10,8"/>
                             <Setter Property="BorderThickness" Value="0,0,0,1"/>
                             <Setter Property="BorderBrush" Value="{Binding DataContext.Theme.CardBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridColumnHeader">
+                                        <Grid>
+                                            <Border x:Name="HeaderBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <StackPanel Orientation="Horizontal"
+                                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                            VerticalAlignment="Center">
+                                                    <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                                    <TextBlock x:Name="SortIndicator"
+                                                               Text="▼"
+                                                               FontSize="9"
+                                                               Margin="5,0,0,0"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{Binding DataContext.Theme.TabActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                               Visibility="Collapsed"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Thumb x:Name="PART_RightHeaderGripper"
+                                                   HorizontalAlignment="Right"
+                                                   Width="6"
+                                                   Cursor="SizeWE"
+                                                   Background="Transparent">
+                                                <Thumb.Style>
+                                                    <Style TargetType="Thumb">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Thumb">
+                                                                    <Border Background="Transparent"/>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Thumb.Style>
+                                            </Thumb>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            </Trigger>
+                                            <Trigger Property="SortDirection" Value="Ascending">
+                                                <Setter TargetName="SortIndicator" Property="Text" Value="▲"/>
+                                                <Setter TargetName="SortIndicator" Property="Visibility" Value="Visible"/>
+                                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            </Trigger>
+                                            <Trigger Property="SortDirection" Value="Descending">
+                                                <Setter TargetName="SortIndicator" Property="Text" Value="▼"/>
+                                                <Setter TargetName="SortIndicator" Property="Visibility" Value="Visible"/>
+                                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </Style>
 
                         <!-- Cell Style -->
@@ -368,7 +430,7 @@
 
                     <DataGrid.Columns>
                         <!-- Application (Icon + Name + Status Dot) -->
-                        <DataGridTemplateColumn Header="Application" Width="2.4*">
+                        <DataGridTemplateColumn Header="Application" Width="2.4*" SortMemberPath="ProcessName">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -433,8 +495,22 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
+                        <!-- Uptime Column -->
+                        <DataGridTemplateColumn Header="Uptime" Width="0.85*" SortMemberPath="ActiveSeconds">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding FormattedUptime}"
+                                               Foreground="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontFamily="Consolas"
+                                               FontSize="11.5"
+                                               ToolTip="{Binding UptimeTooltip}"
+                                               VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
                         <!-- Download Column -->
-                        <DataGridTemplateColumn Header="Download" Width="1*">
+                        <DataGridTemplateColumn Header="Download" Width="1*" SortMemberPath="TotalDownloadBytes">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding FormattedTotalDownload}"
@@ -448,7 +524,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Upload Column -->
-                        <DataGridTemplateColumn Header="Upload" Width="1*">
+                        <DataGridTemplateColumn Header="Upload" Width="1*" SortMemberPath="TotalUploadBytes">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding FormattedTotalUpload}"
@@ -462,7 +538,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Total Column -->
-                        <DataGridTemplateColumn Header="Total" Width="1*">
+                        <DataGridTemplateColumn Header="Total" Width="1*" SortMemberPath="CombinedBytes">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding FormattedTotal}"
@@ -476,7 +552,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Share Progress Bar Column -->
-                        <DataGridTemplateColumn Header="Share" Width="1*">
+                        <DataGridTemplateColumn Header="Share" Width="1*" SortMemberPath="PercentageOfTotal">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Grid VerticalAlignment="Center" Margin="0,0,8,0">

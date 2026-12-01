@@ -302,14 +302,15 @@ public class ThemeCustomizerTests
                 };
                 versionText = win.AppVersionText;
                 initialBg = win.Theme.CardBackgroundHex;
-                initialSpec = win.TrackingSpecText;
-
                 win.SetTheme(ThemePalette.CyberpunkNeon);
-                win.SetKernelTrackingActive(false);
-
                 updatedBg = win.Theme.CardBackgroundHex;
-                updatedSpec = win.TrackingSpecText;
                 win.Close();
+
+                var details = new Views.AboutDetailsWindow(ThemePalette.Light, isKernelTrackingActive: true);
+                initialSpec = details.TrackingSpecText;
+                details.SetKernelTrackingActive(false);
+                updatedSpec = details.TrackingSpecText;
+                details.Close();
             }
             catch (Exception ex)
             {
@@ -383,5 +384,74 @@ public class ThemeCustomizerTests
         Assert.Equal("#F8FAFC", initialBg);
         Assert.Equal("#14100D", updatedBg);
         Assert.True(themeNotified);
+    }
+
+    [Fact]
+    public void AdminPromptWindow_FollowsThemeChanges()
+    {
+        Exception? staEx = null;
+        string? initialBg = null;
+        string? updatedBg = null;
+        bool themeNotified = false;
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var win = new Views.AdminPromptWindow(ThemePalette.Light);
+                win.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(Views.AdminPromptWindow.Theme))
+                    {
+                        themeNotified = true;
+                    }
+                };
+                initialBg = win.Theme.CardBackgroundHex;
+                win.SetTheme(ThemePalette.CyberpunkNeon);
+                updatedBg = win.Theme.CardBackgroundHex;
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal("#F8FAFC", initialBg);
+        Assert.Equal("#0B0C16", updatedBg);
+        Assert.True(themeNotified);
+    }
+
+    [Fact]
+    public void MainViewModel_ContextMenuThemeBrushes_UpdateBetweenDarkAndLightThemes()
+    {
+        var vm = new MainViewModel(
+            new FakeNetworkService(),
+            new FakeSettingsService(),
+            new FakePingService(),
+            new FakeAutoStartService(),
+            new FakeProcessNetworkService());
+
+        vm.SetTheme(ThemePalette.Light);
+
+        Assert.Equal(Color.FromRgb(0xF8, 0xFA, 0xFC), vm.CardBackgroundBrush.Color);
+        Assert.Equal(Color.FromRgb(0xCB, 0xD5, 0xE1), vm.CardBorderBrush.Color);
+        Assert.Equal(Color.FromRgb(0x0F, 0x17, 0x2A), vm.TextPrimaryBrush.Color);
+        Assert.Equal(Color.FromRgb(0xDB, 0xEA, 0xFE), vm.CurrentTokens.RowSelectedBgBrush.Color);
+        Assert.Equal(Color.FromRgb(0x0F, 0x17, 0x2A), vm.CurrentTokens.RowSelectedFgBrush.Color);
+        Assert.Equal(Color.FromRgb(0xDC, 0xFC, 0xE7), vm.CurrentTokens.ActiveBadgeBgBrush.Color);
+        Assert.Equal(Color.FromRgb(0x15, 0x80, 0x3D), vm.CurrentTokens.ActiveBadgeFgBrush.Color);
+
+        vm.SetTheme(ThemePalette.SolarAmber);
+
+        Assert.Equal(Color.FromRgb(0x14, 0x10, 0x0D), vm.CardBackgroundBrush.Color);
+        Assert.Equal(Color.FromRgb(0x33, 0x22, 0x14), vm.CardBorderBrush.Color);
+        Assert.Equal(Color.FromRgb(0xF8, 0xFA, 0xFC), vm.TextPrimaryBrush.Color);
     }
 }

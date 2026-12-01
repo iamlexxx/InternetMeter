@@ -5,8 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="About InternetMeter"
-        Width="500"
-        Height="660"
+        Width="470"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -19,8 +19,6 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/InternetMeter;component/Resources/SharedThemeResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-
-            <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ThemeScrollBarStyle}"/>
 
             <Style x:Key="GitHubLinkButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{Binding DataContext.Theme.ActionButtonBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -91,38 +89,25 @@
                                 Padding="6,5"
                                 Margin="0,0,10,0">
                             <Grid Width="16" Height="16">
-                                <Path Data="M12,2 A10,10 0 1,0 22,12"
+                                <Path Data="{StaticResource AppLogoArcGeometry}"
                                       Stroke="{Binding Theme.DownloadBrush}"
                                       StrokeThickness="2"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"
                                       Stretch="Uniform"/>
-                                <Path Data="M13,2 L6,13 H12 L11,22 L19,10 H13 Z"
+                                <Path Data="{StaticResource AppLogoBoltGeometry}"
                                       Fill="{Binding Theme.UploadBrush}"
                                       Stretch="Uniform"
                                       Margin="2"/>
                             </Grid>
                         </Border>
 
-                        <!-- Title & Version -->
+                        <!-- Title -->
                         <TextBlock Text="InternetMeter"
                                    Foreground="{Binding Theme.TextPrimaryBrush}"
                                    FontWeight="Bold"
                                    FontSize="14"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,8,0"/>
-
-                        <Border Background="{Binding Theme.ActiveBadgeBgBrush}"
-                                BorderBrush="{Binding Theme.DownloadBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="6,1"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AppVersionText}"
-                                       Foreground="{Binding Theme.ActiveBadgeFgBrush}"
-                                       FontWeight="Bold"
-                                       FontSize="10.5"/>
-                        </Border>
+                                   VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Close Button -->
@@ -136,218 +121,102 @@
             </Border>
 
             <!-- 2. Content Body -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14">
-                <StackPanel>
-                    <!-- Tagline -->
-                    <TextBlock Text="A lightweight floating desktop network telemetry, analytics, and gaming diagnostic HUD for Windows 10 &amp; 11."
-                               Foreground="{Binding Theme.TextSecondaryBrush}"
-                               FontSize="11.5"
-                               TextWrapping="Wrap"
-                               LineHeight="16"
-                               Margin="0,0,0,14"/>
+            <StackPanel Grid.Row="1" Margin="18,14">
+                <!-- Tagline -->
+                <TextBlock Text="A lightweight floating desktop network telemetry, analytics, and gaming diagnostic HUD for Windows 10 &amp; 11."
+                           Foreground="{Binding Theme.TextSecondaryBrush}"
+                           FontSize="11.5"
+                           TextWrapping="Wrap"
+                           LineHeight="16"
+                           Margin="0,0,0,14"/>
 
-                    <!-- Card 1: Developer & Source -->
-                    <TextBlock Text="DEVELOPER &amp; REPOSITORY"
-                               Foreground="{Binding Theme.TextMutedBrush}"
-                               FontWeight="Bold"
-                               FontSize="9.5"
-                               Margin="0,0,0,6"/>
+                <!-- Card 1: Developer & Source -->
+                <TextBlock Text="DEVELOPER &amp; REPOSITORY"
+                           Foreground="{Binding Theme.TextMutedBrush}"
+                           FontWeight="Bold"
+                           FontSize="9.5"
+                           Margin="0,0,0,6"/>
 
-                    <Border Background="{Binding Theme.SurfaceElevatedBrush}"
-                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14,12"
-                            Margin="0,0,0,14">
-                        <StackPanel>
-                            <!-- Developer Info Row -->
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <Border Grid.Column="0"
-                                        Background="{Binding Theme.ActionButtonBgBrush}"
-                                        BorderBrush="{Binding Theme.SurfaceBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="20"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="0,0,10,0">
-                                    <Path Data="M12,12 C14.76,12 17,9.76 17,7 C17,4.24 14.76,2 12,2 C9.24,2 7,4.24 7,7 C7,9.76 9.24,12 12,12 Z M12,14.5 C7.33,14.5 3.5,17.07 3.5,20.25 C3.5,20.66 3.84,21 4.25,21 H19.75 C20.16,21 20.5,20.66 20.5,20.25 C20.5,17.07 16.67,14.5 12,14.5 Z"
-                                          Fill="{Binding Theme.UploadBrush}"
-                                          Width="15"
-                                          Height="15"
-                                          Stretch="Uniform"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                                </Border>
-
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Lex"
-                                                   Foreground="{Binding Theme.TextPrimaryBrush}"
-                                                   FontWeight="Bold"
-                                                   FontSize="13"
-                                                   Margin="0,0,8,0"/>
-                                        <Border Background="{Binding Theme.ActionButtonBgBrush}"
-                                                BorderBrush="{Binding Theme.SurfaceBorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="5,1"
-                                                VerticalAlignment="Center">
-                                            <TextBlock Text="Lead Developer" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="9.5" FontWeight="SemiBold"/>
-                                        </Border>
-                                    </StackPanel>
-                                    <TextBlock Text="Architecture, telemetry engine &amp; UI design" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,1,0,0"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- GitHub Link Button -->
-                            <Button Style="{StaticResource GitHubLinkButtonStyle}"
-                                    HorizontalAlignment="Left"
-                                    Click="GitHubButton_Click"
-                                    ToolTip="Open GitHub repository in web browser">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="M12,2 C6.48,2 2,6.48 2,12 C2,16.42 4.87,20.17 8.84,21.5 C9.34,21.58 9.5,21.27 9.5,21 C9.5,20.77 9.49,20.14 9.49,19.31 C6.73,19.91 6.14,17.97 6.14,17.97 C5.68,16.81 5.03,16.5 5.03,16.5 C4.12,15.88 5.1,15.9 5.1,15.9 C6.1,15.97 6.63,16.93 6.63,16.93 C7.5,18.45 8.97,18 9.54,17.76 C9.63,17.11 9.89,16.67 10.17,16.42 C7.95,16.17 5.62,15.31 5.62,11.5 C5.62,10.39 6,9.5 6.65,8.79 C6.55,8.54 6.2,7.5 6.75,6.15 C6.75,6.15 7.59,5.88 9.5,7.17 C10.29,6.95 11.15,6.84 12,6.84 C12.85,6.84 13.71,6.95 14.5,7.17 C16.41,5.88 17.25,6.15 17.25,6.15 C17.8,7.5 17.45,8.54 17.35,8.79 C18,9.5 18.38,10.39 18.38,11.5 C18.38,15.32 16.04,16.16 13.81,16.41 C14.17,16.72 14.5,17.33 14.5,18.26 C14.5,19.6 14.49,20.67 14.49,21 C14.49,21.27 14.66,21.59 15.17,21.5 C19.14,20.16 22,16.42 22,12 C22,6.48 17.52,2 12,2 Z"
-                                          Fill="{Binding Theme.UploadBrush}"
-                                          Width="13"
-                                          Height="13"
-                                          Stretch="Uniform"
-                                          Margin="0,0,7,0"
-                                          VerticalAlignment="Center"/>
-                                    <TextBlock Text="github.com/iamlexxx/InternetMeter" VerticalAlignment="Center"/>
-                                    <TextBlock Text=" ↗" Foreground="{Binding Theme.UploadBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Card 2: System Specifications -->
-                    <TextBlock Text="SYSTEM SPECIFICATIONS"
-                               Foreground="{Binding Theme.TextMutedBrush}"
-                               FontWeight="Bold"
-                               FontSize="9.5"
-                               Margin="0,0,0,6"/>
-
-                    <Border Background="{Binding Theme.SurfaceElevatedBrush}"
-                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14,10"
-                            Margin="0,0,0,14">
-                        <Grid>
+                <Border Background="{Binding Theme.SurfaceElevatedBrush}"
+                        BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,12"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <!-- Developer Info Row -->
+                        <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
 
-                            <!-- Framework -->
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Runtime Framework:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text=".NET 8.0-windows (WPF, C# 12)" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold" Margin="0,2.5"/>
+                            <Border Grid.Column="0"
+                                    Background="{Binding Theme.ActionButtonBgBrush}"
+                                    BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="20"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,10,0">
+                                <Path Data="M12,12 C14.76,12 17,9.76 17,7 C17,4.24 14.76,2 12,2 C9.24,2 7,4.24 7,7 C7,9.76 9.24,12 12,12 Z M12,14.5 C7.33,14.5 3.5,17.07 3.5,20.25 C3.5,20.66 3.84,21 4.25,21 H19.75 C20.16,21 20.5,20.66 20.5,20.25 C20.5,17.07 16.67,14.5 12,14.5 Z"
+                                      Fill="{Binding Theme.UploadBrush}"
+                                      Width="15"
+                                      Height="15"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                            </Border>
 
-                            <!-- Shell / Backdrop -->
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Desktop Shell:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Floating HUD &amp; Compact Ribbon" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
-
-                            <!-- Network Engine -->
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Network Telemetry:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="NDIS 6.x Physical Sampling &amp; 60m History" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
-
-                            <!-- Per-App Telemetry -->
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Per-App Tracking:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding TrackingSpecText}" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
-
-                            <!-- Diagnostics -->
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Gaming Health:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="RFC 3550 Jitter, Packet Loss &amp; Bufferbloat" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
-
-                            <!-- Dependencies -->
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Dependencies:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Zero 3rd-Party Packages (100% Native BCL)" Foreground="{Binding Theme.DownloadBrush}" FontWeight="SemiBold" FontSize="10.5" Margin="0,2.5"/>
-
-                            <!-- License -->
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Software License:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="MIT Open Source License" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Lex"
+                                               Foreground="{Binding Theme.TextPrimaryBrush}"
+                                               FontWeight="Bold"
+                                               FontSize="13"
+                                               Margin="0,0,8,0"/>
+                                    <Border Background="{Binding Theme.ActionButtonBgBrush}"
+                                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="5,1"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="Lead Developer" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="9.5" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Architecture, telemetry engine &amp; UI design" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,1,0,0"/>
+                            </StackPanel>
                         </Grid>
-                    </Border>
 
-                    <!-- Card 4: Open-Source Foundations & Credits -->
-                    <TextBlock Text="OPEN-SOURCE FOUNDATIONS &amp; CREDITS"
-                               Foreground="{Binding Theme.TextMutedBrush}"
-                               FontWeight="Bold"
-                               FontSize="9.5"
-                               Margin="0,0,0,6"/>
+                        <!-- GitHub Link Button -->
+                        <Button Style="{StaticResource GitHubLinkButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Click="GitHubButton_Click"
+                                ToolTip="Open GitHub repository in web browser">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M12,2 C6.48,2 2,6.48 2,12 C2,16.42 4.87,20.17 8.84,21.5 C9.34,21.58 9.5,21.27 9.5,21 C9.5,20.77 9.49,20.14 9.49,19.31 C6.73,19.91 6.14,17.97 6.14,17.97 C5.68,16.81 5.03,16.5 5.03,16.5 C4.12,15.88 5.1,15.9 5.1,15.9 C6.1,15.97 6.63,16.93 6.63,16.93 C7.5,18.45 8.97,18 9.54,17.76 C9.63,17.11 9.89,16.67 10.17,16.42 C7.95,16.17 5.62,15.31 5.62,11.5 C5.62,10.39 6,9.5 6.65,8.79 C6.55,8.54 6.2,7.5 6.75,6.15 C6.75,6.15 7.59,5.88 9.5,7.17 C10.29,6.95 11.15,6.84 12,6.84 C12.85,6.84 13.71,6.95 14.5,7.17 C16.41,5.88 17.25,6.15 17.25,6.15 C17.8,7.5 17.45,8.54 17.35,8.79 C18,9.5 18.38,10.39 18.38,11.5 C18.38,15.32 16.04,16.16 13.81,16.41 C14.17,16.72 14.5,17.33 14.5,18.26 C14.5,19.6 14.49,20.67 14.49,21 C14.49,21.27 14.66,21.59 15.17,21.5 C19.14,20.16 22,16.42 22,12 C22,6.48 17.52,2 12,2 Z"
+                                      Fill="{Binding Theme.UploadBrush}"
+                                      Width="13"
+                                      Height="13"
+                                      Stretch="Uniform"
+                                      Margin="0,0,7,0"
+                                      VerticalAlignment="Center"/>
+                                <TextBlock Text="github.com/iamlexxx/InternetMeter" VerticalAlignment="Center"/>
+                                <TextBlock Text=" ↗" Foreground="{Binding Theme.UploadBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
 
-                    <Border Background="{Binding Theme.SurfaceElevatedBrush}"
-                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14,10"
-                            Margin="0,0,0,6">
-                        <StackPanel>
-                            <!-- Item 1: .NET & WPF -->
-                            <Grid Margin="0,2,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text=".NET Runtime &amp; Windows Presentation Foundation" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Microsoft open-source UI &amp; networking platform (github.com/dotnet)" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="{Binding Theme.ActionButtonBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                    <TextBlock Text="MIT License" Foreground="{Binding Theme.UploadBrush}" FontSize="9" FontWeight="SemiBold"/>
-                                </Border>
-                            </Grid>
-
-                            <Separator Height="1" Background="{Binding Theme.DividerBrush}" Margin="0,4,0,6"/>
-
-                            <!-- Item 2: IETF RFC Standards -->
-                            <Grid Margin="0,2,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text="IETF RFC 3550 &amp; RFC 4180 Specifications" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="RTP Interarrival Jitter Variance &amp; Standard CSV Data Serialization" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="{Binding Theme.ActiveBadgeBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                    <TextBlock Text="Open Standard" Foreground="{Binding Theme.ActiveBadgeFgBrush}" FontSize="9" FontWeight="SemiBold"/>
-                                </Border>
-                            </Grid>
-
-                            <Separator Height="1" Background="{Binding Theme.DividerBrush}" Margin="0,4,0,6"/>
-
-                            <!-- Item 3: xUnit.net & Coverlet (Testing Ecosystem) -->
-                            <Grid Margin="0,2,0,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                    <TextBlock Text="xUnit.net &amp; Coverlet (Testing Suite)" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Community-driven unit testing &amp; code coverage tooling (github.com/xunit)" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <Border Grid.Column="1" Background="{Binding Theme.ActionButtonBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                    <TextBlock Text="Apache 2.0 / MIT" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="9" FontWeight="SemiBold"/>
-                                </Border>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+                <!-- Open Application Specifications & Credits Dialog Button -->
+                <Button Style="{StaticResource ThemeActionButtonStyle}"
+                        Content="Application Specifications and Open-Source Foundations &amp; Credits"
+                        Click="OpenDetailsButton_Click"
+                        HorizontalAlignment="Stretch"
+                        FontSize="10.5"
+                        Padding="12,8"
+                        ToolTip="View application specifications and open-source foundations"/>
+            </StackPanel>
 
             <!-- 3. Footer Bar -->
             <Border Grid.Row="2"
@@ -356,9 +225,9 @@
                     BorderBrush="{Binding Theme.CardBorderBrush}"
                     CornerRadius="0,0,9,9"
                     Padding="16,10">
-                <TextBlock Text="© 2026 Lex • Built with pride &amp; precision."
+                <TextBlock Text="{Binding AppVersionText, StringFormat='© 2026 Lex · {0}'}"
                            Foreground="{Binding Theme.TextMutedBrush}"
-                           FontSize="10"
+                           FontSize="10.5"
                            VerticalAlignment="Center"/>
             </Border>
         </Grid>

@@ -39,5 +39,22 @@ public static class UnitFormatter
             _ => $"{(bytes / (1024.0 * 1024.0 * 1024.0)):F2} GB"
         };
     }
+
+    public static string FormatUptime(long totalSeconds)
+    {
+        if (totalSeconds <= 0) return "—";
+        return FormatUptime(TimeSpan.FromSeconds(totalSeconds));
+    }
+
+    public static string FormatUptime(TimeSpan? duration)
+    {
+        if (duration is null || duration.Value.TotalSeconds < 1) return "—";
+
+        var ts = duration.Value;
+        if (ts.TotalMinutes < 1) return $"{(int)ts.TotalSeconds}s";
+        if (ts.TotalHours < 1) return $"{ts.Minutes}m {ts.Seconds:D2}s";
+        if (ts.TotalDays < 1) return $"{(int)ts.TotalHours}h {ts.Minutes:D2}m";
+        return $"{(int)ts.TotalDays}d {ts.Hours}h";
+    }
 }
 

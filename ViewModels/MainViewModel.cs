@@ -94,6 +94,7 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action? RequestOpenDataCapConfig;
     public event Action? RequestOpenAbout;
     public event Action? RequestRestartAsAdmin;
+    public event Action? RequestConfirmAdminForProcessInspector;
     public event Action<QuotaAlertNotification>? QuotaToastRequested;
     public event Action<bool>? GhostModeChanged;
     public event Action<bool>? CompactModeToggled;
@@ -144,7 +145,7 @@ public class MainViewModel : INotifyPropertyChanged
         _isGhostMode = _settings.IsGhostMode;
         _ghostOpacity = _settings.GhostOpacity > 0 ? _settings.GhostOpacity : 0.65;
         _showProcessInspector = _settings.ShowProcessInspector;
-        _isProcessInspectorExpanded = _settings.IsProcessInspectorExpanded;
+        _isProcessInspectorExpanded = _settings.IsProcessInspectorExpanded && _processNetworkService.IsElevated;
         _isProcessInspectorTotalMode = _settings.IsProcessInspectorTotalMode;
         _isCompactMode = _settings.IsCompactMode;
         _maxProcessInspectorCount = _settings.MaxProcessInspectorCount > 0 ? _settings.MaxProcessInspectorCount : 4;
@@ -768,11 +769,22 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    private bool _pendingAdminExpansion;
+
     public bool IsProcessInspectorExpanded
     {
         get => _isProcessInspectorExpanded;
         set
         {
+            if (value && !_processNetworkService.IsElevated)
+            {
+                OnPropertyChanged(nameof(IsProcessInspectorExpanded));
+                OnPropertyChanged(nameof(ProcessInspectorToggleGlyph));
+                RequestConfirmAdminForProcessInspector?.Invoke();
+                return;
+            }
+
+            _pendingAdminExpansion = false;
             if (SetField(ref _isProcessInspectorExpanded, value))
             {
                 _settings.IsProcessInspectorExpanded = value;
@@ -780,6 +792,22 @@ public class MainViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(ProcessInspectorToggleGlyph));
             }
         }
+    }
+
+    public void ConfirmProcessInspectorAdminRestart()
+    {
+        _pendingAdminExpansion = true;
+        _settings.IsProcessInspectorExpanded = true;
+        _settingsService.Save(_settings);
+        RequestRestartAsAdmin?.Invoke();
+    }
+
+    public void CancelPendingProcessInspectorExpansion()
+    {
+        if (!_pendingAdminExpansion) return;
+        _pendingAdminExpansion = false;
+        _settings.IsProcessInspectorExpanded = false;
+        _settingsService.Save(_settings);
     }
 
     public bool IsProcessInspectorTotalMode

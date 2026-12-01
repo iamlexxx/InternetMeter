@@ -12,6 +12,7 @@ public class TrafficJournalService : ITrafficJournalService
     {
         public long Dl { get; set; }
         public long Ul { get; set; }
+        public long ActiveSec { get; set; }
     }
 
     private class HistoryStorageModel
@@ -53,15 +54,12 @@ public class TrafficJournalService : ITrafficJournalService
         long deltaUploadBytes,
         double currentDlSpeed,
         double currentUlSpeed,
-        bool isActive)
+        bool isActive,
+        DateTime? processStartTimeUtc = null)
     {
         if (string.IsNullOrWhiteSpace(processName)) return;
 
-        string normalizedName = processName.Trim();
-        if (!normalizedName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-        {
-            normalizedName += ".exe";
-        }
+        string normalizedName = NormalizeProcessName(processName);
 
         lock (_lock)
         {
@@ -95,25 +93,17 @@ public class TrafficJournalService : ITrafficJournalService
             record.CurrentUploadSpeed = currentUlSpeed;
             record.IsActive = isActive;
             record.LastActiveUtc = DateTime.UtcNow;
+            if (processStartTimeUtc.HasValue && (!record.ProcessStartTimeUtc.HasValue || processStartTimeUtc.Value < record.ProcessStartTimeUtc.Value))
+            {
+                record.ProcessStartTimeUtc = processStartTimeUtc.Value;
+            }
             if (icon != null) record.Icon = icon;
             if (!string.IsNullOrEmpty(exePath)) record.ExecutablePath = exePath;
 
             // Update Persistent Daily History
             if (deltaDownloadBytes > 0 || deltaUploadBytes > 0)
             {
-                string todayKey = DateTime.UtcNow.ToString("yyyy-MM-dd");
-                if (!_history.Days.TryGetValue(todayKey, out var dayDict))
-                {
-                    dayDict = new Dictionary<string, ProcessDailyUsage>(StringComparer.OrdinalIgnoreCase);
-                    _history.Days[todayKey] = dayDict;
-                }
-
-                if (!dayDict.TryGetValue(normalizedName, out var dayUsage))
-                {
-                    dayUsage = new ProcessDailyUsage();
-                    dayDict[normalizedName] = dayUsage;
-                }
-
+                var dayUsage = GetOrCreateTodayUsage(normalizedName);
                 dayUsage.Dl += deltaDownloadBytes;
                 dayUsage.Ul += deltaUploadBytes;
 
@@ -126,17 +116,78 @@ public class TrafficJournalService : ITrafficJournalService
         }
     }
 
-    public void UpdateActiveProcessList(ISet<string> activeProcessNames)
+    private static string NormalizeProcessName(string processName)
+    {
+        string normalized = processName.Trim();
+        if (!normalized.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized += ".exe";
+        }
+        return normalized;
+    }
+
+    private ProcessDailyUsage GetOrCreateTodayUsage(string normalizedName)
+    {
+        string todayKey = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        if (!_history.Days.TryGetValue(todayKey, out var dayDict))
+        {
+            dayDict = new Dictionary<string, ProcessDailyUsage>(StringComparer.OrdinalIgnoreCase);
+            _history.Days[todayKey] = dayDict;
+        }
+
+        if (!dayDict.TryGetValue(normalizedName, out var dayUsage))
+        {
+            dayUsage = new ProcessDailyUsage();
+            dayDict[normalizedName] = dayUsage;
+        }
+
+        return dayUsage;
+    }
+
+    public void UpdateActiveProcessList(
+        ISet<string> activeProcessNames,
+        IReadOnlyDictionary<string, DateTime?>? activeStartTimes = null,
+        long elapsedActiveSeconds = 0)
     {
         lock (_lock)
         {
             foreach (var kvp in _sessionRecords)
             {
-                kvp.Value.IsActive = activeProcessNames.Contains(kvp.Key);
-                if (!kvp.Value.IsActive)
+                bool isActive = activeProcessNames.Contains(kvp.Key);
+                kvp.Value.IsActive = isActive;
+                if (!isActive)
                 {
                     kvp.Value.CurrentDownloadSpeed = 0;
                     kvp.Value.CurrentUploadSpeed = 0;
+                }
+                else
+                {
+                    if (elapsedActiveSeconds > 0)
+                    {
+                        kvp.Value.ActiveSeconds += elapsedActiveSeconds;
+                    }
+
+                    if (activeStartTimes != null && activeStartTimes.TryGetValue(kvp.Key, out var startUtc) && startUtc.HasValue)
+                    {
+                        kvp.Value.ProcessStartTimeUtc = startUtc.Value;
+                    }
+                }
+            }
+
+            if (elapsedActiveSeconds > 0)
+            {
+                foreach (string activeName in activeProcessNames)
+                {
+                    string normalizedName = NormalizeProcessName(activeName);
+                    if (_sessionRecords.ContainsKey(normalizedName))
+                    {
+                        GetOrCreateTodayUsage(normalizedName).ActiveSec += elapsedActiveSeconds;
+                    }
+                }
+
+                if ((DateTime.UtcNow - _lastSaveTime).TotalSeconds > 15)
+                {
+                    SaveHistoryInternal();
                 }
             }
         }
@@ -169,7 +220,8 @@ public class TrafficJournalService : ITrafficJournalService
                 list = list.Where(r => r.ProcessName.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            // Compute percentage of total
+            // Compute percentage of total and formatted metrics
+            DateTime nowUtc = DateTime.UtcNow;
             long grandTotal = list.Sum(r => r.CombinedBytes);
             foreach (var r in list)
             {
@@ -179,15 +231,30 @@ public class TrafficJournalService : ITrafficJournalService
                 r.FormattedTotal = UnitFormatter.FormatDataSize(r.CombinedBytes);
                 r.FormattedCurrentDownload = UnitFormatter.FormatSpeed(r.CurrentDownloadSpeed, unit);
                 r.FormattedCurrentUpload = UnitFormatter.FormatSpeed(r.CurrentUploadSpeed, unit);
+                PopulateUptimeFormatting(r, timeframe, nowUtc);
             }
 
             // Sort
             IEnumerable<ProcessUsageRecord> sorted = sortBy.ToLowerInvariant() switch
             {
-                "download" => descending ? list.OrderByDescending(r => r.TotalDownloadBytes) : list.OrderBy(r => r.TotalDownloadBytes),
-                "upload" => descending ? list.OrderByDescending(r => r.TotalUploadBytes) : list.OrderBy(r => r.TotalUploadBytes),
-                "name" => descending ? list.OrderByDescending(r => r.ProcessName) : list.OrderBy(r => r.ProcessName),
-                _ => descending ? list.OrderByDescending(r => r.CombinedBytes) : list.OrderBy(r => r.CombinedBytes)
+                "download" => descending
+                    ? list.OrderByDescending(r => r.TotalDownloadBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => r.TotalDownloadBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                "upload" => descending
+                    ? list.OrderByDescending(r => r.TotalUploadBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => r.TotalUploadBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                "name" => descending
+                    ? list.OrderByDescending(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                "uptime" => descending
+                    ? list.OrderByDescending(r => GetEffectiveUptimeSortSeconds(r, timeframe, nowUtc)).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => GetEffectiveUptimeSortSeconds(r, timeframe, nowUtc)).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                "share" => descending
+                    ? list.OrderByDescending(r => r.PercentageOfTotal).ThenByDescending(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => r.PercentageOfTotal).ThenBy(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase),
+                _ => descending
+                    ? list.OrderByDescending(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
+                    : list.OrderBy(r => r.CombinedBytes).ThenBy(r => r.ProcessName, StringComparer.OrdinalIgnoreCase)
             };
 
             return sorted.ToList();
@@ -289,13 +356,14 @@ public class TrafficJournalService : ITrafficJournalService
     {
         var records = GetRecords(timeframe, SpeedUnit.MBps);
         var sb = new StringBuilder();
-        sb.AppendLine("Application,Status,Download_Bytes,Upload_Bytes,Total_Bytes,Formatted_Download,Formatted_Upload,Formatted_Total,Share_Percent,First_Seen,Last_Active,Executable_Path");
+        sb.AppendLine("Application,Status,Download_Bytes,Upload_Bytes,Total_Bytes,Formatted_Download,Formatted_Upload,Formatted_Total,Share_Percent,Uptime_Seconds,Formatted_Uptime,First_Seen,Last_Active,Executable_Path");
 
         foreach (var r in records)
         {
             string status = r.IsActive ? "Active" : "Closed";
             string path = (r.ExecutablePath ?? string.Empty).Replace("\"", "\"\"");
-            sb.AppendLine($"\"{r.ProcessName}\",\"{status}\",{r.TotalDownloadBytes},{r.TotalUploadBytes},{r.CombinedBytes},\"{r.FormattedTotalDownload}\",\"{r.FormattedTotalUpload}\",\"{r.FormattedTotal}\",{r.PercentageOfTotal:F2}%,{r.FirstSeenUtc:u},{r.LastActiveUtc:u},\"{path}\"");
+            long uptimeSec = (long)Math.Max(0, GetEffectiveUptimeSortSeconds(r, timeframe, DateTime.UtcNow));
+            sb.AppendLine($"\"{r.ProcessName}\",\"{status}\",{r.TotalDownloadBytes},{r.TotalUploadBytes},{r.CombinedBytes},\"{r.FormattedTotalDownload}\",\"{r.FormattedTotalUpload}\",\"{r.FormattedTotal}\",{r.PercentageOfTotal:F2}%,{uptimeSec},\"{r.FormattedUptime}\",{r.FirstSeenUtc:u},{r.LastActiveUtc:u},\"{path}\"");
         }
 
         return sb.ToString();
@@ -392,10 +460,67 @@ public class TrafficJournalService : ITrafficJournalService
 
                 rec.TotalDownloadBytes += usage.Dl;
                 rec.TotalUploadBytes += usage.Ul;
+                rec.ActiveSeconds += usage.ActiveSec;
             }
         }
 
         return result.Values.ToList();
+    }
+
+    private static double GetEffectiveUptimeSortSeconds(ProcessUsageRecord r, TrafficTimeframe timeframe, DateTime nowUtc)
+    {
+        if (timeframe == TrafficTimeframe.Session)
+        {
+            if (!r.IsActive) return -1;
+            if (r.ProcessStartTimeUtc.HasValue)
+            {
+                return Math.Max(0, (nowUtc - r.ProcessStartTimeUtc.Value).TotalSeconds);
+            }
+            return r.ActiveSeconds > 0
+                ? r.ActiveSeconds
+                : Math.Max(0, (nowUtc - r.FirstSeenUtc).TotalSeconds);
+        }
+
+        return r.ActiveSeconds;
+    }
+
+    private static void PopulateUptimeFormatting(ProcessUsageRecord r, TrafficTimeframe timeframe, DateTime nowUtc)
+    {
+        if (timeframe == TrafficTimeframe.Session)
+        {
+            if (r.IsActive)
+            {
+                if (r.ProcessStartTimeUtc.HasValue)
+                {
+                    var osUptime = nowUtc - r.ProcessStartTimeUtc.Value;
+                    r.FormattedUptime = UnitFormatter.FormatUptime(osUptime);
+                    string tracked = r.ActiveSeconds > 0 ? $" | Tracked active: {UnitFormatter.FormatUptime(r.ActiveSeconds)}" : string.Empty;
+                    r.UptimeTooltip = $"Started: {r.ProcessStartTimeUtc.Value.ToLocalTime():g}{tracked}";
+                }
+                else
+                {
+                    long fallbackSec = r.ActiveSeconds > 0
+                        ? r.ActiveSeconds
+                        : Math.Max(1, (long)(nowUtc - r.FirstSeenUtc).TotalSeconds);
+                    r.FormattedUptime = UnitFormatter.FormatUptime(fallbackSec);
+                    r.UptimeTooltip = $"Tracked active: {r.FormattedUptime} (first seen {r.FirstSeenUtc.ToLocalTime():g})";
+                }
+            }
+            else
+            {
+                r.FormattedUptime = "—";
+                r.UptimeTooltip = r.ActiveSeconds > 0
+                    ? $"Closed (tracked {UnitFormatter.FormatUptime(r.ActiveSeconds)}, last active {r.LastActiveUtc.ToLocalTime():g})"
+                    : $"Closed (last active {r.LastActiveUtc.ToLocalTime():g})";
+            }
+
+            return;
+        }
+
+        r.FormattedUptime = UnitFormatter.FormatUptime(r.ActiveSeconds);
+        r.UptimeTooltip = r.ActiveSeconds > 0
+            ? $"Tracked active time in period: {r.FormattedUptime}"
+            : "No active duration recorded";
     }
 
     private static ProcessUsageRecord CloneRecord(ProcessUsageRecord src)
@@ -411,7 +536,9 @@ public class TrafficJournalService : ITrafficJournalService
             ExecutablePath = src.ExecutablePath,
             Icon = src.Icon,
             FirstSeenUtc = src.FirstSeenUtc,
-            LastActiveUtc = src.LastActiveUtc
+            LastActiveUtc = src.LastActiveUtc,
+            ProcessStartTimeUtc = src.ProcessStartTimeUtc,
+            ActiveSeconds = src.ActiveSeconds
         };
     }
 }

@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         _viewModel.RequestOpenDataCapConfig += OpenDataCapConfig;
         _viewModel.RequestOpenAbout += OpenAboutWindow;
         _viewModel.RequestRestartAsAdmin += RestartAsAdmin;
+        _viewModel.RequestConfirmAdminForProcessInspector += ConfirmAdminForProcessInspector;
         _viewModel.QuotaToastRequested += OnQuotaToastRequested;
         _viewModel.GhostModeChanged += OnGhostModeChanged;
         _viewModel.CompactModeToggled += OnCompactModeToggled;
@@ -651,9 +652,33 @@ public partial class MainWindow : Window
         }
     }
 
+    public void ConfirmAdminForProcessInspector()
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            bool hasVisibleOwner = IsVisible;
+            var prompt = new Views.AdminPromptWindow(_viewModel.CurrentTheme)
+            {
+                WindowStartupLocation = hasVisibleOwner ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
+                Owner = hasVisibleOwner ? this : null
+            };
+
+            if (prompt.ShowDialog() == true)
+            {
+                _viewModel.ConfirmProcessInspectorAdminRestart();
+            }
+        });
+    }
+
     public void RestartAsAdmin()
     {
-        Dispatcher.InvokeAsync(() => App.RelaunchAsAdministrator());
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (!App.RelaunchAsAdministrator())
+            {
+                _viewModel.CancelPendingProcessInspectorExpansion();
+            }
+        });
     }
 
     private void ShowOrActivateWindow<TWindow>(ref TWindow? windowField, Func<TWindow> factory, Action<TWindow>? onReuse = null)

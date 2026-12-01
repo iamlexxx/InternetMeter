@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using InternetMeter.Common;
 using InternetMeter.Models;
 using InternetMeter.Services;
@@ -18,7 +19,10 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
     private readonly SpeedUnit _unit;
     private readonly bool _isKernelTrackingActive;
     private readonly Action? _onRestartAsAdmin;
+    private readonly DispatcherTimer _refreshTimer;
     private TrafficTimeframe _currentTimeframe = TrafficTimeframe.Session;
+    private string _currentSortBy = "total";
+    private bool _sortDescending = true;
 
     private static readonly SolidColorBrush InactiveTabBg = new(System.Windows.Media.Color.FromArgb(0, 0, 0, 0));
 
@@ -40,8 +44,15 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         Theme = ThemeManager.GetTokens(theme);
         DataContext = this;
 
+        _refreshTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _refreshTimer.Tick += RefreshTimer_Tick;
+
         InitializeComponent();
         Loaded += UsageReportWindow_Loaded;
+        Closed += UsageReportWindow_Closed;
     }
 
     public void SetTheme(ThemePalette theme)
@@ -56,21 +67,87 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         StandardModePanel.Visibility = _isKernelTrackingActive ? Visibility.Collapsed : Visibility.Visible;
         UpdateTabStyles();
         ReloadData();
+        _refreshTimer.Start();
+    }
+
+    private void UsageReportWindow_Closed(object? sender, EventArgs e)
+    {
+        _refreshTimer.Stop();
+        _refreshTimer.Tick -= RefreshTimer_Tick;
+        Loaded -= UsageReportWindow_Loaded;
+        Closed -= UsageReportWindow_Closed;
+    }
+
+    private void RefreshTimer_Tick(object? sender, EventArgs e)
+    {
+        ReloadData();
     }
 
     private void ReloadData()
     {
+        ScrollViewer? scrollViewer = FindVisualChild<ScrollViewer>(RecordsGrid);
+        double verticalOffset = scrollViewer?.VerticalOffset ?? 0;
+        string? selectedProcessName = (RecordsGrid.SelectedItem as ProcessUsageRecord)?.ProcessName;
+
         string? query = SearchBox.Text?.Trim();
-        var records = _journal.GetRecords(_currentTimeframe, _unit, query, sortBy: "Total", descending: true);
+        var records = _journal.GetRecords(_currentTimeframe, _unit, query, sortBy: _currentSortBy, descending: _sortDescending);
         var summary = _journal.GetSummary(_currentTimeframe);
 
         RecordsGrid.ItemsSource = records;
+        UpdateColumnSortIndicators();
         EmptyStateText.Visibility = records.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!string.IsNullOrEmpty(selectedProcessName))
+        {
+            var match = records.FirstOrDefault(r => string.Equals(r.ProcessName, selectedProcessName, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+            {
+                RecordsGrid.SelectedItem = match;
+            }
+        }
+
+        scrollViewer?.ScrollToVerticalOffset(verticalOffset);
 
         SummaryTotalText.Text = UnitFormatter.FormatDataSize(summary.TotalCombined);
         SummaryDlText.Text = $"↓ {UnitFormatter.FormatDataSize(summary.TotalDownload)}";
         SummaryUlText.Text = $"↑ {UnitFormatter.FormatDataSize(summary.TotalUpload)}";
         SummaryAppsText.Text = $"{summary.ActiveCount} active · {summary.ClosedCount} closed";
+    }
+
+    private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
+    {
+        while (child != null)
+        {
+            if (child is T typed)
+            {
+                return typed;
+            }
+
+            child = VisualTreeHelper.GetParent(child);
+        }
+
+        return null;
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T typed)
+            {
+                return typed;
+            }
+
+            var nested = FindVisualChild<T>(child);
+            if (nested != null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void UpdateTabStyles()
@@ -124,8 +201,53 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         SearchBox.Focus();
     }
 
+    private void RecordsGrid_Sorting(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+
+        string sortKey = MapSortMemberToJournalKey(e.Column.SortMemberPath);
+        if (string.Equals(_currentSortBy, sortKey, StringComparison.OrdinalIgnoreCase))
+        {
+            _sortDescending = !_sortDescending;
+        }
+        else
+        {
+            _currentSortBy = sortKey;
+            _sortDescending = !string.Equals(sortKey, "name", StringComparison.OrdinalIgnoreCase);
+        }
+
+        ReloadData();
+    }
+
+    private static string MapSortMemberToJournalKey(string? sortMemberPath) => sortMemberPath switch
+    {
+        nameof(ProcessUsageRecord.ProcessName) => "name",
+        nameof(ProcessUsageRecord.ActiveSeconds) => "uptime",
+        nameof(ProcessUsageRecord.TotalDownloadBytes) => "download",
+        nameof(ProcessUsageRecord.TotalUploadBytes) => "upload",
+        nameof(ProcessUsageRecord.PercentageOfTotal) => "share",
+        _ => "total"
+    };
+
+    private void UpdateColumnSortIndicators()
+    {
+        var expectedDirection = _sortDescending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+        foreach (var column in RecordsGrid.Columns)
+        {
+            string key = MapSortMemberToJournalKey(column.SortMemberPath);
+            column.SortDirection = string.Equals(key, _currentSortBy, StringComparison.OrdinalIgnoreCase)
+                ? expectedDirection
+                : null;
+        }
+    }
+
     private void RecordsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject) == null)
+        {
+            return;
+        }
+
         if (RecordsGrid.SelectedItem is ProcessUsageRecord record && !string.IsNullOrEmpty(record.ExecutablePath))
         {
             try

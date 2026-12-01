@@ -13,9 +13,13 @@ public interface ITrafficJournalService
         long deltaUploadBytes,
         double currentDlSpeed,
         double currentUlSpeed,
-        bool isActive);
+        bool isActive,
+        DateTime? processStartTimeUtc = null);
 
-    void UpdateActiveProcessList(ISet<string> activeProcessNames);
+    void UpdateActiveProcessList(
+        ISet<string> activeProcessNames,
+        IReadOnlyDictionary<string, DateTime?>? activeStartTimes = null,
+        long elapsedActiveSeconds = 0);
 
     IReadOnlyList<ProcessUsageRecord> GetRecords(
         TrafficTimeframe timeframe,

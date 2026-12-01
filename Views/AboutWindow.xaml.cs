@@ -13,7 +13,9 @@ public partial class AboutWindow : Window, INotifyPropertyChanged
 {
     public const string GitHubRepositoryUrl = "https://github.com/iamlexxx/InternetMeter";
 
+    private ThemePalette _currentPalette;
     private bool _isKernelTrackingActive;
+    private AboutDetailsWindow? _detailsWindow;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -23,12 +25,9 @@ public partial class AboutWindow : Window, INotifyPropertyChanged
 
     public bool IsKernelTrackingActive => _isKernelTrackingActive;
 
-    public string TrackingSpecText => _isKernelTrackingActive
-        ? "Kernel ETW Active (TCP/UDP, Admin)"
-        : "Standard Mode (Restart as Admin for ETW)";
-
     public AboutWindow(ThemePalette theme = ThemePalette.EmeraldSky, bool isKernelTrackingActive = false)
     {
+        _currentPalette = theme;
         Theme = ThemeManager.GetTokens(theme);
         _isKernelTrackingActive = isKernelTrackingActive;
         DataContext = this;
@@ -38,8 +37,13 @@ public partial class AboutWindow : Window, INotifyPropertyChanged
 
     public void SetTheme(ThemePalette theme)
     {
+        _currentPalette = theme;
         Theme = ThemeManager.GetTokens(theme);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
+        if (_detailsWindow != null && _detailsWindow.IsLoaded)
+        {
+            _detailsWindow.SetTheme(theme);
+        }
     }
 
     public void SetKernelTrackingActive(bool isActive)
@@ -47,7 +51,20 @@ public partial class AboutWindow : Window, INotifyPropertyChanged
         if (_isKernelTrackingActive == isActive) return;
         _isKernelTrackingActive = isActive;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsKernelTrackingActive)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TrackingSpecText)));
+        if (_detailsWindow != null && _detailsWindow.IsLoaded)
+        {
+            _detailsWindow.SetKernelTrackingActive(isActive);
+        }
+    }
+
+    private void OpenDetailsButton_Click(object sender, RoutedEventArgs e)
+    {
+        _detailsWindow = new AboutDetailsWindow(_currentPalette, _isKernelTrackingActive)
+        {
+            Owner = this
+        };
+        _detailsWindow.ShowDialog();
+        _detailsWindow = null;
     }
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)

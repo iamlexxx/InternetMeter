@@ -1,0 +1,202 @@
+<Window x:Class="InternetMeter.Views.AboutDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Application Specifications &amp; Credits — InternetMeter"
+        Width="490"
+        SizeToContent="Height"
+        MaxHeight="660"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/InternetMeter;component/Resources/SharedThemeResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ThemeScrollBarStyle}"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Outer Card -->
+    <Border Background="{Binding Theme.CardBackgroundBrush}"
+            BorderBrush="{Binding Theme.CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Margin="10"
+            SnapsToDevicePixels="True">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Title Header Bar -->
+                <RowDefinition Height="*"/>    <!-- Specifications & Credits -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. Header Bar -->
+            <Border Grid.Row="0"
+                    Background="{Binding Theme.PanelBackgroundBrush}"
+                    BorderThickness="0,0,0,1"
+                    BorderBrush="{Binding Theme.CardBorderBrush}"
+                    CornerRadius="9,9,0,0"
+                    Padding="16,12"
+                    MouseDown="Header_MouseDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="Application Specifications &amp; Credits"
+                               Foreground="{Binding Theme.TextPrimaryBrush}"
+                               FontWeight="Bold"
+                               FontSize="13.5"
+                               VerticalAlignment="Center"/>
+
+                    <!-- Close Button -->
+                    <Button Grid.Column="1"
+                            Style="{StaticResource ThemeWindowCloseBtnStyle}"
+                            Click="CloseButton_Click"
+                            ToolTip="Close (Esc)">
+                        <TextBlock Text="✕" FontSize="11" FontWeight="Bold"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- 2. Content Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14">
+                <StackPanel>
+                    <!-- Card 1: Application Specifications -->
+                    <TextBlock Text="APPLICATION SPECIFICATIONS"
+                               Foreground="{Binding Theme.TextMutedBrush}"
+                               FontWeight="Bold"
+                               FontSize="9.5"
+                               Margin="0,0,0,6"/>
+
+                    <Border Background="{Binding Theme.SurfaceElevatedBrush}"
+                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Framework -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Runtime Framework:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text=".NET 8.0-windows (WPF, C# 12)" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold" Margin="0,2.5"/>
+
+                            <!-- Shell / Backdrop -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Desktop Shell:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Floating HUD &amp; Compact Ribbon" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+
+                            <!-- Network Engine -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Network Telemetry:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="NDIS 6.x Physical Sampling &amp; 60m History" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+
+                            <!-- Per-App Telemetry -->
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Per-App Tracking:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding TrackingSpecText}" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+
+                            <!-- Diagnostics -->
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Gaming Health:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="RFC 3550 Jitter, Packet Loss &amp; Bufferbloat" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+
+                            <!-- Dependencies -->
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Dependencies:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Zero 3rd-Party Packages (100% Native BCL)" Foreground="{Binding Theme.UploadBrush}" FontWeight="SemiBold" FontSize="10.5" Margin="0,2.5"/>
+
+                            <!-- License -->
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Software License:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="MIT Open Source License" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 2: Open-Source Foundations & Credits -->
+                    <TextBlock Text="OPEN-SOURCE FOUNDATIONS &amp; CREDITS"
+                               Foreground="{Binding Theme.TextMutedBrush}"
+                               FontWeight="Bold"
+                               FontSize="9.5"
+                               Margin="0,0,0,6"/>
+
+                    <Border Background="{Binding Theme.SurfaceElevatedBrush}"
+                            BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,4">
+                        <StackPanel>
+                            <!-- Item 1: .NET & WPF -->
+                            <Grid Margin="0,2,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text=".NET Runtime &amp; Windows Presentation Foundation" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Microsoft open-source UI &amp; networking platform (github.com/dotnet)" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{Binding Theme.ActionButtonBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                    <TextBlock Text="MIT License" Foreground="{Binding Theme.UploadBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+
+                            <Separator Height="1" Background="{Binding Theme.DividerBrush}" Margin="0,4,0,6"/>
+
+                            <!-- Item 2: IETF RFC Standards -->
+                            <Grid Margin="0,2,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="IETF RFC 3550 &amp; RFC 4180 Specifications" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="RTP Interarrival Jitter Variance &amp; Standard CSV Data Serialization" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{Binding Theme.ActiveBadgeBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                    <TextBlock Text="Open Standard" Foreground="{Binding Theme.ActiveBadgeFgBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+
+                            <Separator Height="1" Background="{Binding Theme.DividerBrush}" Margin="0,4,0,6"/>
+
+                            <!-- Item 3: xUnit.net & Coverlet (Testing Ecosystem) -->
+                            <Grid Margin="0,2,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="xUnit.net &amp; Coverlet (Testing Suite)" Foreground="{Binding Theme.ProcessNameBrush}" FontSize="10.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Community-driven unit testing &amp; code coverage tooling (github.com/xunit)" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{Binding Theme.ActionButtonBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                    <TextBlock Text="Apache 2.0 / MIT" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

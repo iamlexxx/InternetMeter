@@ -133,4 +133,83 @@ public class TrafficJournalServiceTests : IDisposable
         Assert.Equal(1, summary.ActiveCount);
         Assert.Equal(1, summary.ClosedCount);
     }
+
+    [Fact]
+    public void Uptime_UsesEarliestStartTime_FormatsClosedAndHistorical_AndExportsCsv()
+    {
+        var olderStart = DateTime.UtcNow.AddMinutes(-95);
+        var newerStart = DateTime.UtcNow.AddMinutes(-10);
+
+        // Newer start arrives first, then older start arrives for multi-PID process
+        _journal.RecordTraffic("chrome.exe", null, null, 2000, 500, 0, 0, true, newerStart);
+        _journal.RecordTraffic("chrome.exe", null, null, 1000, 200, 0, 0, true, olderStart);
+        _journal.RecordTraffic("short.exe", null, null, 500, 100, 0, 0, true);
+
+        _journal.UpdateActiveProcessList(
+            new HashSet<string> { "chrome.exe" },
+            new Dictionary<string, DateTime?> { ["chrome.exe"] = olderStart },
+            elapsedActiveSeconds: 45);
+
+        var session = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "uptime");
+        Assert.Equal(2, session.Count);
+        Assert.Equal("chrome.exe", session[0].ProcessName);
+        Assert.StartsWith("1h 3", session[0].FormattedUptime);
+        Assert.Equal("short.exe", session[1].ProcessName);
+        Assert.Equal("—", session[1].FormattedUptime);
+
+        var today = _journal.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps);
+        var todayChrome = today.Single(r => r.ProcessName == "chrome.exe");
+        Assert.Equal("45s", todayChrome.FormattedUptime);
+
+        string csv = _journal.ExportToCsv(TrafficTimeframe.Session);
+        Assert.Contains("Uptime_Seconds,Formatted_Uptime", csv);
+        Assert.Contains(session[0].FormattedUptime, csv);
+    }
+
+    [Fact]
+    public void LoadHistory_WithoutActiveSecField_DefaultsUptimeToDash()
+    {
+        string todayKey = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        File.WriteAllText(_tempFile, $"{{\"Version\":1,\"Days\":{{\"{todayKey}\":{{\"legacy.exe\":{{\"Dl\":1024,\"Ul\":512}}}}}}}}");
+
+        var reloaded = new TrafficJournalService(_tempFile);
+        var today = reloaded.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps);
+
+        var item = Assert.Single(today);
+        Assert.Equal("legacy.exe", item.ProcessName);
+        Assert.Equal(0, item.ActiveSeconds);
+        Assert.Equal("—", item.FormattedUptime);
+    }
+
+    [Fact]
+    public void GetRecords_SupportsAllColumnSortKeysAscendingAndDescending()
+    {
+        var now = DateTime.UtcNow;
+        _journal.RecordTraffic("zeta.exe", null, null, 100, 900, 0, 0, true, now.AddMinutes(-5));   // DL 100, UL 900, Total 1000, Uptime 5m
+        _journal.RecordTraffic("Alpha.exe", null, null, 800, 100, 0, 0, true, now.AddMinutes(-20)); // DL 800, UL 100, Total 900, Uptime 20m
+        _journal.RecordTraffic("mid.exe", null, null, 500, 200, 0, 0, false);                      // DL 500, UL 200, Total 700, Closed
+
+        // Name (case-insensitive)
+        var nameAsc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "name", descending: false);
+        Assert.Equal(new[] { "Alpha.exe", "mid.exe", "zeta.exe" }, nameAsc.Select(r => r.ProcessName).ToArray());
+
+        var nameDesc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "name", descending: true);
+        Assert.Equal(new[] { "zeta.exe", "mid.exe", "Alpha.exe" }, nameDesc.Select(r => r.ProcessName).ToArray());
+
+        // Download
+        var dlDesc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "download", descending: true);
+        Assert.Equal(new[] { "Alpha.exe", "mid.exe", "zeta.exe" }, dlDesc.Select(r => r.ProcessName).ToArray());
+
+        // Upload
+        var ulDesc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "upload", descending: true);
+        Assert.Equal(new[] { "zeta.exe", "mid.exe", "Alpha.exe" }, ulDesc.Select(r => r.ProcessName).ToArray());
+
+        // Total & Share
+        var shareAsc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "share", descending: false);
+        Assert.Equal(new[] { "mid.exe", "Alpha.exe", "zeta.exe" }, shareAsc.Select(r => r.ProcessName).ToArray());
+
+        // Uptime
+        var uptimeDesc = _journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps, sortBy: "uptime", descending: true);
+        Assert.Equal(new[] { "Alpha.exe", "zeta.exe", "mid.exe" }, uptimeDesc.Select(r => r.ProcessName).ToArray());
+    }
 }
