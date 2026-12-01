@@ -46,9 +46,6 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
         _currentUnit = unit;
         _currentTheme = theme;
 
-        Set15mCommand = new RelayCommand(() => SetTimeframe(TimeSpan.FromMinutes(15)));
-        Set30mCommand = new RelayCommand(() => SetTimeframe(TimeSpan.FromMinutes(30)));
-        Set60mCommand = new RelayCommand(() => SetTimeframe(TimeSpan.FromMinutes(60)));
         ExportCsvCommand = new RelayCommand(ExportCsv);
 
         RefreshAnalytics();
@@ -190,9 +187,6 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
 
     public IReadOnlyList<BandwidthSample> CurrentSamples => _currentSamples;
 
-    public ICommand Set15mCommand { get; }
-    public ICommand Set30mCommand { get; }
-    public ICommand Set60mCommand { get; }
     public ICommand ExportCsvCommand { get; }
 
     public void SetTimeframe(TimeSpan timeframe)

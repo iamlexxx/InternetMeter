@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using InternetMeter.Common;
+using InternetMeter.Models;
 using InternetMeter.Services;
 using InternetMeter.ViewModels;
 
@@ -10,14 +11,21 @@ public partial class DataCapConfigWindow : Window
 {
     private readonly DataCapConfigViewModel _viewModel;
 
-    public DataCapConfigWindow(ISettingsService settingsService, IDataCapService dataCapService)
+    public ThemeTokens Theme => _viewModel.Theme;
+
+    public DataCapConfigWindow(
+        ISettingsService settingsService,
+        IDataCapService dataCapService,
+        ThemePalette theme = ThemePalette.EmeraldSky)
     {
-        _viewModel = new DataCapConfigViewModel(settingsService, dataCapService);
+        _viewModel = new DataCapConfigViewModel(settingsService, dataCapService, theme);
         _viewModel.RequestClose += Close;
         DataContext = _viewModel;
 
         InitializeComponent();
     }
+
+    public void SetTheme(ThemePalette theme) => _viewModel.SetTheme(theme);
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)
     {

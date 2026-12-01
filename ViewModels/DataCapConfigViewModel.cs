@@ -21,9 +21,16 @@ public class DataCapConfigViewModel : INotifyPropertyChanged
     private bool _enableToastNotifications;
     private string _billingCyclePreviewText = "";
     private string _statusMessage = "";
+    private ThemeTokens _theme;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action? RequestClose;
+
+    public ThemeTokens Theme
+    {
+        get => _theme;
+        private set => SetField(ref _theme, value);
+    }
 
     public bool IsEnabled
     {
@@ -110,10 +117,14 @@ public class DataCapConfigViewModel : INotifyPropertyChanged
     public ICommand CancelCommand { get; }
     public ICommand ResetAlertsCommand { get; }
 
-    public DataCapConfigViewModel(ISettingsService settingsService, IDataCapService dataCapService)
+    public DataCapConfigViewModel(
+        ISettingsService settingsService,
+        IDataCapService dataCapService,
+        ThemePalette theme = ThemePalette.EmeraldSky)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _dataCapService = dataCapService ?? throw new ArgumentNullException(nameof(dataCapService));
+        _theme = ThemeManager.GetTokens(theme);
 
         var s = _settingsService.Load();
         _isEnabled = s.DataCapEnabled;
@@ -136,6 +147,11 @@ public class DataCapConfigViewModel : INotifyPropertyChanged
         ResetAlertsCommand = new RelayCommand(ResetAlerts);
 
         UpdatePreview();
+    }
+
+    public void SetTheme(ThemePalette theme)
+    {
+        Theme = ThemeManager.GetTokens(theme);
     }
 
     private void UpdatePreview()

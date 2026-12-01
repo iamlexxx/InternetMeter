@@ -5,6 +5,8 @@ namespace InternetMeter.Services;
 public interface IProcessNetworkService
 {
     ITrafficJournalService Journal { get; }
+    bool IsKernelTrackingActive => false;
+    bool IsElevated => false;
 
     void UpdateTraffic(
         long systemDeltaDlBytes,

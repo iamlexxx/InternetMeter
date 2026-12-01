@@ -3,7 +3,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using InternetMeter.Common;
@@ -21,18 +20,13 @@ namespace InternetMeter.Views;
 public partial class BandwidthAnalyticsWindow : Window
 {
     private readonly BandwidthAnalyticsViewModel _viewModel;
-    private readonly bool _enableAcrylicBlur;
     private readonly DispatcherTimer _exportNoticeTimer;
 
-    private static readonly SolidColorBrush ActiveTabBg = new(MediaColor.FromRgb(99, 102, 241));
-    private static readonly SolidColorBrush ActiveTabText = new(MediaColor.FromRgb(255, 255, 255));
     private static readonly SolidColorBrush InactiveTabBg = new(MediaColor.FromArgb(0, 0, 0, 0));
-    private static readonly SolidColorBrush InactiveTabText = new(MediaColor.FromRgb(148, 163, 184));
 
-    public BandwidthAnalyticsWindow(BandwidthAnalyticsViewModel viewModel, bool enableAcrylicBlur = false)
+    public BandwidthAnalyticsWindow(BandwidthAnalyticsViewModel viewModel)
     {
         _viewModel = viewModel;
-        _enableAcrylicBlur = enableAcrylicBlur;
         DataContext = _viewModel;
 
         InitializeComponent();
@@ -49,23 +43,29 @@ public partial class BandwidthAnalyticsWindow : Window
 
         _viewModel.RequestRedraw += OnRequestRedraw;
         _viewModel.CsvExportCompleted += OnCsvExportCompleted;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         Loaded += BandwidthAnalyticsWindow_Loaded;
         SizeChanged += BandwidthAnalyticsWindow_SizeChanged;
         Closed += BandwidthAnalyticsWindow_Closed;
     }
 
+    public void SetTheme(ThemePalette theme)
+    {
+        _viewModel.CurrentTheme = theme;
+        UpdateTabStyles();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(BandwidthAnalyticsViewModel.CurrentTheme))
+        {
+            Dispatcher.InvokeAsync(UpdateTabStyles);
+        }
+    }
+
     private void BandwidthAnalyticsWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        if (_enableAcrylicBlur)
-        {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd != IntPtr.Zero)
-            {
-                NativeMethods.ApplySystemBackdrop(hwnd, NativeMethods.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW);
-            }
-        }
-
         UpdateTabStyles();
         UpdateXAxisLabels();
         RedrawCanvas();
@@ -80,6 +80,7 @@ public partial class BandwidthAnalyticsWindow : Window
     {
         _viewModel.RequestRedraw -= OnRequestRedraw;
         _viewModel.CsvExportCompleted -= OnCsvExportCompleted;
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _exportNoticeTimer.Stop();
     }
 
@@ -282,14 +283,19 @@ public partial class BandwidthAnalyticsWindow : Window
 
     private void UpdateTabStyles()
     {
-        Tab15mBtn.Background = _viewModel.Is15mActive ? ActiveTabBg : InactiveTabBg;
-        Tab15mBtn.Foreground = _viewModel.Is15mActive ? ActiveTabText : InactiveTabText;
+        var tokens = _viewModel.CurrentTokens;
+        var activeBg = tokens.TabActiveBgBrush;
+        var activeFg = tokens.TabActiveFgBrush;
+        var inactiveFg = tokens.TextSecondaryBrush;
 
-        Tab30mBtn.Background = _viewModel.Is30mActive ? ActiveTabBg : InactiveTabBg;
-        Tab30mBtn.Foreground = _viewModel.Is30mActive ? ActiveTabText : InactiveTabText;
+        Tab15mBtn.Background = _viewModel.Is15mActive ? activeBg : InactiveTabBg;
+        Tab15mBtn.Foreground = _viewModel.Is15mActive ? activeFg : inactiveFg;
 
-        Tab60mBtn.Background = _viewModel.Is60mActive ? ActiveTabBg : InactiveTabBg;
-        Tab60mBtn.Foreground = _viewModel.Is60mActive ? ActiveTabText : InactiveTabText;
+        Tab30mBtn.Background = _viewModel.Is30mActive ? activeBg : InactiveTabBg;
+        Tab30mBtn.Foreground = _viewModel.Is30mActive ? activeFg : inactiveFg;
+
+        Tab60mBtn.Background = _viewModel.Is60mActive ? activeBg : InactiveTabBg;
+        Tab60mBtn.Foreground = _viewModel.Is60mActive ? activeFg : inactiveFg;
     }
 
     private void UpdateXAxisLabels()

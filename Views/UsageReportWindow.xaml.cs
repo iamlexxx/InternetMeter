@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -11,28 +12,48 @@ using InternetMeter.Services;
 
 namespace InternetMeter.Views;
 
-public partial class UsageReportWindow : Window
+public partial class UsageReportWindow : Window, INotifyPropertyChanged
 {
     private readonly ITrafficJournalService _journal;
     private readonly SpeedUnit _unit;
+    private readonly bool _isKernelTrackingActive;
+    private readonly Action? _onRestartAsAdmin;
     private TrafficTimeframe _currentTimeframe = TrafficTimeframe.Session;
 
-    private static readonly SolidColorBrush ActiveTabBg = new(System.Windows.Media.Color.FromRgb(99, 102, 241));
-    private static readonly SolidColorBrush ActiveTabText = new(System.Windows.Media.Color.FromRgb(255, 255, 255));
     private static readonly SolidColorBrush InactiveTabBg = new(System.Windows.Media.Color.FromArgb(0, 0, 0, 0));
-    private static readonly SolidColorBrush InactiveTabText = new(System.Windows.Media.Color.FromRgb(148, 163, 184));
 
-    public UsageReportWindow(ITrafficJournalService journal, SpeedUnit unit)
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public ThemeTokens Theme { get; private set; }
+
+    public UsageReportWindow(
+        ITrafficJournalService journal,
+        SpeedUnit unit,
+        bool isKernelTrackingActive = false,
+        Action? onRestartAsAdmin = null,
+        ThemePalette theme = ThemePalette.EmeraldSky)
     {
         _journal = journal;
         _unit = unit;
+        _isKernelTrackingActive = isKernelTrackingActive;
+        _onRestartAsAdmin = onRestartAsAdmin;
+        Theme = ThemeManager.GetTokens(theme);
+        DataContext = this;
 
         InitializeComponent();
         Loaded += UsageReportWindow_Loaded;
     }
 
+    public void SetTheme(ThemePalette theme)
+    {
+        Theme = ThemeManager.GetTokens(theme);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
+        UpdateTabStyles();
+    }
+
     private void UsageReportWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        StandardModePanel.Visibility = _isKernelTrackingActive ? Visibility.Collapsed : Visibility.Visible;
         UpdateTabStyles();
         ReloadData();
     }
@@ -54,14 +75,18 @@ public partial class UsageReportWindow : Window
 
     private void UpdateTabStyles()
     {
-        TabSessionBtn.Background = _currentTimeframe == TrafficTimeframe.Session ? ActiveTabBg : InactiveTabBg;
-        TabSessionBtn.Foreground = _currentTimeframe == TrafficTimeframe.Session ? ActiveTabText : InactiveTabText;
+        var activeBg = Theme.TabActiveBgBrush;
+        var activeFg = Theme.TabActiveFgBrush;
+        var inactiveFg = Theme.TextSecondaryBrush;
 
-        TabTodayBtn.Background = _currentTimeframe == TrafficTimeframe.Today ? ActiveTabBg : InactiveTabBg;
-        TabTodayBtn.Foreground = _currentTimeframe == TrafficTimeframe.Today ? ActiveTabText : InactiveTabText;
+        TabSessionBtn.Background = _currentTimeframe == TrafficTimeframe.Session ? activeBg : InactiveTabBg;
+        TabSessionBtn.Foreground = _currentTimeframe == TrafficTimeframe.Session ? activeFg : inactiveFg;
 
-        TabMonthBtn.Background = _currentTimeframe == TrafficTimeframe.Month ? ActiveTabBg : InactiveTabBg;
-        TabMonthBtn.Foreground = _currentTimeframe == TrafficTimeframe.Month ? ActiveTabText : InactiveTabText;
+        TabTodayBtn.Background = _currentTimeframe == TrafficTimeframe.Today ? activeBg : InactiveTabBg;
+        TabTodayBtn.Foreground = _currentTimeframe == TrafficTimeframe.Today ? activeFg : inactiveFg;
+
+        TabMonthBtn.Background = _currentTimeframe == TrafficTimeframe.Month ? activeBg : InactiveTabBg;
+        TabMonthBtn.Foreground = _currentTimeframe == TrafficTimeframe.Month ? activeFg : inactiveFg;
     }
 
     private void TabSession_Click(object sender, RoutedEventArgs e)
@@ -179,6 +204,11 @@ public partial class UsageReportWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void RestartAsAdmin_Click(object sender, RoutedEventArgs e)
+    {
+        _onRestartAsAdmin?.Invoke();
     }
 
     private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)

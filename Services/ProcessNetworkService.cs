@@ -10,7 +10,7 @@ using InternetMeter.Models;
 
 namespace InternetMeter.Services;
 
-public class ProcessNetworkService : IProcessNetworkService
+public class ProcessNetworkService : IProcessNetworkService, IDisposable
 {
     private record ProcessSnapshot(ulong ReadBytes, ulong WriteBytes, long TimestampTicks);
     private record CachedMetadata(string Name, ImageSource? Icon, string? ExePath, long CachedAtTicks);
@@ -20,12 +20,26 @@ public class ProcessNetworkService : IProcessNetworkService
     private readonly Dictionary<int, CachedMetadata> _metadataCache = new();
     private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
     private readonly List<ProcessCandidate> _latestCandidates = new();
+    private readonly IEtwNetworkMonitor _etwMonitor;
+    private readonly Func<int, (string Name, ImageSource? Icon, string? ExePath)>? _customMetadataResolver;
+    private long _lastEtwTicks;
 
     public ITrafficJournalService Journal { get; }
+    public bool IsKernelTrackingActive => _etwMonitor.IsRunning;
+    public bool IsElevated => _etwMonitor.IsElevated;
 
-    public ProcessNetworkService(ITrafficJournalService? journal = null)
+    public ProcessNetworkService(
+        ITrafficJournalService? journal = null,
+        IEtwNetworkMonitor? etwMonitor = null,
+        Func<int, (string Name, ImageSource? Icon, string? ExePath)>? metadataResolver = null)
     {
         Journal = journal ?? new TrafficJournalService();
+        _etwMonitor = etwMonitor ?? new EtwNetworkMonitorService();
+        _customMetadataResolver = metadataResolver;
+        _lastEtwTicks = _stopwatch.ElapsedTicks;
+
+        // Automatically activate kernel ETW when privileges allow
+        _etwMonitor.Start();
     }
 
     public void UpdateTraffic(
@@ -35,6 +49,82 @@ public class ProcessNetworkService : IProcessNetworkService
         double systemUlRate)
     {
         long nowTicks = _stopwatch.ElapsedTicks;
+
+        if (_etwMonitor.IsRunning)
+        {
+            UpdateTrafficFromEtw(nowTicks, systemDeltaDlBytes, systemDeltaUlBytes);
+            return;
+        }
+
+        UpdateTrafficFallback(nowTicks, systemDeltaDlBytes, systemDeltaUlBytes);
+    }
+
+    private void UpdateTrafficFromEtw(long nowTicks, long systemDeltaDlBytes, long systemDeltaUlBytes)
+    {
+        double dt = Math.Max(0.1, (nowTicks - _lastEtwTicks) / (double)Stopwatch.Frequency);
+        _lastEtwTicks = nowTicks;
+
+        var etwDeltas = _etwMonitor.DrainTrafficDeltas();
+        var activePids = NativeMethods.GetActiveNetworkPids();
+        var activeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        long totalEtwRx = 0;
+        long totalEtwTx = 0;
+        foreach (var kv in etwDeltas)
+        {
+            totalEtwRx += kv.Value.ReceivedBytes;
+            totalEtwTx += kv.Value.SentBytes;
+        }
+
+        _latestCandidates.Clear();
+
+        foreach (var kv in etwDeltas)
+        {
+            int pid = kv.Key;
+            long rawRx = kv.Value.ReceivedBytes;
+            long rawTx = kv.Value.SentBytes;
+
+            long calibratedRx = CalibrateEtwDelta(rawRx, totalEtwRx, systemDeltaDlBytes);
+            long calibratedTx = CalibrateEtwDelta(rawTx, totalEtwTx, systemDeltaUlBytes);
+            double dlSpeed = calibratedRx / dt;
+            double ulSpeed = calibratedTx / dt;
+
+            var (name, icon, exePath) = ResolveMetadata(pid, nowTicks);
+            activeNames.Add(name);
+
+            Journal.RecordTraffic(name, exePath, icon, calibratedRx, calibratedTx, dlSpeed, ulSpeed, true);
+
+            if (dlSpeed > 100 || ulSpeed > 100)
+            {
+                _latestCandidates.Add(new ProcessCandidate(pid, name, icon, exePath, dlSpeed, ulSpeed));
+            }
+        }
+
+        // Keep processes with idle open sockets marked active in the journal
+        foreach (int pid in activePids)
+        {
+            if (pid > 0 && !etwDeltas.ContainsKey(pid))
+            {
+                var (name, _, _) = ResolveMetadata(pid, nowTicks);
+                activeNames.Add(name);
+            }
+        }
+
+        Journal.UpdateActiveProcessList(activeNames);
+        PruneMetadataCache(activePids, etwDeltas);
+    }
+
+    private static long CalibrateEtwDelta(long rawDelta, long totalEtwDelta, long systemDeltaBytes)
+    {
+        if (systemDeltaBytes <= 0 || rawDelta <= 0) return 0;
+        if (totalEtwDelta <= systemDeltaBytes) return rawDelta;
+
+        double share = (double)rawDelta / totalEtwDelta;
+        return (long)Math.Round(systemDeltaBytes * share);
+    }
+
+    private void UpdateTrafficFallback(long nowTicks, long systemDeltaDlBytes, long systemDeltaUlBytes)
+    {
         var activePids = NativeMethods.GetActiveNetworkPids();
         var rawDeltas = new List<(int Pid, ulong DeltaRead, ulong DeltaWrite, double Dt, ulong ReadBytes, ulong WriteBytes)>();
         var activeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -75,6 +165,8 @@ public class ProcessNetworkService : IProcessNetworkService
         }
 
         _latestCandidates.Clear();
+        long attributedDl = 0;
+        long attributedUl = 0;
 
         foreach (var item in rawDeltas)
         {
@@ -123,6 +215,9 @@ public class ProcessNetworkService : IProcessNetworkService
                 calibratedUlSpeed = item.Dt > 0 ? calibratedDeltaWrite / item.Dt : 0;
             }
 
+            attributedDl += (long)calibratedDeltaRead;
+            attributedUl += (long)calibratedDeltaWrite;
+
             // Record true calibrated network traffic to persistent & session journal
             Journal.RecordTraffic(name, exePath, icon, (long)calibratedDeltaRead, (long)calibratedDeltaWrite, calibratedDlSpeed, calibratedUlSpeed, true);
 
@@ -130,6 +225,16 @@ public class ProcessNetworkService : IProcessNetworkService
             {
                 _latestCandidates.Add(new ProcessCandidate(item.Pid, name, icon, exePath, calibratedDlSpeed, calibratedUlSpeed));
             }
+        }
+
+        // Track Winsock/kernel traffic that non-Admin IO counters cannot observe
+        long unattributedDl = Math.Max(0, systemDeltaDlBytes - attributedDl);
+        long unattributedUl = Math.Max(0, systemDeltaUlBytes - attributedUl);
+        if (unattributedDl > 4096 || unattributedUl > 4096)
+        {
+            const string unattributedName = "System / Unattributed (Needs Admin)";
+            activeNames.Add(unattributedName);
+            Journal.RecordTraffic(unattributedName, null, null, unattributedDl, unattributedUl, unattributedDl, unattributedUl, true);
         }
 
         // Inform journal of currently active processes
@@ -144,6 +249,19 @@ public class ProcessNetworkService : IProcessNetworkService
                 _snapshots.Remove(k);
                 _metadataCache.Remove(k);
             }
+        }
+    }
+
+    private void PruneMetadataCache(HashSet<int> activePids, IReadOnlyDictionary<int, (long ReceivedBytes, long SentBytes)> etwDeltas)
+    {
+        if (_metadataCache.Count <= 250) return;
+
+        var staleKeys = _metadataCache.Keys
+            .Where(k => !activePids.Contains(k) && !etwDeltas.ContainsKey(k))
+            .ToList();
+        foreach (var k in staleKeys)
+        {
+            _metadataCache.Remove(k);
         }
     }
 
@@ -251,10 +369,22 @@ public class ProcessNetworkService : IProcessNetworkService
         _snapshots.Clear();
         _metadataCache.Clear();
         _latestCandidates.Clear();
+        _etwMonitor.DrainTrafficDeltas();
+        _lastEtwTicks = _stopwatch.ElapsedTicks;
+    }
+
+    public void Dispose()
+    {
+        _etwMonitor.Dispose();
     }
 
     private (string Name, ImageSource? Icon, string? ExePath) ResolveMetadata(int pid, long nowTicks)
     {
+        if (_customMetadataResolver != null)
+        {
+            return _customMetadataResolver(pid);
+        }
+
         if (_metadataCache.TryGetValue(pid, out var cached))
         {
             double cacheAgeSec = (nowTicks - cached.CachedAtTicks) / (double)Stopwatch.Frequency;
@@ -301,7 +431,11 @@ public class ProcessNetworkService : IProcessNetworkService
         }
         catch
         {
-            // Exited or access denied
+            // Keep previously resolved name if the process exited between ETW event and tick
+            if (cached != null)
+            {
+                return (cached.Name, cached.Icon, cached.ExePath);
+            }
         }
 
         _metadataCache[pid] = new CachedMetadata(name, icon, exePath, nowTicks);

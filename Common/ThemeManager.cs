@@ -14,8 +14,7 @@ public static class ThemeManager
             AccentGlowHex: "#6366F1",        // Indigo
             CardBackgroundHex: "#0D0F18",    // OLED Dark Slate
             CardBorderHex: "#1E2436",        // Subtle Border
-            TextSecondaryHex: "#94A3B8",     // Slate
-            CardBackdropAlpha: 0.88),
+            TextSecondaryHex: "#94A3B8"),    // Slate
 
         [ThemePalette.CyberpunkNeon] = new ThemeTokens(
             Name: "Cyberpunk Neon",
@@ -24,8 +23,7 @@ public static class ThemeManager
             AccentGlowHex: "#A855F7",        // Neon Purple
             CardBackgroundHex: "#0B0C16",    // Midnight Void
             CardBorderHex: "#271B38",        // Deep Violet Border
-            TextSecondaryHex: "#A1A1AA",     // Zinc
-            CardBackdropAlpha: 0.85),
+            TextSecondaryHex: "#A1A1AA"),    // Zinc
 
         [ThemePalette.MonochromeStealth] = new ThemeTokens(
             Name: "Monochrome Stealth",
@@ -34,8 +32,7 @@ public static class ThemeManager
             AccentGlowHex: "#E2E8F0",        // Light Slate
             CardBackgroundHex: "#090A0F",    // Pitch Carbon
             CardBorderHex: "#222530",        // Low-key Border
-            TextSecondaryHex: "#64748B",     // Dim Slate
-            CardBackdropAlpha: 0.90),
+            TextSecondaryHex: "#64748B"),    // Dim Slate
 
         [ThemePalette.SolarAmber] = new ThemeTokens(
             Name: "Solar Amber",
@@ -44,8 +41,48 @@ public static class ThemeManager
             AccentGlowHex: "#F97316",        // Solar Orange
             CardBackgroundHex: "#14100D",    // Smoked Obsidian
             CardBorderHex: "#332214",        // Warm Bronze Border
-            TextSecondaryHex: "#A8A29E",     // Stone
-            CardBackdropAlpha: 0.88)
+            TextSecondaryHex: "#A8A29E"),    // Stone
+
+        [ThemePalette.Light] = new ThemeTokens(
+            Name: "Light (Daylight)",
+            DownloadColorHex: "#059669",     // Emerald 600
+            UploadColorHex: "#0284C7",       // Sky 600
+            AccentGlowHex: "#4F46E5",        // Indigo 600
+            CardBackgroundHex: "#F8FAFC",    // Slate 50
+            CardBorderHex: "#CBD5E1",        // Slate 300
+            TextSecondaryHex: "#475569",     // Slate 600
+            TextPrimaryHex: "#0F172A",       // Slate 900
+            TextMutedHex: "#64748B",         // Slate 500
+            SurfaceElevatedHex: "#F1F5F9",   // Slate 100
+            SurfaceSubtleHex: "#E2E8F0",     // Slate 200
+            SurfaceBorderHex: "#CBD5E1",     // Slate 300
+            DividerHex: "#E2E8F0",           // Slate 200
+            ControlHoverHex: "#140F172A",    // Subtle dark hover tint
+            ControlPressedHex: "#240F172A",  // Pressed tint
+            ProgressTrackHex: "#E2E8F0",     // Slate 200
+            ProcessNameHex: "#1E293B",       // Slate 800
+            SegmentActiveBgHex: "#DBEAFE",   // Blue 100
+            SegmentActiveFgHex: "#1D4ED8",   // Blue 700
+            UnitBadgeTextHex: "#0284C7",     // Sky 600
+            PanelBackgroundHex: "#F1F5F9",   // Slate 100
+            ControlsBarHex: "#F8FAFC",       // Slate 50
+            InputBackgroundHex: "#FFFFFF",   // Pure White
+            PlotBackgroundHex: "#FFFFFF",    // Pure White
+            GridLineHex: "#E2E8F0",          // Slate 200
+            AlternatingRowHex: "#F1F5F9",    // Slate 100
+            RowSelectedBgHex: "#DBEAFE",     // Blue 100
+            RowSelectedFgHex: "#0F172A",     // Slate 900
+            ActionButtonBgHex: "#FFFFFF",    // Pure White
+            ActionButtonBorderHex: "#CBD5E1",// Slate 300
+            ActionButtonHoverHex: "#E2E8F0", // Slate 200
+            ActionButtonPressedHex: "#CBD5E1",// Slate 300
+            ActiveBadgeBgHex: "#DCFCE7",     // Green 100
+            ActiveBadgeFgHex: "#15803D",     // Green 700
+            ClosedBadgeBgHex: "#E2E8F0",     // Slate 200
+            TooltipBgHex: "#FFFFFF",         // Pure White
+            TooltipBorderHex: "#CBD5E1",     // Slate 300
+            TabActiveBgHex: "#4F46E5",       // Indigo 600
+            TabActiveFgHex: "#FFFFFF")       // Pure White
     };
 
     public static ThemeTokens GetTokens(ThemePalette palette)

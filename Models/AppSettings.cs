@@ -29,7 +29,6 @@ public class AppSettings
     public double? CompactTop { get; set; } = null;
     public ThemePalette Theme { get; set; } = ThemePalette.EmeraldSky;
     public double UiScale { get; set; } = 1.0;
-    public bool EnableAcrylicBlur { get; set; } = false;
 
     // Monthly Data Cap & Hotspot Quota Settings
     public bool DataCapEnabled { get; set; } = false;

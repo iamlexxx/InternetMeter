@@ -18,23 +18,26 @@ public partial class MainWindow : Window
     private Views.UsageReportWindow? _reportWindow;
     private Views.BandwidthAnalyticsWindow? _analyticsWindow;
     private Views.AboutWindow? _aboutWindow;
+    private bool _openedFromTray;
 
     public MainWindow(MainViewModel viewModel)
     {
         _viewModel = viewModel;
         DataContext = _viewModel;
         InitializeComponent();
+        MainContextMenu.DataContext = _viewModel;
 
         _viewModel.RequestResetPosition += ResetToTopRight;
         _viewModel.RequestOpenUsageReport += OpenUsageReport;
         _viewModel.RequestOpenAnalytics += OpenAnalyticsWindow;
         _viewModel.RequestOpenDataCapConfig += OpenDataCapConfig;
         _viewModel.RequestOpenAbout += OpenAboutWindow;
+        _viewModel.RequestRestartAsAdmin += RestartAsAdmin;
         _viewModel.QuotaToastRequested += OnQuotaToastRequested;
         _viewModel.GhostModeChanged += OnGhostModeChanged;
         _viewModel.CompactModeToggled += OnCompactModeToggled;
         _viewModel.UiScaleChanged += OnUiScaleChanged;
-        _viewModel.AcrylicBlurChanged += OnAcrylicBlurChanged;
+        _viewModel.ThemeChanged += OnThemeChanged;
 
         Loaded += MainWindow_Loaded;
         SizeChanged += MainWindow_SizeChanged;
@@ -92,11 +95,6 @@ public partial class MainWindow : Window
             if (_viewModel.IsGhostMode)
             {
                 ApplyGhostMode(true, showNotification: false);
-            }
-
-            if (_viewModel.EnableAcrylicBlur)
-            {
-                ApplyAcrylicBackdrop(true);
             }
         }
     }
@@ -215,7 +213,8 @@ public partial class MainWindow : Window
     private void ResetToTopRight()
     {
         var workArea = GetCurrentWorkArea();
-        Left = workArea.Right - Width - 24;
+        var (w, _) = GetCurrentWindowSize();
+        Left = workArea.Right - w - 24;
         Top = workArea.Top + 24;
         _viewModel.SaveWindowCoordinates(Left, Top);
     }
@@ -265,15 +264,21 @@ public partial class MainWindow : Window
         return SystemParameters.WorkArea;
     }
 
+    private (double width, double height) GetCurrentWindowSize()
+    {
+        double w = ActualWidth > 0 ? ActualWidth : (!double.IsNaN(Width) && Width > 0 ? Width : FullWidth);
+        double h = ActualHeight > 0 ? ActualHeight : (!double.IsNaN(Height) && Height > 0 ? Height : 0);
+        return (w, h);
+    }
+
     private void EnsureWithinWorkingArea()
     {
         if (!IsLoaded || WindowState != WindowState.Normal) return;
 
         var workArea = GetCurrentWorkArea();
-        double w = ActualWidth > 0 ? ActualWidth : Width;
-        double h = ActualHeight > 0 ? ActualHeight : Height;
+        var (w, h) = GetCurrentWindowSize();
 
-        if (w <= 0 || h <= 0) return;
+        if (double.IsNaN(w) || w <= 0 || double.IsNaN(h) || h <= 0) return;
 
         double currentLeft = Left;
         double currentTop = Top;
@@ -314,8 +319,7 @@ public partial class MainWindow : Window
     {
         var workArea = GetCurrentWorkArea();
         const double snapDistance = 24.0;
-        double w = ActualWidth > 0 ? ActualWidth : Width;
-        double h = ActualHeight > 0 ? ActualHeight : Height;
+        var (w, h) = GetCurrentWindowSize();
 
         double newLeft = Left;
         double newTop = Top;
@@ -362,25 +366,21 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private static void ToggleElementToolTip(object sender, MouseButtonEventArgs e)
     {
         e.Handled = true;
-        if (PingBadgeBorder.ToolTip is System.Windows.Controls.ToolTip tt)
+        if (sender is FrameworkElement fe && fe.ToolTip is System.Windows.Controls.ToolTip tt)
         {
-            tt.PlacementTarget = PingBadgeBorder;
+            tt.PlacementTarget = fe;
             tt.IsOpen = !tt.IsOpen;
         }
     }
 
-    private void CompactPingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (CompactPingBadgeBorder.ToolTip is System.Windows.Controls.ToolTip tt)
-        {
-            tt.PlacementTarget = CompactPingBadgeBorder;
-            tt.IsOpen = !tt.IsOpen;
-        }
-    }
+    private void PingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+        ToggleElementToolTip(sender, e);
+
+    private void CompactPingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+        ToggleElementToolTip(sender, e);
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
@@ -397,331 +397,55 @@ public partial class MainWindow : Window
             Icon = GenerateTrayIcon()
         };
 
-        _notifyIcon.DoubleClick += (s, e) =>
+        _notifyIcon.DoubleClick += (s, e) => ToggleWidgetVisibility();
+
+        _notifyIcon.MouseUp += (s, e) =>
         {
-            if (Visibility == Visibility.Visible)
+            if (e.Button == Forms.MouseButtons.Right)
             {
-                Visibility = Visibility.Hidden;
-            }
-            else
-            {
-                Visibility = Visibility.Visible;
-                Activate();
+                Dispatcher.InvokeAsync(OpenTrayContextMenu);
             }
         };
+    }
 
-        var menuRenderer = new ModernDarkMenuRenderer();
-        var menuFont = new System.Drawing.Font("Segoe UI", 9.25f, System.Drawing.FontStyle.Regular);
-
-        var trayMenu = new Forms.ContextMenuStrip
+    private void ToggleWidgetVisibility()
+    {
+        if (Visibility == Visibility.Visible)
         {
-            Renderer = menuRenderer,
-            ShowImageMargin = true,
-            ShowCheckMargin = false,
-            Font = menuFont,
-            BackColor = Color.FromArgb(22, 24, 34),
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-
-        var toggleShowItem = new Forms.ToolStripMenuItem("Show / Hide Widget", null, (s, e) =>
-        {
-            Visibility = Visibility == Visibility.Visible ? Visibility.Hidden : Visibility.Visible;
-            if (Visibility == Visibility.Visible) Activate();
-        })
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(toggleShowItem);
-
-        trayMenu.Items.Add(new Forms.ToolStripSeparator());
-
-        var alwaysOnTopItem = new Forms.ToolStripMenuItem("Always on Top")
-        {
-            Checked = _viewModel.AlwaysOnTop,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        alwaysOnTopItem.Click += (s, e) => _viewModel.AlwaysOnTop = alwaysOnTopItem.Checked;
-        trayMenu.Items.Add(alwaysOnTopItem);
-
-        var unitsSubmenu = new Forms.ToolStripMenuItem("Speed Unit")
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(unitsSubmenu, menuRenderer, menuFont);
-
-        (string Label, SpeedUnit Unit)[] unitOptions = [
-            ("MBps (MB/s)", SpeedUnit.MBps),
-            ("Mbps (Megabits)", SpeedUnit.Mbps),
-            ("KBps (KB/s)", SpeedUnit.KBps),
-            ("Kbps (Kilobits)", SpeedUnit.Kbps)
-        ];
-        foreach (var (lbl, u) in unitOptions)
-        {
-            var unitItem = new Forms.ToolStripMenuItem(lbl)
-            {
-                Checked = _viewModel.CurrentUnit == u,
-                ForeColor = Color.FromArgb(248, 250, 252),
-                Tag = u
-            };
-            unitItem.Click += (s, e) => _viewModel.SetUnit(u);
-            unitsSubmenu.DropDownItems.Add(unitItem);
+            Visibility = Visibility.Hidden;
         }
-        trayMenu.Items.Add(unitsSubmenu);
-
-        var adaptersSubmenu = new Forms.ToolStripMenuItem("Network Adapter")
+        else
         {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(adaptersSubmenu, menuRenderer, menuFont);
-        trayMenu.Items.Add(adaptersSubmenu);
-
-        var themeSubmenu = new Forms.ToolStripMenuItem("Theme")
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(themeSubmenu, menuRenderer, menuFont);
-        (string ThemeName, ThemePalette Palette)[] themeList = [
-            ("Emerald & Sky (Default)", ThemePalette.EmeraldSky),
-            ("Cyberpunk Neon", ThemePalette.CyberpunkNeon),
-            ("Monochrome Stealth", ThemePalette.MonochromeStealth),
-            ("Solar Amber", ThemePalette.SolarAmber)
-        ];
-        foreach (var (tName, pal) in themeList)
-        {
-            var palItem = new Forms.ToolStripMenuItem(tName)
+            Visibility = Visibility.Visible;
+            if (WindowState == WindowState.Minimized)
             {
-                Checked = _viewModel.CurrentTheme == pal,
-                ForeColor = Color.FromArgb(248, 250, 252),
-                Tag = pal
-            };
-            palItem.Click += (s, e) => _viewModel.SetTheme(pal);
-            themeSubmenu.DropDownItems.Add(palItem);
+                WindowState = WindowState.Normal;
+            }
+            Activate();
+            ReassertTopmost();
         }
-        trayMenu.Items.Add(themeSubmenu);
+    }
 
-        var scaleSubmenu = new Forms.ToolStripMenuItem("Scale")
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(scaleSubmenu, menuRenderer, menuFont);
+    private void OpenTrayContextMenu()
+    {
+        _openedFromTray = true;
+        TrayShowHideMenuItem.Header = Visibility == Visibility.Visible ? "Hide Widget" : "Show Widget";
+        TrayShowHideMenuItem.Visibility = Visibility.Visible;
+        TrayTopSeparator.Visibility = Visibility.Visible;
 
-        (string ScaleName, double ScVal)[] scaleList = [
-            ("85% (Compact)", 0.85),
-            ("100% (Standard)", 1.0),
-            ("125% (Large)", 1.25)
-        ];
-        foreach (var (scName, scVal) in scaleList)
+        MainContextMenu.PlacementTarget = null;
+        MainContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        MainContextMenu.IsOpen = true;
+
+        if (PresentationSource.FromVisual(MainContextMenu) is HwndSource popupSource && popupSource.Handle != IntPtr.Zero)
         {
-            var scItem = new Forms.ToolStripMenuItem(scName)
-            {
-                Checked = Math.Abs(_viewModel.UiScale - scVal) < 0.05,
-                ForeColor = Color.FromArgb(248, 250, 252),
-                Tag = scVal
-            };
-            scItem.Click += (s, e) => _viewModel.SetScale(scVal);
-            scaleSubmenu.DropDownItems.Add(scItem);
+            NativeMethods.SetForegroundWindow(popupSource.Handle);
         }
-        trayMenu.Items.Add(scaleSubmenu);
+    }
 
-        var acrylicItem = new Forms.ToolStripMenuItem("Windows 11 Frosted Glass")
-        {
-            Checked = _viewModel.EnableAcrylicBlur,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        acrylicItem.Click += (s, e) => _viewModel.EnableAcrylicBlur = acrylicItem.Checked;
-        trayMenu.Items.Add(acrylicItem);
-
-        var opacitySubmenu = new Forms.ToolStripMenuItem("Opacity")
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(opacitySubmenu, menuRenderer, menuFont);
-
-        (string Label, double Val)[] opacityLevels = [("100%", 1.0), ("80%", 0.8), ("60%", 0.6), ("40%", 0.4)];
-        foreach (var (lbl, val) in opacityLevels)
-        {
-            var opItem = new Forms.ToolStripMenuItem(lbl)
-            {
-                Checked = Math.Abs(_viewModel.WindowOpacity - val) < 0.05,
-                ForeColor = Color.FromArgb(248, 250, 252)
-            };
-            double targetVal = val;
-            opItem.Click += (s, e) => ApplyOpacity(targetVal);
-            opacitySubmenu.DropDownItems.Add(opItem);
-        }
-        trayMenu.Items.Add(opacitySubmenu);
-
-        var pingLatencyItem = new Forms.ToolStripMenuItem("Show Ping Latency")
-        {
-            Checked = _viewModel.ShowPingLatency,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        pingLatencyItem.Click += (s, e) => _viewModel.ShowPingLatency = pingLatencyItem.Checked;
-        trayMenu.Items.Add(pingLatencyItem);
-
-        var autoStartItem = new Forms.ToolStripMenuItem("Start with Windows")
-        {
-            Checked = _viewModel.StartWithWindows,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        autoStartItem.Click += (s, e) => _viewModel.StartWithWindows = autoStartItem.Checked;
-        trayMenu.Items.Add(autoStartItem);
-
-        var ghostModeItem = new Forms.ToolStripMenuItem("Click-Through (Ghost Mode)\tCtrl+Shift+G")
-        {
-            Checked = _viewModel.IsGhostMode,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ghostModeItem.Click += (s, e) => _viewModel.IsGhostMode = ghostModeItem.Checked;
-        trayMenu.Items.Add(ghostModeItem);
-
-        var inspectorItem = new Forms.ToolStripMenuItem("Process Inspector (Top Apps)\tCtrl+Shift+P")
-        {
-            Checked = _viewModel.IsProcessInspectorExpanded,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        inspectorItem.Click += (s, e) => _viewModel.IsProcessInspectorExpanded = inspectorItem.Checked;
-        trayMenu.Items.Add(inspectorItem);
-
-        var reportItem = new Forms.ToolStripMenuItem("Traffic Usage Report...\tCtrl+Shift+R", null, (s, e) => OpenUsageReport())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(reportItem);
-
-        var analyticsItem = new Forms.ToolStripMenuItem("Detailed Bandwidth Analytics...\tCtrl+Shift+A", null, (s, e) => OpenAnalyticsWindow())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(analyticsItem);
-
-        var dataCapSubmenu = new Forms.ToolStripMenuItem("Monthly Data Cap")
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        ApplyDarkMenuTheme(dataCapSubmenu, menuRenderer, menuFont);
-
-        var enableCapItem = new Forms.ToolStripMenuItem("Enable Data Cap")
-        {
-            Checked = _viewModel.IsDataCapEnabled,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        enableCapItem.Click += (s, e) => _viewModel.IsDataCapEnabled = enableCapItem.Checked;
-        dataCapSubmenu.DropDownItems.Add(enableCapItem);
-
-        var configCapItem = new Forms.ToolStripMenuItem("Configure Quota & Cycle...", null, (s, e) => OpenDataCapConfig())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        dataCapSubmenu.DropDownItems.Add(configCapItem);
-        dataCapSubmenu.DropDownItems.Add(new Forms.ToolStripSeparator());
-
-        (string CapLabel, double CapGB)[] capPresets = [("50 GB", 50), ("100 GB", 100), ("250 GB", 250), ("500 GB", 500), ("1 TB", 1024)];
-        foreach (var (lbl, gb) in capPresets)
-        {
-            var pItem = new Forms.ToolStripMenuItem(lbl, null, (s, e) => _viewModel.SetDataCapPreset(gb))
-            {
-                ForeColor = Color.FromArgb(248, 250, 252),
-                Tag = gb
-            };
-            dataCapSubmenu.DropDownItems.Add(pItem);
-        }
-        trayMenu.Items.Add(dataCapSubmenu);
-
-        var compactItem = new Forms.ToolStripMenuItem("Compact Ribbon Mode\tCtrl+Shift+D")
-        {
-            Checked = _viewModel.IsCompactMode,
-            CheckOnClick = true,
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        compactItem.Click += (s, e) => _viewModel.IsCompactMode = compactItem.Checked;
-        trayMenu.Items.Add(compactItem);
-
-        var aboutItem = new Forms.ToolStripMenuItem("About InternetMeter...", null, (s, e) => OpenAboutWindow())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(aboutItem);
-
-        var resetItem = new Forms.ToolStripMenuItem("Reset Position", null, (s, e) => ResetToTopRight())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(resetItem);
-
-        trayMenu.Items.Add(new Forms.ToolStripSeparator());
-
-        var exitItem = new Forms.ToolStripMenuItem("Exit", null, (s, e) => System.Windows.Application.Current.Shutdown())
-        {
-            ForeColor = Color.FromArgb(248, 250, 252)
-        };
-        trayMenu.Items.Add(exitItem);
-
-        trayMenu.Opening += (s, e) =>
-        {
-            alwaysOnTopItem.Checked = _viewModel.AlwaysOnTop;
-            pingLatencyItem.Checked = _viewModel.ShowPingLatency;
-            autoStartItem.Checked = _viewModel.StartWithWindows;
-            ghostModeItem.Checked = _viewModel.IsGhostMode;
-            inspectorItem.Checked = _viewModel.IsProcessInspectorExpanded;
-            compactItem.Checked = _viewModel.IsCompactMode;
-            acrylicItem.Checked = _viewModel.EnableAcrylicBlur;
-            enableCapItem.Checked = _viewModel.IsDataCapEnabled;
-            foreach (Forms.ToolStripMenuItem item in themeSubmenu.DropDownItems)
-            {
-                if (item.Tag is ThemePalette pal) item.Checked = _viewModel.CurrentTheme == pal;
-            }
-            foreach (Forms.ToolStripMenuItem item in scaleSubmenu.DropDownItems)
-            {
-                if (item.Tag is double sc) item.Checked = Math.Abs(_viewModel.UiScale - sc) < 0.05;
-            }
-            foreach (Forms.ToolStripMenuItem item in unitsSubmenu.DropDownItems)
-            {
-                if (item.Tag is SpeedUnit u) item.Checked = _viewModel.CurrentUnit == u;
-            }
-            adaptersSubmenu.DropDownItems.Clear();
-            _viewModel.ReloadAdapters();
-            foreach (var adapter in _viewModel.Adapters)
-            {
-                var adItem = new Forms.ToolStripMenuItem(adapter.Name)
-                {
-                    Checked = adapter.Id == _viewModel.SelectedAdapterId,
-                    ForeColor = Color.FromArgb(248, 250, 252),
-                    Tag = adapter.Id
-                };
-                adItem.Click += (senderObj, ev) =>
-                {
-                    if (senderObj is Forms.ToolStripMenuItem clicked && clicked.Tag is string id)
-                    {
-                        _viewModel.SetAdapter(id);
-                    }
-                };
-                adaptersSubmenu.DropDownItems.Add(adItem);
-            }
-            foreach (Forms.ToolStripItem item in dataCapSubmenu.DropDownItems)
-            {
-                if (item is Forms.ToolStripMenuItem mi && mi.Tag is double gb)
-                {
-                    mi.Checked = _viewModel.IsDataCapEnabled && Math.Abs(_viewModel.DataCapGigabytes - gb) < 1.0;
-                }
-            }
-            foreach (Forms.ToolStripMenuItem item in opacitySubmenu.DropDownItems)
-            {
-                if (item.Text == "100%") item.Checked = Math.Abs(_viewModel.WindowOpacity - 1.0) < 0.05;
-                else if (item.Text == "80%") item.Checked = Math.Abs(_viewModel.WindowOpacity - 0.8) < 0.05;
-                else if (item.Text == "60%") item.Checked = Math.Abs(_viewModel.WindowOpacity - 0.6) < 0.05;
-                else if (item.Text == "40%") item.Checked = Math.Abs(_viewModel.WindowOpacity - 0.4) < 0.05;
-            }
-        };
-
-        _notifyIcon.ContextMenuStrip = trayMenu;
+    private void MenuTrayShowHide_Click(object sender, RoutedEventArgs e)
+    {
+        ToggleWidgetVisibility();
     }
 
     private void OnGhostModeChanged(bool isGhost)
@@ -739,18 +463,23 @@ public partial class MainWindow : Window
         });
     }
 
-    private void OnAcrylicBlurChanged(bool enable)
+    private void OnThemeChanged(ThemePalette theme)
     {
-        Dispatcher.InvokeAsync(() => ApplyAcrylicBackdrop(enable));
-    }
-
-    private void ApplyAcrylicBackdrop(bool enable)
-    {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero) return;
-        NativeMethods.ApplySystemBackdrop(
-            hwnd,
-            enable ? NativeMethods.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW : NativeMethods.DWM_SYSTEMBACKDROP_TYPE.DWMSBT_NONE);
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (_analyticsWindow != null && _analyticsWindow.IsLoaded)
+            {
+                _analyticsWindow.SetTheme(theme);
+            }
+            if (_reportWindow != null && _reportWindow.IsLoaded)
+            {
+                _reportWindow.SetTheme(theme);
+            }
+            if (_aboutWindow != null && _aboutWindow.IsLoaded)
+            {
+                _aboutWindow.SetTheme(theme);
+            }
+        });
     }
 
     private void ApplyGhostMode(bool enabled, bool showNotification)
@@ -798,7 +527,27 @@ public partial class MainWindow : Window
 
     private void ContextMenu_Opened(object sender, RoutedEventArgs e)
     {
+        if (!_openedFromTray)
+        {
+            TrayShowHideMenuItem.Visibility = Visibility.Collapsed;
+            TrayTopSeparator.Visibility = Visibility.Collapsed;
+            MainContextMenu.PlacementTarget = WidgetCard;
+        }
+
         PopulateAdaptersMenu();
+
+        if (_openedFromTray && PresentationSource.FromVisual(MainContextMenu) is HwndSource popupSource && popupSource.Handle != IntPtr.Zero)
+        {
+            NativeMethods.SetForegroundWindow(popupSource.Handle);
+        }
+    }
+
+    private void ContextMenu_Closed(object sender, RoutedEventArgs e)
+    {
+        _openedFromTray = false;
+        TrayShowHideMenuItem.Visibility = Visibility.Collapsed;
+        TrayTopSeparator.Visibility = Visibility.Collapsed;
+        MainContextMenu.PlacementTarget = WidgetCard;
     }
 
     private void AdaptersMenu_Click(object sender, RoutedEventArgs e)
@@ -817,6 +566,7 @@ public partial class MainWindow : Window
             {
                 Header = adapter.Name,
                 IsCheckable = true,
+                StaysOpenOnClick = true,
                 IsChecked = adapter.Id == _viewModel.SelectedAdapterId,
                 Tag = adapter.Id
             };
@@ -825,6 +575,13 @@ public partial class MainWindow : Window
                 if (s is MenuItem clicked && clicked.Tag is string id)
                 {
                     _viewModel.SetAdapter(id);
+                    foreach (var child in AdaptersMenu.Items)
+                    {
+                        if (child is MenuItem mi)
+                        {
+                            mi.IsChecked = Equals(mi.Tag, id);
+                        }
+                    }
                 }
             };
             AdaptersMenu.Items.Add(item);
@@ -836,79 +593,111 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MenuUnit_KBps_Click(object sender, RoutedEventArgs e) => _viewModel.SetUnit(SpeedUnit.KBps);
-    private void MenuUnit_MBps_Click(object sender, RoutedEventArgs e) => _viewModel.SetUnit(SpeedUnit.MBps);
-    private void MenuUnit_Kbps_Click(object sender, RoutedEventArgs e) => _viewModel.SetUnit(SpeedUnit.Kbps);
-    private void MenuUnit_Mbps_Click(object sender, RoutedEventArgs e) => _viewModel.SetUnit(SpeedUnit.Mbps);
-
-    private void MenuTheme_EmeraldSky_Click(object sender, RoutedEventArgs e) => _viewModel.SetTheme(ThemePalette.EmeraldSky);
-    private void MenuTheme_CyberpunkNeon_Click(object sender, RoutedEventArgs e) => _viewModel.SetTheme(ThemePalette.CyberpunkNeon);
-    private void MenuTheme_MonochromeStealth_Click(object sender, RoutedEventArgs e) => _viewModel.SetTheme(ThemePalette.MonochromeStealth);
-    private void MenuTheme_SolarAmber_Click(object sender, RoutedEventArgs e) => _viewModel.SetTheme(ThemePalette.SolarAmber);
-
-    private void MenuScale_85_Click(object sender, RoutedEventArgs e) => _viewModel.SetScale(0.85);
-    private void MenuScale_100_Click(object sender, RoutedEventArgs e) => _viewModel.SetScale(1.0);
-    private void MenuScale_125_Click(object sender, RoutedEventArgs e) => _viewModel.SetScale(1.25);
-
-    private void MenuOpacity_100_Click(object sender, RoutedEventArgs e) => ApplyOpacity(1.0);
-    private void MenuOpacity_80_Click(object sender, RoutedEventArgs e) => ApplyOpacity(0.80);
-    private void MenuOpacity_60_Click(object sender, RoutedEventArgs e) => ApplyOpacity(0.60);
-    private void MenuOpacity_40_Click(object sender, RoutedEventArgs e) => ApplyOpacity(0.40);
-
-    private void ApplyOpacity(double opacity)
+    private static void RefreshCheckedBinding(object sender)
     {
-        _viewModel.SetOpacity(opacity);
-        SetCurrentValue(OpacityProperty, _viewModel.CurrentOpacity);
+        if (sender is MenuItem mi)
+        {
+            System.Windows.Data.BindingOperations.GetBindingExpression(mi, MenuItem.IsCheckedProperty)?.UpdateTarget();
+        }
+    }
+
+    private static bool TryParseMenuDouble(object sender, out double value)
+    {
+        value = 0;
+        return sender is MenuItem mi
+            && double.TryParse(mi.Tag?.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out value);
+    }
+
+    private static bool TryParseMenuEnum<TEnum>(object sender, out TEnum value) where TEnum : struct
+    {
+        value = default;
+        return sender is MenuItem mi && Enum.TryParse(mi.Tag?.ToString(), out value);
+    }
+
+    private void MenuUnit_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuEnum<SpeedUnit>(sender, out var unit))
+        {
+            _viewModel.SetUnit(unit);
+            RefreshCheckedBinding(sender);
+        }
+    }
+
+    private void MenuTheme_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuEnum<ThemePalette>(sender, out var palette))
+        {
+            _viewModel.SetTheme(palette);
+            RefreshCheckedBinding(sender);
+        }
+    }
+
+    private void MenuScale_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuDouble(sender, out double scale))
+        {
+            _viewModel.SetScale(scale);
+            RefreshCheckedBinding(sender);
+        }
+    }
+
+    private void MenuOpacity_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuDouble(sender, out double opacity))
+        {
+            _viewModel.SetOpacity(opacity);
+            SetCurrentValue(OpacityProperty, _viewModel.CurrentOpacity);
+            RefreshCheckedBinding(sender);
+        }
+    }
+
+    public void RestartAsAdmin()
+    {
+        Dispatcher.InvokeAsync(() => App.RelaunchAsAdministrator());
+    }
+
+    private void ShowOrActivateWindow<TWindow>(ref TWindow? windowField, Func<TWindow> factory, Action<TWindow>? onReuse = null)
+        where TWindow : Window
+    {
+        if (windowField == null || !windowField.IsLoaded)
+        {
+            windowField = factory();
+            windowField.Owner = this;
+            windowField.Show();
+        }
+        else
+        {
+            onReuse?.Invoke(windowField);
+            if (windowField.WindowState == WindowState.Minimized)
+            {
+                windowField.WindowState = WindowState.Normal;
+            }
+            windowField.Activate();
+        }
     }
 
     public void OpenUsageReport()
     {
-        Dispatcher.InvokeAsync(() =>
-        {
-            if (_reportWindow == null || !_reportWindow.IsLoaded)
-            {
-                _reportWindow = new Views.UsageReportWindow(_viewModel.Journal, _viewModel.CurrentUnit);
-                _reportWindow.Owner = this;
-                _reportWindow.Show();
-            }
-            else
-            {
-                if (_reportWindow.WindowState == WindowState.Minimized)
-                {
-                    _reportWindow.WindowState = WindowState.Normal;
-                }
-                _reportWindow.Activate();
-            }
-        });
+        Dispatcher.InvokeAsync(() => ShowOrActivateWindow(ref _reportWindow, () => new Views.UsageReportWindow(
+            _viewModel.Journal,
+            _viewModel.CurrentUnit,
+            _viewModel.IsKernelTrackingActive,
+            RestartAsAdmin,
+            _viewModel.CurrentTheme)));
     }
 
     public void OpenAnalyticsWindow()
     {
-        Dispatcher.InvokeAsync(() =>
-        {
-            if (_analyticsWindow == null || !_analyticsWindow.IsLoaded)
-            {
-                var vm = new BandwidthAnalyticsViewModel(_viewModel.RollingHistory, _viewModel.CurrentUnit, _viewModel.CurrentTheme);
-                _analyticsWindow = new Views.BandwidthAnalyticsWindow(vm, _viewModel.EnableAcrylicBlur);
-                _analyticsWindow.Owner = this;
-                _analyticsWindow.Show();
-            }
-            else
-            {
-                if (_analyticsWindow.WindowState == WindowState.Minimized)
-                {
-                    _analyticsWindow.WindowState = WindowState.Normal;
-                }
-                _analyticsWindow.Activate();
-            }
-        });
+        Dispatcher.InvokeAsync(() => ShowOrActivateWindow(ref _analyticsWindow, () =>
+            new Views.BandwidthAnalyticsWindow(
+                new BandwidthAnalyticsViewModel(_viewModel.RollingHistory, _viewModel.CurrentUnit, _viewModel.CurrentTheme))));
     }
 
     public void OpenDataCapConfig()
     {
         Dispatcher.InvokeAsync(() =>
         {
-            var win = new Views.DataCapConfigWindow(_viewModel.SettingsService, _viewModel.DataCapService)
+            var win = new Views.DataCapConfigWindow(_viewModel.SettingsService, _viewModel.DataCapService, _viewModel.CurrentTheme)
             {
                 Owner = this
             };
@@ -920,25 +709,14 @@ public partial class MainWindow : Window
 
     public void OpenAboutWindow()
     {
-        Dispatcher.InvokeAsync(() =>
-        {
-            if (_aboutWindow == null || !_aboutWindow.IsLoaded)
+        Dispatcher.InvokeAsync(() => ShowOrActivateWindow(
+            ref _aboutWindow,
+            () => new Views.AboutWindow(_viewModel.CurrentTheme, _viewModel.IsKernelTrackingActive),
+            win =>
             {
-                _aboutWindow = new Views.AboutWindow
-                {
-                    Owner = this
-                };
-                _aboutWindow.Show();
-            }
-            else
-            {
-                if (_aboutWindow.WindowState == WindowState.Minimized)
-                {
-                    _aboutWindow.WindowState = WindowState.Normal;
-                }
-                _aboutWindow.Activate();
-            }
-        });
+                win.SetTheme(_viewModel.CurrentTheme);
+                win.SetKernelTrackingActive(_viewModel.IsKernelTrackingActive);
+            }));
     }
 
     private void OnQuotaToastRequested(QuotaAlertNotification n)
@@ -958,25 +736,24 @@ public partial class MainWindow : Window
 
     private void DataCapPanel_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        e.Handled = true;
         if (e.ClickCount == 2)
         {
+            e.Handled = true;
             OpenDataCapConfig();
             return;
         }
 
-        if (sender is FrameworkElement fe && fe.ToolTip is System.Windows.Controls.ToolTip tt)
-        {
-            tt.PlacementTarget = fe;
-            tt.IsOpen = !tt.IsOpen;
-        }
+        ToggleElementToolTip(sender, e);
     }
 
-    private void MenuDataCap_50_Click(object sender, RoutedEventArgs e) => _viewModel.SetDataCapPreset(50.0);
-    private void MenuDataCap_100_Click(object sender, RoutedEventArgs e) => _viewModel.SetDataCapPreset(100.0);
-    private void MenuDataCap_250_Click(object sender, RoutedEventArgs e) => _viewModel.SetDataCapPreset(250.0);
-    private void MenuDataCap_500_Click(object sender, RoutedEventArgs e) => _viewModel.SetDataCapPreset(500.0);
-    private void MenuDataCap_1000_Click(object sender, RoutedEventArgs e) => _viewModel.SetDataCapPreset(1024.0);
+    private void MenuDataCap_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuDouble(sender, out double gb))
+        {
+            _viewModel.SetDataCapPreset(gb);
+            RefreshCheckedBinding(sender);
+        }
+    }
 
     private const double FullWidth = 274.0;
     private const double CompactWidth = 168.0;
@@ -986,32 +763,85 @@ public partial class MainWindow : Window
         Dispatcher.InvokeAsync(() => ApplyCompactMode(isCompact, animate: true));
     }
 
+    private static System.Windows.Media.Animation.DoubleAnimation CreateWidthAnimation(double fromWidth, double toWidth)
+    {
+        return new System.Windows.Media.Animation.DoubleAnimation(fromWidth, toWidth, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+        };
+    }
+
     private void ApplyCompactMode(bool isCompact, bool animate)
     {
         double scale = _viewModel?.UiScale > 0 ? _viewModel.UiScale : 1.0;
-        double targetWidth = (isCompact ? CompactWidth : FullWidth) * scale;
 
-        if (!isCompact)
+        if (isCompact)
         {
-            var workArea = GetCurrentWorkArea();
-            if (Top + (240 * scale) > workArea.Bottom)
+            if (animate && IsLoaded && IsVisible)
             {
-                Top = Math.Max(workArea.Top + 8, workArea.Bottom - (260 * scale));
+                double startWidth = ActualWidth > 0 ? ActualWidth : FullWidth * scale;
+                BeginAnimation(WidthProperty, null);
+                Width = startWidth;
+                SizeToContent = SizeToContent.Height;
+
+                WidgetCard.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+                double targetWidth = WidgetCard.DesiredSize.Width;
+                if (double.IsNaN(targetWidth) || targetWidth <= 0)
+                {
+                    targetWidth = CompactWidth * scale;
+                }
+
+                var anim = CreateWidthAnimation(startWidth, targetWidth);
+                anim.Completed += (s, e) =>
+                {
+                    if (_viewModel?.IsCompactMode == true)
+                    {
+                        BeginAnimation(WidthProperty, null);
+                        ClearValue(WidthProperty);
+                        SizeToContent = SizeToContent.WidthAndHeight;
+                    }
+                    EnsureWithinWorkingArea();
+                    ReassertTopmost();
+                };
+                BeginAnimation(WidthProperty, anim);
             }
-            if (Left + targetWidth > workArea.Right)
+            else
             {
-                Left = Math.Max(workArea.Left + 8, workArea.Right - targetWidth - 8);
+                BeginAnimation(WidthProperty, null);
+                ClearValue(WidthProperty);
+                SizeToContent = SizeToContent.WidthAndHeight;
+                EnsureWithinWorkingArea();
+                ReassertTopmost();
             }
+            return;
         }
 
-        if (animate)
+        double fullTargetWidth = FullWidth * scale;
+        var workArea = GetCurrentWorkArea();
+        if (Top + (240 * scale) > workArea.Bottom)
         {
-            var anim = new System.Windows.Media.Animation.DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(180))
-            {
-                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
-            };
+            Top = Math.Max(workArea.Top + 8, workArea.Bottom - (260 * scale));
+        }
+        if (Left + fullTargetWidth > workArea.Right)
+        {
+            Left = Math.Max(workArea.Left + 8, workArea.Right - fullTargetWidth - 8);
+        }
+
+        SizeToContent = SizeToContent.Height;
+
+        if (animate && IsLoaded && IsVisible)
+        {
+            double startWidth = ActualWidth > 0 ? ActualWidth : fullTargetWidth;
+            BeginAnimation(WidthProperty, null);
+            Width = startWidth;
+            var anim = CreateWidthAnimation(startWidth, fullTargetWidth);
             anim.Completed += (s, e) =>
             {
+                if (_viewModel?.IsCompactMode == false)
+                {
+                    BeginAnimation(WidthProperty, null);
+                    Width = fullTargetWidth;
+                }
                 EnsureWithinWorkingArea();
                 ReassertTopmost();
             };
@@ -1019,7 +849,8 @@ public partial class MainWindow : Window
         }
         else
         {
-            Width = targetWidth;
+            BeginAnimation(WidthProperty, null);
+            Width = fullTargetWidth;
             EnsureWithinWorkingArea();
             ReassertTopmost();
         }
@@ -1055,159 +886,5 @@ public partial class MainWindow : Window
             _notifyIcon.Dispose();
             _notifyIcon = null;
         }
-    }
-
-    private static void ApplyDarkMenuTheme(Forms.ToolStripDropDownItem item, Forms.ToolStripRenderer renderer, System.Drawing.Font font)
-    {
-        if (item.DropDown is Forms.ToolStripDropDownMenu menu)
-        {
-            menu.Renderer = renderer;
-            menu.Font = font;
-            menu.BackColor = Color.FromArgb(22, 24, 34);
-            menu.ForeColor = Color.FromArgb(248, 250, 252);
-            menu.ShowImageMargin = true;
-            menu.ShowCheckMargin = false;
-        }
-    }
-
-    private class ModernDarkMenuRenderer : Forms.ToolStripProfessionalRenderer
-    {
-        public ModernDarkMenuRenderer() : base(new DarkColorTable()) { }
-
-        protected override void OnRenderToolStripBackground(Forms.ToolStripRenderEventArgs e)
-        {
-            using var brush = new SolidBrush(Color.FromArgb(22, 24, 34)); // #161822
-            e.Graphics.FillRectangle(brush, e.AffectedBounds);
-        }
-
-        protected override void OnRenderImageMargin(Forms.ToolStripRenderEventArgs e)
-        {
-            // Paint margin in the same seamless background so there is no gray gutter bar
-            using var brush = new SolidBrush(Color.FromArgb(22, 24, 34));
-            e.Graphics.FillRectangle(brush, e.AffectedBounds);
-        }
-
-        protected override void OnRenderToolStripBorder(Forms.ToolStripRenderEventArgs e)
-        {
-            using var pen = new Pen(Color.FromArgb(51, 65, 85), 1); // #334155
-            var r = e.AffectedBounds;
-            e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
-        }
-
-        protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            var item = e.Item;
-            if (item.Selected && item.Enabled)
-            {
-                var rect = new Rectangle(3, 1, item.Width - 6, item.Height - 2);
-                using var brush = new SolidBrush(Color.FromArgb(38, 43, 61)); // #262B3D
-                using var path = CreateRoundedRectangle(rect, 4);
-                g.FillPath(brush, path);
-            }
-        }
-
-        protected override void OnRenderItemCheck(Forms.ToolStripItemImageRenderEventArgs e)
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            var rect = e.ImageRectangle;
-            int size = 15;
-            int x = rect.X + (rect.Width - size) / 2;
-            int y = rect.Y + (rect.Height - size) / 2;
-            var boxRect = new Rectangle(x, y, size, size);
-
-            // Draw rounded backing box: #1E2436 matching WPF CheckMarkBox
-            using (var boxBrush = new SolidBrush(Color.FromArgb(30, 36, 54)))
-            using (var boxPath = CreateRoundedRectangle(boxRect, 3))
-            {
-                g.FillPath(boxBrush, boxPath);
-            }
-
-            // Draw clean emerald green checkmark ✓: #10B981 matching WPF
-            using (var checkPen = new Pen(Color.FromArgb(16, 185, 129), 2f))
-            {
-                checkPen.StartCap = LineCap.Round;
-                checkPen.EndCap = LineCap.Round;
-                var p1 = new PointF(x + 3.5f, y + 7.5f);
-                var p2 = new PointF(x + 6.5f, y + 11.5f);
-                var p3 = new PointF(x + 12.0f, y + 4.5f);
-
-                g.DrawLine(checkPen, p1, p2);
-                g.DrawLine(checkPen, p2, p3);
-            }
-        }
-
-        protected override void OnRenderSeparator(Forms.ToolStripSeparatorRenderEventArgs e)
-        {
-            var g = e.Graphics;
-            var rect = e.Item.ContentRectangle;
-            int y = rect.Top + rect.Height / 2;
-            using var pen = new Pen(Color.FromArgb(42, 47, 69), 1); // #2A2F45
-            g.DrawLine(pen, rect.Left + 8, y, rect.Right - 8, y);
-        }
-
-        protected override void OnRenderArrow(Forms.ToolStripArrowRenderEventArgs e)
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            var isSelected = e.Item?.Selected == true;
-            var color = isSelected ? Color.FromArgb(248, 250, 252) : Color.FromArgb(148, 163, 184); // #94A3B8
-            using var brush = new SolidBrush(color);
-
-            var r = e.ArrowRectangle;
-            PointF[] points = [
-                new PointF(r.Left + 3f, r.Top + r.Height / 2f - 4f),
-                new PointF(r.Left + 7f, r.Top + r.Height / 2f),
-                new PointF(r.Left + 3f, r.Top + r.Height / 2f + 4f)
-            ];
-            g.FillPolygon(brush, points);
-        }
-
-        protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
-        {
-            e.TextColor = !e.Item.Enabled
-                ? Color.FromArgb(100, 116, 139) // #64748B
-                : e.Item.Selected
-                    ? Color.FromArgb(255, 255, 255)
-                    : Color.FromArgb(248, 250, 252); // #F8FAFC
-            base.OnRenderItemText(e);
-        }
-
-        private static GraphicsPath CreateRoundedRectangle(Rectangle rect, int radius)
-        {
-            var path = new GraphicsPath();
-            int d = radius * 2;
-            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
-            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
-            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
-        }
-    }
-
-    private class DarkColorTable : Forms.ProfessionalColorTable
-    {
-        public override Color ToolStripDropDownBackground => Color.FromArgb(22, 24, 34);
-        public override Color MenuBorder => Color.FromArgb(51, 65, 85);
-        public override Color MenuItemBorder => Color.Transparent;
-        public override Color MenuItemSelected => Color.FromArgb(38, 43, 61);
-        public override Color MenuItemSelectedGradientBegin => Color.FromArgb(38, 43, 61);
-        public override Color MenuItemSelectedGradientEnd => Color.FromArgb(38, 43, 61);
-        public override Color MenuStripGradientBegin => Color.FromArgb(22, 24, 34);
-        public override Color MenuStripGradientEnd => Color.FromArgb(22, 24, 34);
-        public override Color CheckBackground => Color.FromArgb(30, 36, 54);
-        public override Color CheckSelectedBackground => Color.FromArgb(30, 36, 54);
-        public override Color CheckPressedBackground => Color.FromArgb(30, 36, 54);
-        public override Color ImageMarginGradientBegin => Color.FromArgb(22, 24, 34);
-        public override Color ImageMarginGradientMiddle => Color.FromArgb(22, 24, 34);
-        public override Color ImageMarginGradientEnd => Color.FromArgb(22, 24, 34);
-        public override Color SeparatorDark => Color.FromArgb(42, 47, 69);
-        public override Color SeparatorLight => Color.FromArgb(42, 47, 69);
     }
 }

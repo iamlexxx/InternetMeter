@@ -1,19 +1,53 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using InternetMeter.Common;
+using InternetMeter.Models;
+using InternetMeter.ViewModels;
 
 namespace InternetMeter.Views;
 
-public partial class AboutWindow : Window
+public partial class AboutWindow : Window, INotifyPropertyChanged
 {
     public const string GitHubRepositoryUrl = "https://github.com/iamlexxx/InternetMeter";
 
-    public AboutWindow()
+    private bool _isKernelTrackingActive;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public ThemeTokens Theme { get; private set; }
+
+    public string AppVersionText => $"v{MainViewModel.CurrentVersion}";
+
+    public bool IsKernelTrackingActive => _isKernelTrackingActive;
+
+    public string TrackingSpecText => _isKernelTrackingActive
+        ? "Kernel ETW Active (TCP/UDP, Admin)"
+        : "Standard Mode (Restart as Admin for ETW)";
+
+    public AboutWindow(ThemePalette theme = ThemePalette.EmeraldSky, bool isKernelTrackingActive = false)
     {
+        Theme = ThemeManager.GetTokens(theme);
+        _isKernelTrackingActive = isKernelTrackingActive;
+        DataContext = this;
+
         InitializeComponent();
+    }
+
+    public void SetTheme(ThemePalette theme)
+    {
+        Theme = ThemeManager.GetTokens(theme);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
+    }
+
+    public void SetKernelTrackingActive(bool isActive)
+    {
+        if (_isKernelTrackingActive == isActive) return;
+        _isKernelTrackingActive = isActive;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsKernelTrackingActive)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TrackingSpecText)));
     }
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)

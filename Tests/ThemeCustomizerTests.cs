@@ -113,13 +113,27 @@ public class ThemeCustomizerTests
     }
 
     [Fact]
+    public void ThemeTokens_Light_ReturnsCorrectDaylightColorsAndFrozenBrushes()
+    {
+        var tokens = ThemeManager.GetTokens(ThemePalette.Light);
+
+        Assert.Equal("Light (Daylight)", tokens.Name);
+        Assert.Equal("#F8FAFC", tokens.CardBackgroundHex);
+        Assert.Equal("#0F172A", tokens.TextPrimaryHex);
+        Assert.Equal("#059669", tokens.DownloadColorHex);
+        Assert.Equal("#0284C7", tokens.UploadColorHex);
+        Assert.True(tokens.CardBackgroundBrush.IsFrozen);
+        Assert.True(tokens.TextPrimaryBrush.IsFrozen);
+        Assert.True(tokens.SurfaceElevatedBrush.IsFrozen);
+    }
+
+    [Fact]
     public void AppSettings_SerializesAndDeserializes_ThemeAndScalingProperties()
     {
         var settings = new AppSettings
         {
             Theme = ThemePalette.CyberpunkNeon,
-            UiScale = 1.25,
-            EnableAcrylicBlur = true
+            UiScale = 1.25
         };
 
         var json = JsonSerializer.Serialize(settings);
@@ -128,7 +142,6 @@ public class ThemeCustomizerTests
         Assert.NotNull(deserialized);
         Assert.Equal(ThemePalette.CyberpunkNeon, deserialized.Theme);
         Assert.Equal(1.25, deserialized.UiScale);
-        Assert.True(deserialized.EnableAcrylicBlur);
     }
 
     [Fact]
@@ -152,14 +165,16 @@ public class ThemeCustomizerTests
             if (e.PropertyName != null) notifiedProps.Add(e.PropertyName);
         };
 
-        vm.SetTheme(ThemePalette.SolarAmber);
+        vm.SetTheme(ThemePalette.Light);
 
-        Assert.Equal(ThemePalette.SolarAmber, vm.CurrentTheme);
-        Assert.Equal(ThemePalette.SolarAmber, fakeSettings.CurrentSettings.Theme);
+        Assert.Equal(ThemePalette.Light, vm.CurrentTheme);
+        Assert.Equal(ThemePalette.Light, fakeSettings.CurrentSettings.Theme);
         Assert.Contains(nameof(vm.CurrentTheme), notifiedProps);
         Assert.Contains(nameof(vm.DownloadBrush), notifiedProps);
         Assert.Contains(nameof(vm.UploadBrush), notifiedProps);
         Assert.Contains(nameof(vm.CardBackgroundBrush), notifiedProps);
+        Assert.Contains(nameof(vm.TextPrimaryBrush), notifiedProps);
+        Assert.Contains(nameof(vm.SurfaceElevatedBrush), notifiedProps);
     }
 
     [Fact]
@@ -180,11 +195,16 @@ public class ThemeCustomizerTests
         double? receivedScale = null;
         vm.UiScaleChanged += sc => receivedScale = sc;
 
-        // Test normal scale
+        // Test 125% and 150% presets
         vm.SetScale(1.25);
         Assert.Equal(1.25, vm.UiScale);
         Assert.Equal(1.25, receivedScale);
         Assert.Equal(1.25, fakeSettings.CurrentSettings.UiScale);
+
+        vm.SetScale(1.5);
+        Assert.Equal(1.5, vm.UiScale);
+        Assert.Equal(1.5, receivedScale);
+        Assert.Equal(1.5, fakeSettings.CurrentSettings.UiScale);
 
         // Test lower bound clamping (0.70)
         vm.SetScale(0.30);
@@ -198,31 +218,170 @@ public class ThemeCustomizerTests
     }
 
     [Fact]
-    public void MainViewModel_ToggleAcrylicBlur_PersistsAndTriggersEvent()
+    public void BandwidthAnalyticsAndUsageReport_FollowThemeChanges()
     {
-        var fakeSettings = new FakeSettingsService
+        var analyticsVm = new BandwidthAnalyticsViewModel(
+            new RollingHistoryService(),
+            SpeedUnit.Mbps,
+            ThemePalette.EmeraldSky);
+
+        Assert.Equal("#090B12", analyticsVm.CurrentTokens.PlotBackgroundHex);
+
+        analyticsVm.CurrentTheme = ThemePalette.Light;
+        Assert.Equal("#F8FAFC", analyticsVm.CurrentTokens.CardBackgroundHex);
+        Assert.Equal("#FFFFFF", analyticsVm.CurrentTokens.PlotBackgroundHex);
+        Assert.Equal("#F1F5F9", analyticsVm.CurrentTokens.PanelBackgroundHex);
+
+        Exception? staEx = null;
+        string? initialBg = null;
+        string? updatedBg = null;
+        bool themePropertyNotified = false;
+
+        var thread = new Thread(() =>
         {
-            CurrentSettings = new AppSettings { EnableAcrylicBlur = false }
-        };
+            string tempJournal = Path.Combine(Path.GetTempPath(), $"report_theme_{Guid.NewGuid():N}.json");
+            try
+            {
+                var journal = new TrafficJournalService(tempJournal);
+                var win = new Views.UsageReportWindow(journal, SpeedUnit.Mbps, isKernelTrackingActive: true, theme: ThemePalette.Light);
+                win.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(Views.UsageReportWindow.Theme))
+                    {
+                        themePropertyNotified = true;
+                    }
+                };
+                initialBg = win.Theme.CardBackgroundHex;
+                win.SetTheme(ThemePalette.SolarAmber);
+                updatedBg = win.Theme.CardBackgroundHex;
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+            finally
+            {
+                if (File.Exists(tempJournal)) File.Delete(tempJournal);
+            }
+        });
 
-        var vm = new MainViewModel(
-            new FakeNetworkService(),
-            fakeSettings,
-            new FakePingService(),
-            new FakeAutoStartService(),
-            new FakeProcessNetworkService());
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
 
-        bool? receivedAcrylic = null;
-        vm.AcrylicBlurChanged += b => receivedAcrylic = b;
+        if (staEx != null) throw staEx;
 
-        vm.EnableAcrylicBlur = true;
-        Assert.True(vm.EnableAcrylicBlur);
-        Assert.True(receivedAcrylic);
-        Assert.True(fakeSettings.CurrentSettings.EnableAcrylicBlur);
+        Assert.Equal("#F8FAFC", initialBg);
+        Assert.Equal("#14100D", updatedBg);
+        Assert.True(themePropertyNotified);
+    }
 
-        vm.EnableAcrylicBlur = false;
-        Assert.False(vm.EnableAcrylicBlur);
-        Assert.False(receivedAcrylic);
-        Assert.False(fakeSettings.CurrentSettings.EnableAcrylicBlur);
+    [Fact]
+    public void AboutWindow_FollowsThemeAndKernelTrackingStatus()
+    {
+        Exception? staEx = null;
+        string? initialBg = null;
+        string? updatedBg = null;
+        string? initialSpec = null;
+        string? updatedSpec = null;
+        string? versionText = null;
+        bool themeNotified = false;
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var win = new Views.AboutWindow(ThemePalette.Light, isKernelTrackingActive: true);
+                win.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(Views.AboutWindow.Theme))
+                    {
+                        themeNotified = true;
+                    }
+                };
+                versionText = win.AppVersionText;
+                initialBg = win.Theme.CardBackgroundHex;
+                initialSpec = win.TrackingSpecText;
+
+                win.SetTheme(ThemePalette.CyberpunkNeon);
+                win.SetKernelTrackingActive(false);
+
+                updatedBg = win.Theme.CardBackgroundHex;
+                updatedSpec = win.TrackingSpecText;
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal($"v{MainViewModel.CurrentVersion}", versionText);
+        Assert.Equal("#F8FAFC", initialBg);
+        Assert.Equal("#0B0C16", updatedBg);
+        Assert.Equal("Kernel ETW Active (TCP/UDP, Admin)", initialSpec);
+        Assert.Equal("Standard Mode (Restart as Admin for ETW)", updatedSpec);
+        Assert.True(themeNotified);
+    }
+
+    [Fact]
+    public void DataCapConfigWindow_FollowsThemeChanges()
+    {
+        Exception? staEx = null;
+        string? initialBg = null;
+        string? updatedBg = null;
+        bool themeNotified = false;
+
+        var thread = new Thread(() =>
+        {
+            string tempJournal = Path.Combine(Path.GetTempPath(), $"cap_journal_{Guid.NewGuid():N}.json");
+            try
+            {
+                var settingsService = new FakeSettingsService();
+                var journal = new TrafficJournalService(tempJournal);
+                var dataCapService = new DataCapService(settingsService, journal);
+                var win = new Views.DataCapConfigWindow(settingsService, dataCapService, ThemePalette.Light);
+                if (win.DataContext is System.ComponentModel.INotifyPropertyChanged npc)
+                {
+                    npc.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(Views.DataCapConfigWindow.Theme))
+                        {
+                            themeNotified = true;
+                        }
+                    };
+                }
+
+                initialBg = win.Theme.CardBackgroundHex;
+                win.SetTheme(ThemePalette.SolarAmber);
+                updatedBg = win.Theme.CardBackgroundHex;
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+            finally
+            {
+                if (File.Exists(tempJournal)) File.Delete(tempJournal);
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal("#F8FAFC", initialBg);
+        Assert.Equal("#14100D", updatedBg);
+        Assert.True(themeNotified);
     }
 }

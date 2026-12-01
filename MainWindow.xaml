@@ -19,11 +19,16 @@
         ResizeMode="NoResize">
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
-        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
-        <conv:EqualityToBooleanConverter x:Key="EqualityToBool" />
-        <conv:OpacityToBooleanConverter x:Key="OpacityToBool" />
-        <conv:ConnectionStatusColorConverter x:Key="ConnColorConv" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/InternetMeter;component/Resources/SharedThemeResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
+            <conv:EqualityToBooleanConverter x:Key="EqualityToBool" />
+            <conv:OpacityToBooleanConverter x:Key="OpacityToBool" />
+            <conv:ConnectionStatusColorConverter x:Key="ConnColorConv" />
 
         <!-- Network Health Diagnostics Flyout ToolTip Style -->
         <Style x:Key="NetworkHealthToolTipStyle" TargetType="ToolTip">
@@ -51,7 +56,17 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="🎮" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <Path Data="M6,9 H18 A4,4 0 0,1 22,13 V16 A2,2 0 0,1 20,18 A2,2 0 0,1 18.4,17.2 L16.75,15 H7.25 L5.6,17.2 A2,2 0 0,1 4,18 A2,2 0 0,1 2,16 V13 A4,4 0 0,1 6,9 Z M6.5,11 V13 M5.5,12 H7.5 M16.5,11.5 A0.75,0.75 0 1,0 16.5,13 A0.75,0.75 0 1,0 16.5,11.5 Z M18.5,10.5 A0.75,0.75 0 1,0 18.5,12 A0.75,0.75 0 1,0 18.5,10.5 Z"
+                                              Stroke="#38BDF8"
+                                              StrokeThickness="1.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Width="14"
+                                              Height="14"
+                                              Stretch="Uniform"
+                                              Margin="0,0,7,0"
+                                              VerticalAlignment="Center"/>
                                         <TextBlock Text="Network Health Diagnostics" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
@@ -77,30 +92,30 @@
                                     </Grid.RowDefinitions>
 
                                     <!-- Row 0: Current Latency -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Current Latency:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Current Latency:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LatencyText}" Foreground="{Binding LatencyColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 1: Min / Max / Avg -->
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Min / Max (Avg):" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Min / Max (Avg):" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatencyMinMaxText}" Foreground="#94A3B8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 2: Jitter -->
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Jitter (Variance):" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Jitter (Variance):" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,1.5">
                                         <TextBlock Text="{Binding JitterText}" Foreground="{Binding JitterColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,0,6,0"/>
                                         <TextBlock Text="{Binding JitterRatingText}" Foreground="{Binding JitterColorHex}" FontSize="9.5" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <!-- Row 3: Packet Loss -->
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Loss:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Loss:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PacketLossText}" Foreground="{Binding PacketLossColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 4: Bufferbloat -->
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Bufferbloat:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Bufferbloat:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding BufferbloatStatusText}" Foreground="{Binding BufferbloatColorHex}" FontSize="10" Margin="0,1.5" TextTrimming="CharacterEllipsis"/>
 
                                     <!-- Row 5: Target Host -->
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Target Host:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Target Host:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TargetHostText}" Foreground="#94A3B8" FontSize="10" FontFamily="Consolas" Margin="0,1.5"/>
                                 </Grid>
 
@@ -141,7 +156,13 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="📊" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <Path Data="{StaticResource BarChartIconGeometry}"
+                                              Fill="#10B981"
+                                              Width="12"
+                                              Height="12"
+                                              Stretch="Uniform"
+                                              Margin="0,0,7,0"
+                                              VerticalAlignment="Center"/>
                                         <TextBlock Text="Monthly Data Cap &amp; Quota" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
@@ -165,26 +186,26 @@
                                     </Grid.RowDefinitions>
 
                                     <!-- Row 0: Active Cycle -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Cycle Window:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Cycle Window:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DataCapDaysLeftText}" Foreground="#94A3B8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 1: Consumed -->
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Data Consumed:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Data Consumed:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DataCapUsageText}" Foreground="{Binding DataCapProgressColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 2: Remaining -->
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Allowance Left:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Allowance Left:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentQuota.FormattedRemaining}" Foreground="#F8FAFC" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 3: Top Consumer -->
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Top Consumer:" Foreground="#64748B" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Top Consumer:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentQuota.TopConsumerProcess}" Foreground="#38BDF8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5" TextTrimming="CharacterEllipsis"/>
                                 </Grid>
 
                                 <Separator Height="1" Background="#1E2436" Margin="0,4,0,6"/>
 
                                 <!-- Footer Tip -->
-                                <TextBlock Text="Click to configure quota allowance &amp; cycle reset day" Foreground="#64748B" FontSize="9.5" FontStyle="Italic"/>
+                                <TextBlock Text="Click to configure quota allowance &amp; cycle reset day" Foreground="#8494AB" FontSize="9.5" FontStyle="Italic"/>
                             </StackPanel>
                         </Border>
                     </ControlTemplate>
@@ -194,7 +215,7 @@
 
         <Style x:Key="GlassButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Foreground" Value="{Binding DataContext.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="4,2"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -206,187 +227,18 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#25FFFFFF"/>
-                                <Setter Property="Foreground" Value="#F8FAFC"/>
+                                <Setter TargetName="border" Property="Background" Value="{Binding DataContext.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#35FFFFFF"/>
+                                <Setter TargetName="border" Property="Background" Value="{Binding DataContext.ControlPressedBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Dark Theme Separator -->
-        <Style TargetType="{x:Type Separator}">
-            <Setter Property="Height" Value="1"/>
-            <Setter Property="Margin" Value="4,3"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Separator}">
-                        <Border Height="1" Background="#2A2F45" SnapsToDevicePixels="True"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Dark Theme ContextMenu Root Container -->
-        <Style TargetType="{x:Type ContextMenu}">
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
-            <Setter Property="HasDropShadow" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ContextMenu}">
-                        <Border Background="#161822"
-                                BorderBrush="#334155"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="4"
-                                SnapsToDevicePixels="True">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
-                            </Border.Effect>
-                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- SubmenuItem Template (Regular clickable menu item) -->
-        <ControlTemplate x:Key="{x:Static MenuItem.SubmenuItemTemplateKey}" TargetType="{x:Type MenuItem}">
-            <Border x:Name="Bg" Background="Transparent" CornerRadius="5" Padding="6,5" Margin="1" SnapsToDevicePixels="True">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="20" SharedSizeGroup="MenuItemIconColumnGroup"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGestureColumnGroup"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Checkmark / Custom Icon Container -->
-                    <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border x:Name="CheckMarkBox" Width="15" Height="15" CornerRadius="3" Background="#1E2436" Visibility="Collapsed">
-                            <TextBlock Text="✓" Foreground="#10B981" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
-                        </Border>
-                        <ContentPresenter x:Name="Icon" ContentSource="Icon" Width="16" Height="16"/>
-                    </Grid>
-
-                    <!-- Text Header -->
-                    <ContentPresenter Grid.Column="1"
-                                      ContentSource="Header"
-                                      RecognizesAccessKey="True"
-                                      VerticalAlignment="Center"
-                                      Margin="6,0,12,0"/>
-
-                    <!-- Shortcut Gesture -->
-                    <TextBlock Grid.Column="2"
-                               Text="{TemplateBinding InputGestureText}"
-                               Foreground="#64748B"
-                               FontSize="11"
-                               VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsChecked" Value="True">
-                    <Setter TargetName="CheckMarkBox" Property="Visibility" Value="Visible"/>
-                </Trigger>
-                <Trigger Property="IsHighlighted" Value="True">
-                    <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Foreground" Value="#64748B"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <!-- SubmenuHeader Template (Menu item with flyout submenus) -->
-        <ControlTemplate x:Key="{x:Static MenuItem.SubmenuHeaderTemplateKey}" TargetType="{x:Type MenuItem}">
-            <Border x:Name="Bg" Background="Transparent" CornerRadius="5" Padding="6,5" Margin="1" SnapsToDevicePixels="True">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="20" SharedSizeGroup="MenuItemIconColumnGroup"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGestureColumnGroup"/>
-                        <ColumnDefinition Width="14"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Icon -->
-                    <ContentPresenter Grid.Column="0" x:Name="Icon" ContentSource="Icon" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-
-                    <!-- Header Content -->
-                    <ContentPresenter Grid.Column="1"
-                                      ContentSource="Header"
-                                      RecognizesAccessKey="True"
-                                      VerticalAlignment="Center"
-                                      Margin="6,0,12,0"/>
-
-                    <!-- Submenu Indicator Arrow -->
-                    <Path Grid.Column="3"
-                          Data="M 0 0 L 4 4 L 0 8 Z"
-                          Fill="#94A3B8"
-                          VerticalAlignment="Center"
-                          HorizontalAlignment="Right"
-                          Margin="0,0,2,0"/>
-
-                    <!-- Explicitly Styled Dark Submenu Popup -->
-                    <Popup x:Name="PART_Popup"
-                           AllowsTransparency="True"
-                           Placement="Right"
-                           VerticalOffset="-4"
-                           HorizontalOffset="2"
-                           IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                           Focusable="False"
-                           PopupAnimation="Fade">
-                        <Border Background="#161822"
-                                BorderBrush="#334155"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="4"
-                                SnapsToDevicePixels="True">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
-                            </Border.Effect>
-                            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
-                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
-                            </ScrollViewer>
-                        </Border>
-                    </Popup>
-                </Grid>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsHighlighted" Value="True">
-                    <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                </Trigger>
-                <Trigger Property="IsSubmenuOpen" Value="True">
-                    <Setter TargetName="Bg" Property="Background" Value="#202434"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Foreground" Value="#64748B"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <!-- Top-level MenuItem Style applying SubmenuItem & SubmenuHeader templates -->
-        <Style TargetType="{x:Type MenuItem}">
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="FontFamily" Value="Segoe UI, Segoe UI Variable Text"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Normal"/>
-            <Style.Triggers>
-                <Trigger Property="Role" Value="SubmenuItem">
-                    <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuItemTemplateKey}}"/>
-                </Trigger>
-                <Trigger Property="Role" Value="SubmenuHeader">
-                    <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuHeaderTemplateKey}}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
     <!-- Main Widget Container -->
@@ -410,65 +262,258 @@
                 </Style.Triggers>
             </Style>
         </Border.Style>
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.6"/>
-        </Border.Effect>
 
         <Border.ContextMenu>
-            <ContextMenu x:Name="MainContextMenu" Opened="ContextMenu_Opened">
-                <MenuItem Header="Always on Top" IsCheckable="True" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
+            <ContextMenu x:Name="MainContextMenu" Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                <ContextMenu.Style>
+                    <Style TargetType="{x:Type ContextMenu}">
+                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                        <Setter Property="OverridesDefaultStyle" Value="True"/>
+                        <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
+                        <Setter Property="HasDropShadow" Value="True"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ContextMenu}">
+                                    <Border Background="#161822"
+                                            BorderBrush="#334155"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="4"
+                                            SnapsToDevicePixels="True">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
+                                        </Border.Effect>
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ContextMenu.Style>
+                <ContextMenu.Resources>
+                    <!-- Dark Theme Separator -->
+                    <Style TargetType="{x:Type Separator}">
+                        <Setter Property="Height" Value="1"/>
+                        <Setter Property="Margin" Value="4,3"/>
+                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type Separator}">
+                                    <Border Height="1" Background="#2A2F45" SnapsToDevicePixels="True"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                    <!-- SubmenuItem Template (Regular clickable menu item) -->
+                    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuItemTemplateKey}" TargetType="{x:Type MenuItem}">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="5" Padding="6,5" Margin="1" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" SharedSizeGroup="MenuItemIconColumnGroup"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGestureColumnGroup"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Checkmark / Custom Icon Container -->
+                                <Grid Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border x:Name="CheckMarkBox" Width="15" Height="15" CornerRadius="3" Background="#1E2436" Visibility="Collapsed">
+                                        <TextBlock Text="✓" Foreground="#10B981" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                                    </Border>
+                                    <ContentPresenter x:Name="Icon" ContentSource="Icon" Width="16" Height="16"/>
+                                </Grid>
+
+                                <!-- Text Header -->
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"
+                                                  Margin="6,0,12,0"/>
+
+                                <!-- Shortcut Gesture -->
+                                <TextBlock Grid.Column="2"
+                                           Text="{TemplateBinding InputGestureText}"
+                                           Foreground="#8494AB"
+                                           FontSize="11"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMarkBox" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#8494AB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+
+                    <!-- SubmenuHeader Template (Menu item with flyout submenus) -->
+                    <ControlTemplate x:Key="{x:Static MenuItem.SubmenuHeaderTemplateKey}" TargetType="{x:Type MenuItem}">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="5" Padding="6,5" Margin="1" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" SharedSizeGroup="MenuItemIconColumnGroup"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="MenuItemGestureColumnGroup"/>
+                                    <ColumnDefinition Width="14"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Icon -->
+                                <ContentPresenter Grid.Column="0" x:Name="Icon" ContentSource="Icon" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                <!-- Header Content -->
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center"
+                                                  Margin="6,0,12,0"/>
+
+                                <!-- Submenu Indicator Arrow -->
+                                <Path Grid.Column="3"
+                                      Data="M 0 0 L 4 4 L 0 8 Z"
+                                      Fill="#94A3B8"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right"
+                                      Margin="0,0,2,0"/>
+
+                                <!-- Explicitly Styled Dark Submenu Popup -->
+                                <Popup x:Name="PART_Popup"
+                                       AllowsTransparency="True"
+                                       Placement="Right"
+                                       VerticalOffset="-4"
+                                       HorizontalOffset="2"
+                                       IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Focusable="False"
+                                       PopupAnimation="Fade">
+                                    <Border Background="#161822"
+                                            BorderBrush="#334155"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="4"
+                                            SnapsToDevicePixels="True">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.75"/>
+                                        </Border.Effect>
+                                        <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#262B3D"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#202434"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#64748B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+
+                    <!-- Top-level MenuItem Style applying SubmenuItem & SubmenuHeader templates -->
+                    <Style TargetType="{x:Type MenuItem}">
+                        <Setter Property="Foreground" Value="#F8FAFC"/>
+                        <Setter Property="FontFamily" Value="Segoe UI, Segoe UI Variable Text"/>
+                        <Setter Property="FontSize" Value="12"/>
+                        <Setter Property="FontWeight" Value="Normal"/>
+                        <Style.Triggers>
+                            <Trigger Property="Role" Value="SubmenuItem">
+                                <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuItemTemplateKey}}"/>
+                            </Trigger>
+                            <Trigger Property="Role" Value="SubmenuHeader">
+                                <Setter Property="Template" Value="{StaticResource {x:Static MenuItem.SubmenuHeaderTemplateKey}}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContextMenu.Resources>
+                <MenuItem x:Name="TrayShowHideMenuItem"
+                          Header="Show / Hide Widget"
+                          Click="MenuTrayShowHide_Click"
+                          Visibility="Collapsed"/>
+                <Separator x:Name="TrayTopSeparator" Visibility="Collapsed"/>
+
+                <!-- Reports & Analytics -->
+                <MenuItem Header="Traffic Usage Report..." InputGestureText="Ctrl+Shift+R" Command="{Binding OpenUsageReportCommand}"/>
+                <MenuItem Header="Detailed Bandwidth Analytics..." InputGestureText="Ctrl+Shift+A" Command="{Binding OpenAnalyticsCommand}"/>
+                <MenuItem Header="Monthly Data Cap &amp; Quota...">
+                    <MenuItem Header="Enable Data Cap" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding IsDataCapEnabled, Mode=TwoWay}"/>
+                    <MenuItem Header="Configure Quota &amp; Cycle..." Command="{Binding OpenDataCapConfigCommand}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <Separator Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="50 GB Preset" Click="MenuDataCap_Click" Tag="50" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=50, Mode=OneWay}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="100 GB Preset" Click="MenuDataCap_Click" Tag="100" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=100, Mode=OneWay}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="250 GB Preset" Click="MenuDataCap_Click" Tag="250" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=250, Mode=OneWay}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="500 GB Preset" Click="MenuDataCap_Click" Tag="500" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=500, Mode=OneWay}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="1 TB Preset" Click="MenuDataCap_Click" Tag="1024" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=1024, Mode=OneWay}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
+                </MenuItem>
                 <Separator/>
+
+                <!-- Network & Units -->
                 <MenuItem Header="Speed Unit">
-                    <MenuItem Header="MBps (MB/s)" Click="MenuUnit_MBps_Click" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=MBps, Mode=OneWay}" />
-                    <MenuItem Header="Mbps (Megabits)" Click="MenuUnit_Mbps_Click" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=Mbps, Mode=OneWay}" />
-                    <MenuItem Header="KBps (KB/s)" Click="MenuUnit_KBps_Click" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=KBps, Mode=OneWay}" />
-                    <MenuItem Header="Kbps (Kilobits)" Click="MenuUnit_Kbps_Click" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=Kbps, Mode=OneWay}" />
+                    <MenuItem Header="MBps (MB/s)" Click="MenuUnit_Click" Tag="MBps" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=MBps, Mode=OneWay}" />
+                    <MenuItem Header="Mbps (Megabits)" Click="MenuUnit_Click" Tag="Mbps" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=Mbps, Mode=OneWay}" />
+                    <MenuItem Header="KBps (KB/s)" Click="MenuUnit_Click" Tag="KBps" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=KBps, Mode=OneWay}" />
+                    <MenuItem Header="Kbps (Kilobits)" Click="MenuUnit_Click" Tag="Kbps" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentUnit, Converter={StaticResource EqualityToBool}, ConverterParameter=Kbps, Mode=OneWay}" />
                 </MenuItem>
                 <MenuItem Header="Network Adapter" x:Name="AdaptersMenu" Click="AdaptersMenu_Click">
                     <MenuItem Header="Loading..." IsEnabled="False"/>
                 </MenuItem>
+                <MenuItem Header="Accurate App Tracking (Restart as Admin)"
+                          Command="{Binding RestartAsAdminCommand}"
+                          Visibility="{Binding IsKernelTrackingActive, Converter={StaticResource InverseBoolToVis}}"/>
+                <MenuItem Header="Accurate App Tracking (Kernel ETW Active)"
+                          IsCheckable="True"
+                          IsChecked="True"
+                          IsEnabled="False"
+                          Visibility="{Binding IsKernelTrackingActive, Converter={StaticResource BoolToVis}}"/>
                 <Separator/>
-                <MenuItem Header="Theme">
-                    <MenuItem Header="Emerald &amp; Sky (Default)" Click="MenuTheme_EmeraldSky_Click" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=EmeraldSky, Mode=OneWay}"/>
-                    <MenuItem Header="Cyberpunk Neon" Click="MenuTheme_CyberpunkNeon_Click" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=CyberpunkNeon, Mode=OneWay}"/>
-                    <MenuItem Header="Monochrome Stealth" Click="MenuTheme_MonochromeStealth_Click" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=MonochromeStealth, Mode=OneWay}"/>
-                    <MenuItem Header="Solar Amber" Click="MenuTheme_SolarAmber_Click" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=SolarAmber, Mode=OneWay}"/>
-                </MenuItem>
-                <MenuItem Header="Scale">
-                    <MenuItem Header="85% (Compact)" Click="MenuScale_85_Click" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=0.85, Mode=OneWay}"/>
-                    <MenuItem Header="100% (Standard)" Click="MenuScale_100_Click" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=1.0, Mode=OneWay}"/>
-                    <MenuItem Header="125% (Large)" Click="MenuScale_125_Click" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=1.25, Mode=OneWay}"/>
-                </MenuItem>
-                <MenuItem Header="Windows 11 Frosted Glass (Acrylic)" IsCheckable="True" IsChecked="{Binding EnableAcrylicBlur, Mode=TwoWay}"/>
-                <MenuItem Header="Opacity">
-                    <MenuItem Header="100%" Click="MenuOpacity_100_Click" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=1.0, Mode=OneWay}"/>
-                    <MenuItem Header="80%" Click="MenuOpacity_80_Click" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.8, Mode=OneWay}"/>
-                    <MenuItem Header="60%" Click="MenuOpacity_60_Click" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.6, Mode=OneWay}"/>
-                    <MenuItem Header="40%" Click="MenuOpacity_40_Click" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.4, Mode=OneWay}"/>
-                </MenuItem>
-                <MenuItem Header="Show Ping Latency" IsCheckable="True" IsChecked="{Binding ShowPingLatency, Mode=TwoWay}"/>
-                <MenuItem Header="Show Sparkline" IsCheckable="True" IsChecked="{Binding ShowSparkline, Mode=TwoWay}"/>
-                <MenuItem Header="Show Session Stats" IsCheckable="True" IsChecked="{Binding ShowFooter, Mode=TwoWay}"/>
-                <MenuItem Header="Process Inspector (Top Apps)" InputGestureText="Ctrl+Shift+P" IsCheckable="True" IsChecked="{Binding IsProcessInspectorExpanded, Mode=TwoWay}"/>
-                <MenuItem Header="Traffic Usage Report..." InputGestureText="Ctrl+Shift+R" Command="{Binding OpenUsageReportCommand}"/>
-                <MenuItem Header="Detailed Bandwidth Analytics..." InputGestureText="Ctrl+Shift+A" Command="{Binding OpenAnalyticsCommand}"/>
-                <MenuItem Header="Monthly Data Cap &amp; Quota...">
-                    <MenuItem Header="Enable Data Cap" IsCheckable="True" IsChecked="{Binding IsDataCapEnabled, Mode=TwoWay}"/>
-                    <MenuItem Header="Configure Quota &amp; Cycle..." Command="{Binding OpenDataCapConfigCommand}"/>
+
+                <!-- Appearance & Modes -->
+                <MenuItem Header="Appearance">
+                    <MenuItem Header="Theme">
+                        <MenuItem Header="Emerald &amp; Sky (Default)" Click="MenuTheme_Click" Tag="EmeraldSky" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=EmeraldSky, Mode=OneWay}"/>
+                        <MenuItem Header="Cyberpunk Neon" Click="MenuTheme_Click" Tag="CyberpunkNeon" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=CyberpunkNeon, Mode=OneWay}"/>
+                        <MenuItem Header="Monochrome Stealth" Click="MenuTheme_Click" Tag="MonochromeStealth" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=MonochromeStealth, Mode=OneWay}"/>
+                        <MenuItem Header="Solar Amber" Click="MenuTheme_Click" Tag="SolarAmber" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=SolarAmber, Mode=OneWay}"/>
+                        <MenuItem Header="Light (Daylight)" Click="MenuTheme_Click" Tag="Light" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding CurrentTheme, Converter={StaticResource EqualityToBool}, ConverterParameter=Light, Mode=OneWay}"/>
+                    </MenuItem>
+                    <MenuItem Header="Scale">
+                        <MenuItem Header="85% (Compact)" Click="MenuScale_Click" Tag="0.85" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=0.85, Mode=OneWay}"/>
+                        <MenuItem Header="100% (Standard)" Click="MenuScale_Click" Tag="1.0" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=1.0, Mode=OneWay}"/>
+                        <MenuItem Header="125% (Large)" Click="MenuScale_Click" Tag="1.25" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=1.25, Mode=OneWay}"/>
+                        <MenuItem Header="150% (Extra Large)" Click="MenuScale_Click" Tag="1.5" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding UiScale, Converter={StaticResource OpacityToBool}, ConverterParameter=1.5, Mode=OneWay}"/>
+                    </MenuItem>
+                    <MenuItem Header="Opacity">
+                        <MenuItem Header="100%" Click="MenuOpacity_Click" Tag="1.0" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=1.0, Mode=OneWay}"/>
+                        <MenuItem Header="80%" Click="MenuOpacity_Click" Tag="0.8" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.8, Mode=OneWay}"/>
+                        <MenuItem Header="60%" Click="MenuOpacity_Click" Tag="0.6" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.6, Mode=OneWay}"/>
+                        <MenuItem Header="40%" Click="MenuOpacity_Click" Tag="0.4" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding WindowOpacity, Converter={StaticResource OpacityToBool}, ConverterParameter=0.4, Mode=OneWay}"/>
+                    </MenuItem>
                     <Separator/>
-                    <MenuItem Header="50 GB Preset" Click="MenuDataCap_50_Click" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=50, Mode=OneWay}"/>
-                    <MenuItem Header="100 GB Preset" Click="MenuDataCap_100_Click" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=100, Mode=OneWay}"/>
-                    <MenuItem Header="250 GB Preset" Click="MenuDataCap_250_Click" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=250, Mode=OneWay}"/>
-                    <MenuItem Header="500 GB Preset" Click="MenuDataCap_500_Click" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=500, Mode=OneWay}"/>
-                    <MenuItem Header="1 TB Preset" Click="MenuDataCap_1000_Click" IsCheckable="True" IsChecked="{Binding DataCapGigabytes, Converter={StaticResource OpacityToBool}, ConverterParameter=1024, Mode=OneWay}"/>
+                    <MenuItem Header="Show Ping Latency" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding ShowPingLatency, Mode=TwoWay}"/>
+                    <MenuItem Header="Show Sparkline" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding ShowSparkline, Mode=TwoWay}"/>
+                    <MenuItem Header="Show Session Stats" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding ShowFooter, Mode=TwoWay}"/>
+                    <MenuItem Header="Process Inspector (Top Apps)" InputGestureText="Ctrl+Shift+P" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding IsProcessInspectorExpanded, Mode=TwoWay}"/>
                 </MenuItem>
                 <MenuItem Header="Compact Ribbon Mode" InputGestureText="Ctrl+Shift+D" IsCheckable="True" IsChecked="{Binding IsCompactMode, Mode=TwoWay}"/>
                 <MenuItem Header="Click-Through (Ghost Mode)" InputGestureText="Ctrl+Shift+G" IsCheckable="True" IsChecked="{Binding IsGhostMode, Mode=TwoWay}"/>
+                <MenuItem Header="Always on Top" IsCheckable="True" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
                 <Separator/>
+
+                <!-- System & App -->
                 <MenuItem Header="Start with Windows" IsCheckable="True" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
-                <Separator/>
-                <MenuItem Header="About InternetMeter..." Command="{Binding OpenAboutCommand}"/>
                 <MenuItem Header="Reset Position" Command="{Binding ResetPositionCommand}"/>
+                <MenuItem Header="About InternetMeter..." Command="{Binding OpenAboutCommand}"/>
+                <Separator/>
                 <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
             </ContextMenu>
         </Border.ContextMenu>
@@ -496,7 +541,7 @@
                         <Ellipse Width="7" Height="7" Margin="0,0,5,0"
                                  Fill="{Binding IsConnected, Converter={StaticResource ConnColorConv}}"/>
                         <TextBlock Text="{Binding SelectedAdapterName}"
-                                   Foreground="#94A3B8"
+                                   Foreground="{Binding TextSecondaryBrush}"
                                    FontSize="11"
                                    FontWeight="Medium"
                                    MaxWidth="80"
@@ -507,7 +552,7 @@
                 <!-- Real-time Latency Heartbeat Badge (Dedicated Unclipped Column) -->
                 <Border x:Name="PingBadgeBorder"
                         Grid.Column="1"
-                        Background="#1AFFFFFF"
+                        Background="{Binding SurfaceSubtleBrush}"
                         CornerRadius="4"
                         Padding="5,1"
                         Margin="4,0,0,0"
@@ -531,12 +576,6 @@
                                    FontSize="10" 
                                    FontWeight="SemiBold"
                                    FontFamily="Segoe UI Variable Display, Consolas, Segoe UI"/>
-                        <TextBlock Text=" ⚠"
-                                   Foreground="#F59E0B"
-                                   FontSize="10"
-                                   FontWeight="Bold"
-                                   Visibility="{Binding HasBufferbloatWarning, Converter={StaticResource BoolToVis}}"
-                                   Margin="2,0,0,0"/>
                     </StackPanel>
                 </Border>
 
@@ -557,9 +596,9 @@
                             Command="{Binding CycleUnitCommand}"
                             ToolTip="Click to cycle units (KBps, MBps, Kbps, Mbps)"
                             Padding="3,1">
-                        <Border Background="#25FFFFFF" CornerRadius="3" Padding="4,1">
+                        <Border Background="{Binding SurfaceSubtleBrush}" CornerRadius="3" Padding="4,1">
                             <TextBlock Text="{Binding UnitLabel}" 
-                                       Foreground="#38BDF8" 
+                                       Foreground="{Binding UnitBadgeTextBrush}" 
                                        FontSize="10" 
                                        FontWeight="Bold"/>
                         </Border>
@@ -571,7 +610,7 @@
                             ToolTip="Close (Right click widget for menu)"
                             Padding="4,1"
                             Margin="2,0,0,0">
-                        <TextBlock Text="✕" FontSize="10" Foreground="#64748B"/>
+                        <TextBlock Text="✕" FontSize="10"/>
                     </Button>
                 </StackPanel>
             </Grid>
@@ -663,7 +702,7 @@
                     Margin="0,5,0,0" 
                     Padding="0,3,0,0"
                     BorderThickness="0,1,0,0"
-                    BorderBrush="#1AFFFFFF"
+                    BorderBrush="{Binding DividerBrush}"
                     Cursor="Hand"
                     ToolTipService.InitialShowDelay="50"
                     ToolTipService.ShowDuration="60000"
@@ -675,15 +714,15 @@
                 </Border.ToolTip>
                 <StackPanel>
                     <Grid Margin="0,0,0,3">
-                        <TextBlock Text="{Binding DataCapUsageText}" Foreground="#94A3B8" FontSize="9.5" FontFamily="Consolas, Segoe UI" FontWeight="SemiBold" HorizontalAlignment="Left"/>
-                        <TextBlock Text="{Binding DataCapDaysLeftText}" Foreground="#64748B" FontSize="9.5" HorizontalAlignment="Right"/>
+                        <TextBlock Text="{Binding DataCapUsageText}" Foreground="{Binding TextSecondaryBrush}" FontSize="9.5" FontFamily="Consolas, Segoe UI" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding DataCapDaysLeftText}" Foreground="{Binding TextMutedBrush}" FontSize="9.5" HorizontalAlignment="Right"/>
                     </Grid>
                     <ProgressBar Height="4"
                                  Minimum="0"
                                  Maximum="100"
                                  Value="{Binding DataCapProgressPercent, Mode=OneWay}"
                                  Foreground="{Binding DataCapProgressBrush}"
-                                 Background="#161B2E"
+                                 Background="{Binding ProgressTrackBrush}"
                                  BorderThickness="0"/>
                 </StackPanel>
             </Border>
@@ -692,11 +731,11 @@
             <Border Margin="0,6,0,0" 
                     Padding="0,4,0,0"
                     BorderThickness="0,1,0,0"
-                    BorderBrush="#1AFFFFFF"
+                    BorderBrush="{Binding DividerBrush}"
                     Visibility="{Binding ShowFooter, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <TextBlock Text="{Binding SessionStatsText}"
-                               Foreground="#64748B"
+                               Foreground="{Binding TextMutedBrush}"
                                FontSize="10"
                                FontFamily="Segoe UI, Consolas"
                                HorizontalAlignment="Left"
@@ -709,7 +748,7 @@
                             Command="{Binding ToggleProcessInspectorCommand}"
                             ToolTip="Toggle Process Inspector (Ctrl+Shift+P)">
                         <TextBlock Text="{Binding ProcessInspectorToggleGlyph}"
-                                   Foreground="#94A3B8"
+                                   Foreground="{Binding TextSecondaryBrush}"
                                    FontSize="9"
                                    FontWeight="SemiBold"/>
                     </Button>
@@ -719,11 +758,11 @@
             <!-- Collapsible Process Inspector Panel -->
             <Border x:Name="ProcessInspectorPanel"
                     Visibility="{Binding IsProcessInspectorExpanded, Converter={StaticResource BoolToVis}}"
-                    Background="#161824"
+                    Background="{Binding SurfaceElevatedBrush}"
                     CornerRadius="6"
                     Margin="0,6,0,0"
                     Padding="6,5"
-                    BorderBrush="#293046"
+                    BorderBrush="{Binding SurfaceBorderBrush}"
                     BorderThickness="1">
                 <StackPanel>
                     <!-- Drawer Header: Mode Toggle + Report Link -->
@@ -736,8 +775,8 @@
 
                         <!-- Segmented Mode Pills (Live / Total) -->
                         <Border Grid.Column="0"
-                                Background="#1A1D2E"
-                                BorderBrush="#252A40"
+                                Background="{Binding SurfaceElevatedBrush}"
+                                BorderBrush="{Binding SurfaceBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4"
                                 Padding="1">
@@ -752,7 +791,7 @@
                                     <Button.Style>
                                         <Style TargetType="Button">
                                             <Setter Property="Background" Value="Transparent"/>
-                                            <Setter Property="Foreground" Value="#64748B"/>
+                                            <Setter Property="Foreground" Value="{Binding DataContext.TextMutedBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="Button">
@@ -764,8 +803,8 @@
                                             </Setter>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsProcessInspectorTotalMode}" Value="False">
-                                                    <Setter Property="Background" Value="#312E81"/>
-                                                    <Setter Property="Foreground" Value="#A5B4FC"/>
+                                                    <Setter Property="Background" Value="{Binding DataContext.SegmentActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    <Setter Property="Foreground" Value="{Binding DataContext.SegmentActiveFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -782,7 +821,7 @@
                                     <Button.Style>
                                         <Style TargetType="Button">
                                             <Setter Property="Background" Value="Transparent"/>
-                                            <Setter Property="Foreground" Value="#64748B"/>
+                                            <Setter Property="Foreground" Value="{Binding DataContext.TextMutedBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="Button">
@@ -794,8 +833,8 @@
                                             </Setter>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsProcessInspectorTotalMode}" Value="True">
-                                                    <Setter Property="Background" Value="#312E81"/>
-                                                    <Setter Property="Foreground" Value="#A5B4FC"/>
+                                                    <Setter Property="Background" Value="{Binding DataContext.SegmentActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    <Setter Property="Foreground" Value="{Binding DataContext.SegmentActiveFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -805,35 +844,47 @@
                         </Border>
 
                         <!-- Open Report Modal Button -->
-                        <Button Grid.Column="2"
-                                Content="↗ Report"
-                                Command="{Binding OpenUsageReportCommand}"
-                                Foreground="#38BDF8"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                FontSize="9"
-                                FontWeight="SemiBold"
-                                Cursor="Hand"
-                                ToolTip="Open Full Data Usage Report (Ctrl+Shift+R)">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" Padding="2,1">
-                                                    <ContentPresenter/>
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter Property="Foreground" Value="#FFFFFF"/>
-                                                    </Trigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="⚠ Admin"
+                                    Command="{Binding RestartAsAdminCommand}"
+                                    Visibility="{Binding IsKernelTrackingActive, Converter={StaticResource InverseBoolToVis}}"
+                                    Foreground="#F59E0B"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    FontSize="8.5"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Margin="0,0,6,0"
+                                    ToolTip="Standard Mode misses Winsock apps (e.g. Speedtest). Click to restart as Admin for Kernel ETW tracking."/>
+                            <Button Content="↗ Report"
+                                    Command="{Binding OpenUsageReportCommand}"
+                                    Foreground="{Binding UnitBadgeTextBrush}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    FontSize="9"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    ToolTip="Open Full Data Usage Report (Ctrl+Shift+R)">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" Padding="2,1">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
                     </Grid>
 
                     <!-- Apps List -->
@@ -854,7 +905,7 @@
 
                                     <!-- App Name -->
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,4,0">
-                                        <TextBlock Text="{Binding ProcessName}" Foreground="#E2E8F0" FontSize="10" FontWeight="Medium"
+                                        <TextBlock Text="{Binding ProcessName}" Foreground="{Binding DataContext.ProcessNameBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="10" FontWeight="Medium"
                                                    MaxWidth="105" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
 
@@ -872,7 +923,7 @@
 
                     <!-- Empty State -->
                     <TextBlock Text="No active application traffic"
-                               Foreground="#475569"
+                               Foreground="{Binding TextMutedBrush}"
                                FontSize="10"
                                FontStyle="Italic"
                                HorizontalAlignment="Center"
@@ -897,21 +948,22 @@
                 <!-- Download Speed -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,8,0">
                     <TextBlock Text="↓ " Foreground="{Binding DownloadBrush}" FontSize="11" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding DownloadSpeedText}" Foreground="#F8FAFC" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"/>
+                    <TextBlock Text="{Binding DownloadSpeedText}" Foreground="{Binding TextPrimaryBrush}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"/>
                 </StackPanel>
 
                 <!-- Upload Speed -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,2,0">
                     <TextBlock Text="↑ " Foreground="{Binding UploadBrush}" FontSize="11" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding UploadSpeedText}" Foreground="#F8FAFC" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"/>
+                    <TextBlock Text="{Binding UploadSpeedText}" Foreground="{Binding TextPrimaryBrush}" FontSize="11" FontWeight="SemiBold" FontFamily="Consolas"/>
                 </StackPanel>
 
                 <!-- Right Side Badges -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Latency Badge -->
                     <Border x:Name="CompactPingBadgeBorder"
-                            Background="#161A2B"
-                            BorderBrush="#242B42"
+                            Margin="4,0,0,0"
+                            Background="{Binding SurfaceElevatedBrush}"
+                            BorderBrush="{Binding SurfaceBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="4"
                             Padding="5,1"
@@ -931,12 +983,6 @@
                                        FontWeight="Bold"
                                        FontFamily="Consolas"
                                        VerticalAlignment="Center"/>
-                            <TextBlock Text=" ⚠"
-                                       Foreground="#F59E0B"
-                                       FontSize="9.5"
-                                       FontWeight="Bold"
-                                       Visibility="{Binding HasBufferbloatWarning, Converter={StaticResource BoolToVis}}"
-                                       Margin="2,0,0,0"/>
                         </StackPanel>
                     </Border>
 

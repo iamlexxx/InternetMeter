@@ -67,21 +67,23 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 - **Instant CSV Export**: One-click RFC 4180 CSV export dumped directly to Downloads folder.
 
 ### 4. 🔍 Process Network Inspector & Historical Journal
+- **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network`, when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback.
 - **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 or top 8 data hogs with native process executable icons.
 - **Live vs Cumulative Toggles**: Toggle between instantaneous throughput (`MB/s`) and cumulative session transfer (`MB/GB`).
 - **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Searchable historical journal with timeframe filtering (`Today`, `Last 7 Days`, `Last 30 Days`, `This Year`, `All Time`), sorting, and CSV export.
 
-### 5. 🎨 Designer Themes & Windows 11 Acrylic Blur
-- **Four Curated Palettes**:
+### 5. 🎨 Designer Themes & UI Scaling
+- **Five Curated Palettes**:
   - **Emerald & Sky (Default)**: `#10B981` download $\downarrow$ with `#38BDF8` upload $\uparrow$ on deep `#0D0F18` OLED slate.
   - **Cyberpunk Neon**: Electric `#F43F5E` (Hot Magenta $\downarrow$) and `#06B6D4` (Cyan $\uparrow$).
   - **Monochrome Stealth**: Crisp `#F8FAFC` typography with muted `#64748B` slate accents.
   - **Solar Amber**: Warm `#F59E0B` (Amber $\downarrow$) and `#EAB308` (Gold $\uparrow$) blue-light reduction setup.
-- **Native DWM Backdrop Blur**: Hardware-accelerated Windows 11 Acrylic (`DWMSBT_TRANSIENTWINDOW`) blurring desktop wallpaper and background windows.
+  - **Light (Daylight)**: Clean `#F8FAFC` daylight surface with `#059669` download $\downarrow$, `#0284C7` upload $\uparrow$, and high-contrast `#0F172A` slate typography.
 - **Proportional UI Scaling**: Scales proportionally across high-DPI displays:
   - `85% (Compact)` ($232.9\text{ px}$ width)
   - `100% (Standard)` ($274.0\text{ px}$ width)
   - `125% (Large)` ($342.5\text{ px}$ width)
+  - `150% (Extra Large)` ($411.0\text{ px}$ width)
 
 ### 6. 👻 Ghost Mode & Screen Edge Snapping
 - **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.

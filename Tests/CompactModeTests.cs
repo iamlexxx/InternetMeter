@@ -169,4 +169,97 @@ public class CompactModeTests
         Assert.Equal(expectedLeft, left);
         Assert.Equal(expectedTop, top);
     }
+
+    [Fact]
+    public void MainWindow_CompactMode_ResizesWidthWhenTogglingPingLatency()
+    {
+        Exception? threadException = null;
+        double widthWithPing = 0;
+        double widthWithoutPing = 0;
+        double widthRestored = 0;
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var settings = new FakeSettingsService
+                {
+                    CurrentSettings = new AppSettings
+                    {
+                        IsCompactMode = true,
+                        ShowPingLatency = true,
+                        AlwaysOnTop = false
+                    }
+                };
+                var vm = new MainViewModel(
+                    new FakeNetworkService(),
+                    settings,
+                    new FakePingService(),
+                    new FakeAutoStartService(),
+                    new FakeProcessNetworkService());
+
+                var window = new MainWindow(vm)
+                {
+                    ShowActivated = false,
+                    Opacity = 0,
+                    Left = -10000,
+                    Top = -10000
+                };
+
+                try
+                {
+                    window.Show();
+                    FlushDispatcher();
+
+                    widthWithPing = window.ActualWidth;
+
+                    vm.ShowPingLatency = false;
+                    FlushDispatcher();
+                    widthWithoutPing = window.ActualWidth;
+
+                    vm.ShowPingLatency = true;
+                    FlushDispatcher();
+                    widthRestored = window.ActualWidth;
+                }
+                finally
+                {
+                    window.Close();
+                    FlushDispatcher();
+                }
+            }
+            catch (Exception ex)
+            {
+                threadException = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (threadException != null)
+        {
+            throw threadException;
+        }
+
+        Assert.True(widthWithPing > 0);
+        Assert.True(widthWithoutPing > 0);
+        Assert.True(widthWithoutPing < widthWithPing,
+            $"Expected compact HUD width without ping ({widthWithoutPing}) to be smaller than with ping ({widthWithPing}).");
+        Assert.Equal(widthWithPing, widthRestored, 1.0);
+    }
+
+    private static void FlushDispatcher()
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Background,
+            new System.Windows.Threading.DispatcherOperationCallback(_ =>
+            {
+                frame.Continue = false;
+                return null;
+            }),
+            null);
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+    }
 }

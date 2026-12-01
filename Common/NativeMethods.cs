@@ -333,35 +333,6 @@ public static class NativeMethods
         }
     }
 
-    [DllImport("dwmapi.dll")]
-    public static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
-
-    public const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
-
-    public enum DWM_SYSTEMBACKDROP_TYPE
-    {
-        DWMSBT_AUTO = 0,
-        DWMSBT_NONE = 1,
-        DWMSBT_MAINWINDOW = 2,      // Mica
-        DWMSBT_TRANSIENTWINDOW = 3, // Acrylic (Frosted desktop blur)
-        DWMSBT_TABBEDWINDOW = 4     // Mica Alt
-    }
-
-    public static bool ApplySystemBackdrop(IntPtr hWnd, DWM_SYSTEMBACKDROP_TYPE backdropType)
-    {
-        if (hWnd == IntPtr.Zero) return false;
-        try
-        {
-            int backdrop = (int)backdropType;
-            int hr = DwmSetWindowAttribute(hWnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
-            return hr == 0;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     public static void SignalExistingInstance()
     {
         try

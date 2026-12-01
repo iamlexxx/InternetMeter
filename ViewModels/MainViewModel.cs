@@ -63,7 +63,6 @@ public class MainViewModel : INotifyPropertyChanged
     private bool _hasTopProcesses;
     private ThemePalette _currentTheme = ThemePalette.EmeraldSky;
     private double _uiScale = 1.0;
-    private bool _enableAcrylicBlur;
     private string _latencyText = "--";
     private string _latencyColorHex = "#64748B";
     private NetworkHealthTelemetry? _currentHealth;
@@ -94,12 +93,12 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action? RequestOpenAnalytics;
     public event Action? RequestOpenDataCapConfig;
     public event Action? RequestOpenAbout;
+    public event Action? RequestRestartAsAdmin;
     public event Action<QuotaAlertNotification>? QuotaToastRequested;
     public event Action<bool>? GhostModeChanged;
     public event Action<bool>? CompactModeToggled;
     public event Action<ThemePalette>? ThemeChanged;
     public event Action<double>? UiScaleChanged;
-    public event Action<bool>? AcrylicBlurChanged;
 
     public const string CurrentVersion = "2.0.0";
     public const string Developer = "Lex";
@@ -151,7 +150,6 @@ public class MainViewModel : INotifyPropertyChanged
         _maxProcessInspectorCount = _settings.MaxProcessInspectorCount > 0 ? _settings.MaxProcessInspectorCount : 4;
         _currentTheme = _settings.Theme;
         _uiScale = _settings.UiScale > 0 ? _settings.UiScale : 1.0;
-        _enableAcrylicBlur = _settings.EnableAcrylicBlur;
         _selectedAdapterId = _settings.SelectedAdapterId;
 
         // Sync registry with current executable path if enabled
@@ -170,24 +168,17 @@ public class MainViewModel : INotifyPropertyChanged
 
         // Setup commands
         CycleUnitCommand = new RelayCommand(CycleUnit);
-        SetUnitCommand = new RelayCommand<SpeedUnit>(SetUnit);
-        SetAdapterCommand = new RelayCommand<string>(SetAdapter);
         ToggleAlwaysOnTopCommand = new RelayCommand(ToggleAlwaysOnTop);
-        SetOpacityCommand = new RelayCommand<double>(SetOpacity);
-        ToggleSparklineCommand = new RelayCommand(() => ShowSparkline = !ShowSparkline);
-        TogglePingCommand = new RelayCommand(() => ShowPingLatency = !ShowPingLatency);
         ToggleGhostModeCommand = new RelayCommand(() => IsGhostMode = !IsGhostMode);
         ToggleProcessInspectorCommand = new RelayCommand(ToggleProcessInspector);
         ToggleCompactModeCommand = new RelayCommand(ToggleCompactMode);
-        SetThemeCommand = new RelayCommand<ThemePalette>(SetTheme);
-        SetScaleCommand = new RelayCommand<double>(SetScale);
-        ToggleAcrylicBlurCommand = new RelayCommand(() => EnableAcrylicBlur = !EnableAcrylicBlur);
         SetInspectorLiveModeCommand = new RelayCommand(() => IsProcessInspectorTotalMode = false);
         SetInspectorTotalModeCommand = new RelayCommand(() => IsProcessInspectorTotalMode = true);
         OpenUsageReportCommand = new RelayCommand(() => RequestOpenUsageReport?.Invoke());
         OpenAnalyticsCommand = new RelayCommand(() => RequestOpenAnalytics?.Invoke());
         OpenDataCapConfigCommand = new RelayCommand(() => RequestOpenDataCapConfig?.Invoke());
         OpenAboutCommand = new RelayCommand(() => RequestOpenAbout?.Invoke());
+        RestartAsAdminCommand = new RelayCommand(() => RequestRestartAsAdmin?.Invoke());
         ResetPositionCommand = new RelayCommand(() => RequestResetPosition?.Invoke());
         ExitCommand = new RelayCommand(() => System.Windows.Application.Current?.Shutdown());
 
@@ -378,20 +369,6 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool EnableAcrylicBlur
-    {
-        get => _enableAcrylicBlur;
-        set
-        {
-            if (SetField(ref _enableAcrylicBlur, value))
-            {
-                _settings.EnableAcrylicBlur = value;
-                _settingsService.Save(_settings);
-                AcrylicBlurChanged?.Invoke(value);
-            }
-        }
-    }
-
     public ThemeTokens CurrentTokens => ThemeManager.GetTokens(CurrentTheme);
 
     public SolidColorBrush DownloadBrush => CurrentTokens.DownloadBrush;
@@ -400,6 +377,19 @@ public class MainViewModel : INotifyPropertyChanged
     public SolidColorBrush CardBackgroundBrush => CurrentTokens.CardBackgroundBrush;
     public SolidColorBrush CardBorderBrush => CurrentTokens.CardBorderBrush;
     public SolidColorBrush TextSecondaryBrush => CurrentTokens.TextSecondaryBrush;
+    public SolidColorBrush TextPrimaryBrush => CurrentTokens.TextPrimaryBrush;
+    public SolidColorBrush TextMutedBrush => CurrentTokens.TextMutedBrush;
+    public SolidColorBrush SurfaceElevatedBrush => CurrentTokens.SurfaceElevatedBrush;
+    public SolidColorBrush SurfaceSubtleBrush => CurrentTokens.SurfaceSubtleBrush;
+    public SolidColorBrush SurfaceBorderBrush => CurrentTokens.SurfaceBorderBrush;
+    public SolidColorBrush DividerBrush => CurrentTokens.DividerBrush;
+    public SolidColorBrush ControlHoverBrush => CurrentTokens.ControlHoverBrush;
+    public SolidColorBrush ControlPressedBrush => CurrentTokens.ControlPressedBrush;
+    public SolidColorBrush ProgressTrackBrush => CurrentTokens.ProgressTrackBrush;
+    public SolidColorBrush ProcessNameBrush => CurrentTokens.ProcessNameBrush;
+    public SolidColorBrush SegmentActiveBgBrush => CurrentTokens.SegmentActiveBgBrush;
+    public SolidColorBrush SegmentActiveFgBrush => CurrentTokens.SegmentActiveFgBrush;
+    public SolidColorBrush UnitBadgeTextBrush => CurrentTokens.UnitBadgeTextBrush;
     public LinearGradientBrush DownloadAreaBrush => CurrentTokens.DownloadAreaBrush;
     public LinearGradientBrush UploadAreaBrush => CurrentTokens.UploadAreaBrush;
     public string DownloadColorHex => CurrentTokens.DownloadColorHex;
@@ -417,6 +407,19 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(CardBackgroundBrush));
         OnPropertyChanged(nameof(CardBorderBrush));
         OnPropertyChanged(nameof(TextSecondaryBrush));
+        OnPropertyChanged(nameof(TextPrimaryBrush));
+        OnPropertyChanged(nameof(TextMutedBrush));
+        OnPropertyChanged(nameof(SurfaceElevatedBrush));
+        OnPropertyChanged(nameof(SurfaceSubtleBrush));
+        OnPropertyChanged(nameof(SurfaceBorderBrush));
+        OnPropertyChanged(nameof(DividerBrush));
+        OnPropertyChanged(nameof(ControlHoverBrush));
+        OnPropertyChanged(nameof(ControlPressedBrush));
+        OnPropertyChanged(nameof(ProgressTrackBrush));
+        OnPropertyChanged(nameof(ProcessNameBrush));
+        OnPropertyChanged(nameof(SegmentActiveBgBrush));
+        OnPropertyChanged(nameof(SegmentActiveFgBrush));
+        OnPropertyChanged(nameof(UnitBadgeTextBrush));
         OnPropertyChanged(nameof(DownloadAreaBrush));
         OnPropertyChanged(nameof(UploadAreaBrush));
         OnPropertyChanged(nameof(DownloadColorHex));
@@ -814,6 +817,8 @@ public class MainViewModel : INotifyPropertyChanged
 
     public ITrafficJournalService Journal => _processNetworkService.Journal;
     public IRollingHistoryService RollingHistory => _rollingHistoryService;
+    public bool IsKernelTrackingActive => _processNetworkService.IsKernelTrackingActive;
+    public bool IsElevated => _processNetworkService.IsElevated;
 
     public bool HasTopProcesses
     {
@@ -860,24 +865,17 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public ICommand CycleUnitCommand { get; }
-    public ICommand SetUnitCommand { get; }
-    public ICommand SetAdapterCommand { get; }
     public ICommand ToggleAlwaysOnTopCommand { get; }
-    public ICommand SetOpacityCommand { get; }
-    public ICommand ToggleSparklineCommand { get; }
-    public ICommand TogglePingCommand { get; }
     public ICommand ToggleGhostModeCommand { get; }
     public ICommand ToggleProcessInspectorCommand { get; }
     public ICommand ToggleCompactModeCommand { get; }
-    public ICommand SetThemeCommand { get; }
-    public ICommand SetScaleCommand { get; }
-    public ICommand ToggleAcrylicBlurCommand { get; }
     public ICommand SetInspectorLiveModeCommand { get; }
     public ICommand SetInspectorTotalModeCommand { get; }
     public ICommand OpenUsageReportCommand { get; }
     public ICommand OpenAnalyticsCommand { get; }
     public ICommand OpenDataCapConfigCommand { get; }
     public ICommand OpenAboutCommand { get; }
+    public ICommand RestartAsAdminCommand { get; }
     public ICommand ResetPositionCommand { get; }
     public ICommand ExitCommand { get; }
 
@@ -1100,7 +1098,7 @@ public class MainViewModel : INotifyPropertyChanged
             }
 
             DataCapAlertLevel = info.AlertLevel;
-            DataCapHasAlertWarning = info.AlertLevel != QuotaAlertLevel.Normal;
+            DataCapHasAlertWarning = info.IsEnabled && info.AlertLevel != QuotaAlertLevel.Normal;
             DataCapStatusText = info.StatusText;
 
             string topInfo = !string.IsNullOrEmpty(info.TopConsumerProcess)
