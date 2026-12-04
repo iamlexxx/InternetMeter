@@ -5,8 +5,8 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-170%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Version](https://img.shields.io/badge/Version-3.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
+[![Automated Tests](https://img.shields.io/badge/Tests-186%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -86,13 +86,13 @@ Dedicated high-resolution vector visualization window:
   - `150% (Extra Large)` ($363.0\text{ px}$ width)
 
 ### 6. 👻 Ghost Mode, Display Modes & Screen Edge Snapping
-- **Expandable Notch Mode (`Ctrl+Shift+N`)**: Docks flush along the top edge of any monitor as a minimal pill showing live `↓`/`↑` speeds (and optional ping/quota badges), expanding smoothly on hover (configurable via **Appearance → Expand Notch on Hover**) or click to reveal dual sparkline cards, adapter/unit controls, data-cap progress, session stats, quick links, and Process Inspector. Drag it left or right anywhere along the top edge—or across monitors—and use **Display Mode → Center Notch** to re-center anytime.
-- **Compact Micro Ribbon Mode (`Ctrl+Shift+D`)**: Collapses down to an ultra-thin 20px horizontal status pill.
+- **Expandable Notch Mode (`Ctrl+Shift+N`)**: Docks flush along the top edge of any monitor as a minimal pill showing live `↓`/`↑` speeds (and optional ping/quota badges), expanding smoothly on hover (configurable via **Appearance → Expand Notch on Hover**) or click to reveal dual sparkline cards, adapter/unit controls, data-cap progress, session stats, quick links, and Process Inspector. Drag it left or right anywhere along the top edge—or across monitors—use **Display Mode → Center Notch** to re-center anytime, or drag it down away from the top area to preview and detach directly into **Compact Ribbon Mode**.
+- **Compact Micro Ribbon Mode (`Ctrl+Shift+D`)**: Collapses down to an ultra-thin 20px horizontal status pill; dragging either the **Compact Ribbon** or **Full HUD** flush to the top edge of any monitor previews the Notch silhouette and snaps it into **Notch Mode**.
 - **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.
 - **Screen Edge Magnetic Snapping**: Snaps Full and Compact modes to monitor edges and sits cleanly above the Windows Taskbar within working area boundaries.
 
 ### 7. 🔄 On-Demand Release Update Checker
-- **Manual Check in About (`About InternetMeter...`)**: Click **Check for Updates** to query GitHub Releases (`api.github.com`) for a newer published tag compared to the installed version (`v2.0.0`).
+- **Manual Check in About (`About InternetMeter...`)**: Click **Check for Updates** to query GitHub Releases (`api.github.com`) for a newer published tag compared to the installed version (`v3.0.0`).
 - **One-Click Release Link**: Displays inline status (`You're up to date`, `Update available: vX.Y.Z`, or `No published releases found yet.`) and surfaces a **View / Download Release ↗** button that opens the validated `https://github.com` release page in your browser—with zero background polling.
 
 ---
@@ -149,7 +149,7 @@ flowchart TD
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 170 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 186 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---

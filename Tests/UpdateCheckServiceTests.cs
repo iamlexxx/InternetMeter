@@ -157,9 +157,9 @@ public class UpdateCheckServiceTests
         {
             var fake = new FakeUpdateCheckService(new UpdateCheckResult(
                 UpdateCheckStatus.UpdateAvailable,
-                "2.0.0",
-                LatestVersion: "2.1.0",
-                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v2.1.0"));
+                "3.0.0",
+                LatestVersion: "3.1.0",
+                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v3.1.0"));
 
             var win = new AboutWindow(ThemePalette.EmeraldSky, isKernelTrackingActive: false, fake)
             {
@@ -177,7 +177,7 @@ public class UpdateCheckServiceTests
 
                 Assert.True(win.IsUpdateAvailable);
                 Assert.True(win.CanCheckForUpdates);
-                Assert.Equal("Update available: v2.1.0", win.UpdateStatusText);
+                Assert.Equal("Update available: v3.1.0", win.UpdateStatusText);
                 Assert.Equal(Visibility.Visible, win.DownloadReleaseButton.Visibility);
             }
             finally
@@ -195,9 +195,9 @@ public class UpdateCheckServiceTests
         {
             var fake = new FakeUpdateCheckService(new UpdateCheckResult(
                 UpdateCheckStatus.UpToDate,
-                "2.0.0",
-                LatestVersion: "2.0.0",
-                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v2.0.0"));
+                "3.0.0",
+                LatestVersion: "3.0.0",
+                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v3.0.0"));
 
             var win = new AboutWindow(ThemePalette.Light, isKernelTrackingActive: true, fake)
             {
@@ -215,7 +215,7 @@ public class UpdateCheckServiceTests
 
                 Assert.False(win.IsUpdateAvailable);
                 Assert.True(win.CanCheckForUpdates);
-                Assert.Equal("You're up to date (v2.0.0).", win.UpdateStatusText);
+                Assert.Equal("You're up to date (v3.0.0).", win.UpdateStatusText);
                 Assert.Equal(Visibility.Collapsed, win.DownloadReleaseButton.Visibility);
             }
             finally

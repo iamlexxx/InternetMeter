@@ -32,7 +32,7 @@ public sealed class UpdateCheckService : IUpdateCheckService
         var client = handler != null ? new HttpClient(handler, disposeHandler: false) : new HttpClient();
         client.Timeout = TimeSpan.FromSeconds(10);
         client.DefaultRequestHeaders.UserAgent.Clear();
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("InternetMeter", "2.0.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("InternetMeter", InternetMeter.ViewModels.MainViewModel.CurrentVersion));
         client.DefaultRequestHeaders.Accept.Clear();
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         return client;

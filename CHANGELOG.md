@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.0.0] — 2026-12-04
+
+### Added
+- **Expandable Notch Mode (`Ctrl+Shift+N`)**:
+  - Added [`WidgetDisplayMode`](file:///c:/GitHub/Apps/nternetMeter/Models/WidgetDisplayMode.cs) (`Full`, `CompactRibbon`, `Notch`) with backwards-compatible migration from legacy `IsCompactMode` settings.
+  - Docks flush along the top edge of any monitor (`Margin="0,0,0,6"`, `CornerRadius="0,0,15,15"`) as a minimal pill showing live `↓`/`↑` speeds plus optional ping and data-cap alert badges.
+  - Smoothly expands downward (`~140 ms` hover intent or single-click pin) via a stationary transparent host window to reveal dual download/upload cards with sparklines, adapter & unit switchers, Always-on-Top toggle, monthly quota progress, session stats, quick links, and Process Inspector.
+  - Freely draggable left and right across monitors with persisted `NotchOffsetX` / `NotchMonitorDeviceName` and **Display Mode → Center Notch**.
+- **Two-Way Drag Tear-Off & Re-Dock with Live Visual Previews**:
+  - Dragging the **Notch** below the `48 px` top zone displays a live **Compact Ribbon** pill preview while holding the HUD and detaches into **Compact Ribbon Mode** on release.
+  - Dragging either the **Compact Ribbon** or **Full HUD** flush to the top edge (`<= 4 px`) previews the Notch silhouette and snaps into **Notch Mode** on release.
+- **On-Demand Release Update Checker (`AboutWindow`)**:
+  - Added [`UpdateCheckService`](file:///c:/GitHub/Apps/nternetMeter/Services/UpdateCheckService.cs) and **Check for Updates** in [`AboutWindow.xaml`](file:///c:/GitHub/Apps/nternetMeter/Views/AboutWindow.xaml) querying GitHub Releases (`api.github.com`) only on manual click, with a **"View / Download Release ↗"** launcher when a newer release exists.
+- **Test Coverage**:
+  - Expanded test suite to **186 passing automated tests** across [`Tests/NotchModeTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/NotchModeTests.cs) and [`Tests/UpdateCheckServiceTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/UpdateCheckServiceTests.cs).
+
+### Changed
+- Bumped application version, assembly metadata, system tray tooltip, and About badge to `3.0.0`.
+- Removed global `Ctrl+Shift+R` (Traffic Usage Report) and `Ctrl+Shift+A` (Bandwidth Analytics) hotkeys so those windows open directly from the context/tray menu and Notch quick links.
+
+---
+
 ## [2.0.0] — 2026-11-02
 
 ### Added

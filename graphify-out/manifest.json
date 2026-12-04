@@ -384,21 +384,21 @@
     "semantic_hash": ""
   },
   "InternetMeter.csproj": {
-    "mtime": 1796342119.8336601,
-    "seen": 1796342214.6033094,
-    "ast_hash": "cbe3cf52f3f30964bd856dc5b4ce38b2",
+    "mtime": 1796360649.2721045,
+    "seen": 1796360695.2201784,
+    "ast_hash": "ea3a8d1a9c6700b7da965de8d8dc042c",
     "semantic_hash": ""
   },
   "MainWindow.xaml": {
-    "mtime": 1796352702.6781538,
-    "seen": 1796352745.5862534,
-    "ast_hash": "fc7c72cfa5eedd82baddb6058e03ab8c",
+    "mtime": 1796360419.0371144,
+    "seen": 1796360484.036795,
+    "ast_hash": "dc58a0372e2ea4434a267ac7561f854a",
     "semantic_hash": ""
   },
   "MainWindow.xaml.cs": {
-    "mtime": 1796352698.505103,
-    "seen": 1796352745.5862534,
-    "ast_hash": "bd2783eb2165372c711d08507bffaa14",
+    "mtime": 1796360652.6853433,
+    "seen": 1796360695.2201784,
+    "ast_hash": "c02c3af0ede73768b63d77fbd8a3008c",
     "semantic_hash": ""
   },
   "Models/AppSettings.cs": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "ViewModels/MainViewModel.cs": {
-    "mtime": 1796350346.9330597,
-    "seen": 1796350474.744569,
-    "ast_hash": "cafdac88a72d76d95ab7c61d7bbcb907",
+    "mtime": 1796360650.4293547,
+    "seen": 1796360695.2201784,
+    "ast_hash": "0e5dfa49929276a0a322fd6e90632807",
     "semantic_hash": ""
   },
   ".agents/skills/banner-design/SKILL.md": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795769077.726774,
-    "seen": 1795771460.9679852,
-    "ast_hash": "ec6c7538eb9db656323f8917b24d5859",
+    "mtime": 1796360660.035336,
+    "seen": 1796360695.2201784,
+    "ast_hash": "5d5fec82e3d566e7b3d984a2a2f324b8",
     "semantic_hash": ""
   },
   "Models/LatencyHealth.cs": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "Tests/ProcessNetworkServiceTests.cs": {
-    "mtime": 1796114045.753299,
-    "seen": 1796114072.8352957,
-    "ast_hash": "a21d071dbe773776a5e137eebc496f92",
+    "mtime": 1796360657.533369,
+    "seen": 1796360695.2201784,
+    "ast_hash": "606b6bb07ee915f3346d47833bd866e1",
     "semantic_hash": ""
   },
   "Models/ProcessUsageRecord.cs": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796352706.1905346,
-    "seen": 1796352745.5862534,
-    "ast_hash": "5f8bfbf8a33e8d2099129881c3cc9767",
+    "mtime": 1796360655.909686,
+    "seen": 1796360695.2201784,
+    "ast_hash": "4382190b7db96beab7b35dd371cbc21f",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "Views/AboutDetailsWindow.xaml": {
-    "mtime": 1796347424.1765873,
-    "seen": 1796347537.3677688,
-    "ast_hash": "dbebf80a0a15149c15b09a9017c2e6b6",
+    "mtime": 1796360653.8902452,
+    "seen": 1796360695.2201784,
+    "ast_hash": "76f09563e6ad7360e53fc6e89b5249ec",
     "semantic_hash": ""
   },
   "Views/AboutDetailsWindow.xaml.cs": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "Tests/NotchModeTests.cs": {
-    "mtime": 1796350958.5315642,
-    "seen": 1796350983.5977874,
-    "ast_hash": "45b5be9709e844afba9248ebe2422f6a",
+    "mtime": 1796360452.5972805,
+    "seen": 1796360484.036795,
+    "ast_hash": "aad60b5bb730c7dc25c65fb2adb60903",
     "semantic_hash": ""
   },
   "Models/UpdateCheckResult.cs": {
@@ -1290,15 +1290,15 @@
     "semantic_hash": ""
   },
   "Services/UpdateCheckService.cs": {
-    "mtime": 1796351908.5326064,
-    "seen": 1796352029.5691454,
-    "ast_hash": "d6fa1ddbc0c6034c38f81057c53fc7ef",
+    "mtime": 1796360651.7748685,
+    "seen": 1796360695.2201784,
+    "ast_hash": "b996d2611cf7b80b5f95b58b05bdd660",
     "semantic_hash": ""
   },
   "Tests/UpdateCheckServiceTests.cs": {
-    "mtime": 1796351960.9773161,
-    "seen": 1796352029.5691454,
-    "ast_hash": "d41f3a0059a48f857723d0b38d916c4e",
+    "mtime": 1796360658.764783,
+    "seen": 1796360695.2201784,
+    "ast_hash": "358c4c442edd8df01eda4e9040880689",
     "semantic_hash": ""
   }
 }

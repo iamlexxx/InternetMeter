@@ -108,7 +108,7 @@
 
                             <!-- Shell / Backdrop -->
                             <TextBlock Grid.Row="1" Grid.Column="0" Text="Desktop Shell:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Floating HUD &amp; Compact Ribbon" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Floating HUD, Compact Ribbon &amp; Expandable Notch" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
 
                             <!-- Network Engine -->
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="Network Telemetry:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>

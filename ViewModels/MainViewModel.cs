@@ -62,6 +62,8 @@ public class MainViewModel : INotifyPropertyChanged
     private WidgetDisplayMode _previousNonNotchMode = WidgetDisplayMode.Full;
     private bool _notchExpandOnHover = true;
     private bool _isNotchExpanded;
+    private bool _isNotchDragCompactPreview;
+    private bool _isFloatingDragNotchPreview;
     private int _maxProcessInspectorCount = 4;
     private bool _hasTopProcesses;
     private ThemePalette _currentTheme = ThemePalette.EmeraldSky;
@@ -106,7 +108,7 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action<ThemePalette>? ThemeChanged;
     public event Action<double>? UiScaleChanged;
 
-    public const string CurrentVersion = "2.0.0";
+    public const string CurrentVersion = "3.0.0";
     public const string Developer = "Lex";
     public const string GitHubUrl = "https://github.com/iamlexxx/InternetMeter";
 
@@ -920,6 +922,8 @@ public class MainViewModel : INotifyPropertyChanged
             }
 
             _displayMode = value;
+            SetField(ref _isNotchDragCompactPreview, false, nameof(IsNotchDragCompactPreview));
+            SetField(ref _isFloatingDragNotchPreview, false, nameof(IsFloatingDragNotchPreview));
             if (value != WidgetDisplayMode.Notch)
             {
                 SetField(ref _isNotchExpanded, false, nameof(IsNotchExpanded));
@@ -984,6 +988,18 @@ public class MainViewModel : INotifyPropertyChanged
     {
         get => _isNotchExpanded;
         set => SetField(ref _isNotchExpanded, value);
+    }
+
+    public bool IsNotchDragCompactPreview
+    {
+        get => _isNotchDragCompactPreview;
+        set => SetField(ref _isNotchDragCompactPreview, value);
+    }
+
+    public bool IsFloatingDragNotchPreview
+    {
+        get => _isFloatingDragNotchPreview;
+        set => SetField(ref _isFloatingDragNotchPreview, value);
     }
 
     public void SetDisplayMode(WidgetDisplayMode mode) => DisplayMode = mode;

@@ -486,6 +486,351 @@ public class NotchModeTests
         });
     }
 
+    [Theory]
+    [InlineData(0.0, 1.0, false)]
+    [InlineData(48.0, 1.0, false)]
+    [InlineData(49.0, 1.0, true)]
+    [InlineData(60.0, 1.25, false)]
+    [InlineData(61.0, 1.25, true)]
+    public void ShouldDetachNotchToCompact_EvaluatesTopZoneBoundary(double offsetFromTop, double scale, bool expected)
+    {
+        var workArea = new Rect(0, 0, 1920, 1040);
+        bool actual = MainWindow.ShouldDetachNotchToCompact(workArea.Top + offsetFromTop, workArea, scale);
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
+    [InlineData(-10.0, 1.0, true)]
+    [InlineData(0.0, 1.0, true)]
+    [InlineData(4.0, 1.0, true)]
+    [InlineData(8.0, 1.0, false)]
+    [InlineData(30.0, 1.0, false)]
+    [InlineData(5.0, 1.25, true)]
+    public void ShouldDockToNotch_EvaluatesTopEdgeBoundary(double offsetFromTop, double scale, bool expected)
+    {
+        var workArea = new Rect(0, 0, 1920, 1040);
+        bool actual = MainWindow.ShouldDockToNotch(workArea.Top + offsetFromTop, workArea, scale);
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void MainWindow_NotchDropBelowTopZone_DetachesToCompactRibbonAtDroppedPosition()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.Notch,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+
+                var wa = GetScreenWorkingAreaInDips(window);
+                string? deviceName = GetScreenDeviceName(window);
+
+                // Drop within top zone -> stays in Notch Mode
+                bool detachedTop = window.HandleNotchDropAt(wa.Left + 300.0, wa.Top + 20.0, wa.Left + 360.0, wa, deviceName);
+                FlushDispatcher();
+                Assert.False(detachedTop);
+                Assert.Equal(WidgetDisplayMode.Notch, vm.DisplayMode);
+
+                // Drop below top zone -> switches to Compact Ribbon at dropped coordinates
+                double dropLeft = wa.Left + 260.0;
+                double dropTop = wa.Top + 180.0;
+                bool detached = window.HandleNotchDropAt(dropLeft, dropTop, dropLeft + 65.0, wa, deviceName);
+                FlushDispatcher();
+
+                Assert.True(detached);
+                Assert.Equal(WidgetDisplayMode.CompactRibbon, vm.DisplayMode);
+                Assert.True(vm.IsCompactMode);
+                Assert.False(vm.IsNotchMode);
+                Assert.Equal(Visibility.Visible, window.CompactRibbonPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.NotchPanel.Visibility);
+                Assert.Equal(dropLeft, window.Left, 1.5);
+                Assert.Equal(dropTop, window.Top, 1.5);
+                Assert.Equal(window.Left, settings.CurrentSettings.CompactLeft);
+                Assert.Equal(window.Top, settings.CurrentSettings.CompactTop);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
+    [Fact]
+    public void MainWindow_CompactDropAtTopEdge_DocksIntoNotchModePreservingHorizontalSpot()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.CompactRibbon,
+                    CompactLeft = 400.0,
+                    CompactTop = 200.0,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+
+                var wa = GetScreenWorkingAreaInDips(window);
+                string? deviceName = GetScreenDeviceName(window);
+                double compactWidth = window.ActualWidth;
+
+                // Drop below top dock threshold -> stays Compact Ribbon
+                bool dockedAt12 = window.HandleFloatingDropAt(wa.Left + 400.0, wa.Top + 12.0, compactWidth, wa, deviceName);
+                FlushDispatcher();
+                Assert.False(dockedAt12);
+                Assert.Equal(WidgetDisplayMode.CompactRibbon, vm.DisplayMode);
+
+                // Push flush against top edge -> snaps into Notch Mode near dropped horizontal spot
+                double dropX = wa.Left + 420.0;
+                bool dockedAtTop = window.HandleFloatingDropAt(dropX, wa.Top + 2.0, compactWidth, wa, deviceName);
+                FlushDispatcher();
+
+                Assert.True(dockedAtTop);
+                Assert.Equal(WidgetDisplayMode.Notch, vm.DisplayMode);
+                Assert.True(vm.IsNotchMode);
+                Assert.Equal(Visibility.Visible, window.NotchPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.CompactRibbonPanel.Visibility);
+                Assert.InRange(window.Top, wa.Top - 1.0, wa.Top + 1.0);
+                Assert.NotNull(vm.GetSavedNotchOffsetX());
+
+                var cardOrigin = window.WidgetCard.TransformToAncestor(window).Transform(new System.Windows.Point(0, 0));
+                double notchCenterX = window.Left + cardOrigin.X + (window.WidgetCard.ActualWidth / 2.0);
+                double expectedCenterX = dropX + (compactWidth / 2.0);
+                Assert.Equal(expectedCenterX, notchCenterX, 2.0);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
+    [Fact]
+    public void MainWindow_NotchDragPreview_ShowsCompactRibbonBelowThresholdAndRevertsAbove()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.Notch,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+
+                var wa = GetScreenWorkingAreaInDips(window);
+                window.SetNotchExpanded(true, animate: false);
+                FlushDispatcher();
+                Assert.True(vm.IsNotchExpanded);
+
+                // Above detach threshold -> remains Notch preview
+                window.UpdateNotchDragPreviewAt(wa.Left + 300.0, wa.Top + 20.0, wa.Left + 365.0, wa);
+                FlushDispatcher();
+                Assert.False(vm.IsNotchDragCompactPreview);
+                Assert.Equal(Visibility.Visible, window.NotchPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.CompactRibbonPanel.Visibility);
+
+                // Cross below detach threshold -> live Compact Ribbon preview & collapses drawer
+                window.UpdateNotchDragPreviewAt(wa.Left + 300.0, wa.Top + 90.0, wa.Left + 365.0, wa);
+                FlushDispatcher();
+                Assert.True(vm.IsNotchDragCompactPreview);
+                Assert.False(vm.IsNotchExpanded);
+                Assert.Equal(WidgetDisplayMode.Notch, vm.DisplayMode);
+                Assert.Equal(Visibility.Visible, window.CompactRibbonPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.NotchPanel.Visibility);
+                Assert.Equal(new CornerRadius(10), window.WidgetCard.CornerRadius);
+                Assert.Equal(new Thickness(1), window.WidgetCard.BorderThickness);
+                Assert.Equal(new Thickness(6, 4, 6, 4), window.WidgetCard.Padding);
+
+                // Move back into top zone before releasing -> reverts live to Notch preview
+                window.UpdateNotchDragPreviewAt(wa.Left + 300.0, wa.Top + 15.0, wa.Left + 365.0, wa);
+                FlushDispatcher();
+                Assert.False(vm.IsNotchDragCompactPreview);
+                Assert.Equal(Visibility.Visible, window.NotchPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.CompactRibbonPanel.Visibility);
+                Assert.Equal(new CornerRadius(0, 0, 15, 15), window.WidgetCard.CornerRadius);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
+    [Fact]
+    public void MainWindow_CompactDragPreview_MorphsToNotchSilhouetteAtTopEdge()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.CompactRibbon,
+                    CompactLeft = 400.0,
+                    CompactTop = 200.0,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+
+                var wa = GetScreenWorkingAreaInDips(window);
+                double compactWidth = window.ActualWidth;
+
+                window.UpdateFloatingDragPreviewAt(wa.Left + 400.0, wa.Top + 25.0, compactWidth, wa);
+                FlushDispatcher();
+                Assert.False(vm.IsFloatingDragNotchPreview);
+                Assert.Equal(new CornerRadius(10), window.WidgetCard.CornerRadius);
+                Assert.Equal(new Thickness(1), window.WidgetCard.BorderThickness);
+
+                window.UpdateFloatingDragPreviewAt(wa.Left + 400.0, wa.Top + 2.0, compactWidth, wa);
+                FlushDispatcher();
+                Assert.True(vm.IsFloatingDragNotchPreview);
+                Assert.Equal(WidgetDisplayMode.CompactRibbon, vm.DisplayMode);
+                Assert.Equal(new CornerRadius(0, 0, 15, 15), window.WidgetCard.CornerRadius);
+                Assert.Equal(new Thickness(1, 0, 1, 1), window.WidgetCard.BorderThickness);
+
+                window.UpdateFloatingDragPreviewAt(wa.Left + 400.0, wa.Top + 20.0, compactWidth, wa);
+                FlushDispatcher();
+                Assert.False(vm.IsFloatingDragNotchPreview);
+                Assert.Equal(new CornerRadius(10), window.WidgetCard.CornerRadius);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
+    [Fact]
+    public void MainWindow_FullWidget_TopEdgePreviewAndDrop_DocksIntoNotchMode()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.Full,
+                    WindowLeft = 500.0,
+                    WindowTop = 200.0,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+
+                var wa = GetScreenWorkingAreaInDips(window);
+                string? deviceName = GetScreenDeviceName(window);
+                double fullWidth = window.ActualWidth;
+
+                // Top-corner parking (Top = wa.Top + 8) keeps Full Widget without previewing Notch dock
+                window.UpdateFloatingDragPreviewAt(wa.Left + 500.0, wa.Top + 8.0, fullWidth, wa);
+                FlushDispatcher();
+                Assert.False(vm.IsFloatingDragNotchPreview);
+                Assert.False(window.HandleFloatingDropAt(wa.Left + 500.0, wa.Top + 8.0, fullWidth, wa, deviceName));
+                Assert.Equal(WidgetDisplayMode.Full, vm.DisplayMode);
+
+                // Push Full Widget flush against top edge -> previews Notch silhouette, then docks on release
+                double dropX = wa.Left + 520.0;
+                window.UpdateFloatingDragPreviewAt(dropX, wa.Top + 2.0, fullWidth, wa);
+                FlushDispatcher();
+                Assert.True(vm.IsFloatingDragNotchPreview);
+                Assert.Equal(new CornerRadius(0, 0, 15, 15), window.WidgetCard.CornerRadius);
+                Assert.Equal(new Thickness(1, 0, 1, 1), window.WidgetCard.BorderThickness);
+
+                bool docked = window.HandleFloatingDropAt(dropX, wa.Top + 2.0, fullWidth, wa, deviceName);
+                FlushDispatcher();
+
+                Assert.True(docked);
+                Assert.Equal(WidgetDisplayMode.Notch, vm.DisplayMode);
+                Assert.True(vm.IsNotchMode);
+                Assert.Equal(Visibility.Visible, window.NotchPanel.Visibility);
+                Assert.Equal(Visibility.Collapsed, window.FullWidgetPanel.Visibility);
+                Assert.InRange(window.Top, wa.Top - 1.0, wa.Top + 1.0);
+
+                var cardOrigin = window.WidgetCard.TransformToAncestor(window).Transform(new System.Windows.Point(0, 0));
+                double notchCenterX = window.Left + cardOrigin.X + (window.WidgetCard.ActualWidth / 2.0);
+                Assert.Equal(dropX + (fullWidth / 2.0), notchCenterX, 2.0);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
+    private static string? GetScreenDeviceName(Window window)
+    {
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        var screen = hwnd != IntPtr.Zero ? Forms.Screen.FromHandle(hwnd) : Forms.Screen.PrimaryScreen;
+        return screen?.DeviceName;
+    }
+
     private static Rect GetScreenWorkingAreaInDips(Window window)
     {
         var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
