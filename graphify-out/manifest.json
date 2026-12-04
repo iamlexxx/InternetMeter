@@ -1194,21 +1194,21 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796347517.5037982,
-    "seen": 1796347537.3677688,
-    "ast_hash": "3809368c8a8e2fc78e69a67e9b297f48",
+    "mtime": 1796351996.5016046,
+    "seen": 1796352029.5701463,
+    "ast_hash": "f9ed44af325cee8f7d9fb68f8c78e642",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml": {
-    "mtime": 1796345666.6198084,
-    "seen": 1796345928.92979,
-    "ast_hash": "1718f4caa630888e432b3582eaac0a45",
+    "mtime": 1796352314.012876,
+    "seen": 1796352344.6482134,
+    "ast_hash": "740c8ebfd7f6326e4a9134ae5fd9561a",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml.cs": {
-    "mtime": 1796110274.2433312,
-    "seen": 1796110330.8499837,
-    "ast_hash": "c7eaf50cf816e0b75bbb85732872f64b",
+    "mtime": 1796351936.687277,
+    "seen": 1796352029.5691454,
+    "ast_hash": "6f7a6ee2118e8c9acb779750c7dbb12e",
     "semantic_hash": ""
   },
   "Services/EtwNetworkMonitorService.cs": {
@@ -1275,6 +1275,30 @@
     "mtime": 1796350958.5315642,
     "seen": 1796350983.5977874,
     "ast_hash": "45b5be9709e844afba9248ebe2422f6a",
+    "semantic_hash": ""
+  },
+  "Models/UpdateCheckResult.cs": {
+    "mtime": 1796351906.3687327,
+    "seen": 1796352029.5691454,
+    "ast_hash": "97104040a817d6960638d9cba9d2d924",
+    "semantic_hash": ""
+  },
+  "Services/IUpdateCheckService.cs": {
+    "mtime": 1796351907.18259,
+    "seen": 1796352029.5691454,
+    "ast_hash": "55b46a6e9babcd2adf29100889f6ec64",
+    "semantic_hash": ""
+  },
+  "Services/UpdateCheckService.cs": {
+    "mtime": 1796351908.5326064,
+    "seen": 1796352029.5691454,
+    "ast_hash": "d6fa1ddbc0c6034c38f81057c53fc7ef",
+    "semantic_hash": ""
+  },
+  "Tests/UpdateCheckServiceTests.cs": {
+    "mtime": 1796351960.9773161,
+    "seen": 1796352029.5691454,
+    "ast_hash": "d41f3a0059a48f857723d0b38d916c4e",
     "semantic_hash": ""
   }
 }

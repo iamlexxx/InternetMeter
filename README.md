@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-156%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-170%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -91,6 +91,10 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 - **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.
 - **Screen Edge Magnetic Snapping**: Snaps Full and Compact modes to monitor edges and sits cleanly above the Windows Taskbar within working area boundaries.
 
+### 7. 🔄 On-Demand Release Update Checker
+- **Manual Check in About (`About InternetMeter...`)**: Click **Check for Updates** to query GitHub Releases (`api.github.com`) for a newer published tag compared to the installed version (`v2.0.0`).
+- **One-Click Release Link**: Displays inline status (`You're up to date`, `Update available: vX.Y.Z`, or `No published releases found yet.`) and surfaces a **View / Download Release ↗** button that opens the validated `https://github.com` release page in your browser—with zero background polling.
+
 ---
 
 ## ⌨️ Global Keyboard Shortcuts
@@ -115,7 +119,7 @@ flowchart TD
         URW["UsageReportWindow.xaml (Session & Historical Journal)"]
         BAW["BandwidthAnalyticsWindow.xaml (Vector Graph)"]
         DCW["DataCapConfigWindow.xaml (Quota Dialog)"]
-        ABW["AboutWindow.xaml & AboutDetailsWindow.xaml (App Info & Specs)"]
+        ABW["AboutWindow.xaml & AboutDetailsWindow.xaml (App Info, Updates & Specs)"]
         APW["AdminPromptWindow.xaml (Elevation Prompt)"]
     end
 
@@ -135,17 +139,19 @@ flowchart TD
         DCS["DataCapService (Leap-Safe Quota & Alerts)"]
         ASS["AutoStartService (Win32 Registry HKCU)"]
         STS["SettingsService (%APPDATA% JSON Store)"]
+        UCS["UpdateCheckService (On-Demand GitHub Releases Check)"]
     end
 
     UI --> VM
     UI --> TJS
+    ABW --> UCS
     VM --> Services
     PNS --> ENM
 ```
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 156 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 170 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---
@@ -195,7 +201,7 @@ All user configurations and persistent historical traffic logs are stored in:
 
 ### 🔒 Privacy
 - **100% Local Data**: InternetMeter collects no analytics, telemetry, or personal data—settings, usage history, timeline samples, and crash logs never leave your machine.
-- **Minimal Outbound Traffic**: The only network packets sent by the app are optional ICMP echo pings to the configured target host (`1.1.1.1` by default) when **Show Ping Latency** is enabled.
+- **Minimal Outbound Traffic**: Background traffic consists solely of optional ICMP echo pings to the configured target host (`1.1.1.1` by default) when **Show Ping Latency** is enabled. Clicking **Check for Updates** in the About window performs an on-demand HTTPS request to GitHub Releases (`api.github.com`)—never silently in the background.
 - **In-App Data Deletion**: Use **Clear History...** in the Traffic Usage Report window to wipe saved traffic history and the rolling bandwidth timeline, or **Reset All Saved Data...** in the tray/context menu to clear history, timeline data, crash logs, and settings back to defaults.
 
 ---

@@ -21,6 +21,8 @@
                 <ResourceDictionary Source="/InternetMeter;component/Resources/SharedThemeResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
             <Style x:Key="GitHubLinkButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{Binding DataContext.Theme.ActionButtonBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Setter Property="Foreground" Value="{Binding DataContext.Theme.ReadableUploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -239,6 +241,91 @@
                                 <TextBlock Text="github.com/iamlexxx/InternetMeter" VerticalAlignment="Center"/>
                                 <TextBlock Text=" ↗" Foreground="{Binding Theme.ReadableUploadBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 2: Software Updates -->
+                <Border Background="{Binding Theme.SurfaceElevatedBrush}"
+                        BorderBrush="{Binding Theme.SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,11"
+                        Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock Text="{Binding CurrentVersionSummaryText}"
+                                           Foreground="{Binding Theme.TextPrimaryBrush}"
+                                           FontWeight="SemiBold"
+                                           FontSize="11.5"/>
+                                <TextBlock x:Name="UpdateStatusTextBlock"
+                                           Text="{Binding UpdateStatusText}"
+                                           Foreground="{Binding UpdateStatusBrush}"
+                                           FontSize="10.5"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <Button x:Name="CheckUpdatesButton"
+                                    Grid.Column="1"
+                                    Content="{Binding UpdateCheckButtonText}"
+                                    IsEnabled="{Binding CanCheckForUpdates}"
+                                    Click="CheckUpdatesButton_Click"
+                                    VerticalAlignment="Center"
+                                    FontSize="10.5"
+                                    Padding="11,6"
+                                    AutomationProperties.Name="Check for Updates"
+                                    ToolTip="Check GitHub Releases for a newer version">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ThemeActionButtonStyle}">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.6"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+
+                        <Button x:Name="DownloadReleaseButton"
+                                Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"
+                                Click="DownloadReleaseButton_Click"
+                                Margin="0,10,0,0"
+                                Padding="12,7"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="View or Download Release"
+                                ToolTip="Open the latest release page in your web browser">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd"
+                                            Background="{Binding DataContext.Theme.PrimaryActionBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CornerRadius="6"
+                                            Padding="{TemplateBinding Padding}">
+                                        <TextBlock Text="View / Download Release ↗"
+                                                   Foreground="{Binding DataContext.Theme.PrimaryActionFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="bd" Property="Opacity" Value="0.8"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
                         </Button>
                     </StackPanel>
                 </Border>
