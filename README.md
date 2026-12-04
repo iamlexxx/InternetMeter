@@ -70,13 +70,13 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 - **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network` when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback. Expanding the **Apps** / Process Inspector drawer (`▾ Apps` or `Ctrl+Shift+P`) without admin privileges prompts to relaunch as Administrator for accurate ETW tracking.
 - **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 applications with native process executable icons.
 - **Live vs Cumulative Toggles**: Toggle between instantaneous throughput and cumulative session transfer (`MB`/`GB`).
-- **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
+- **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, **Reset Session** / **Clear History...** controls, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
 
 ### 5. 🎨 Designer Themes & UI Scaling
-- **Five Curated Palettes**:
+- **Five Curated Palettes** *(WCAG AA accessible text & status badge contrast, plus keyboard focus and Windows Narrator `AutomationProperties` support)*:
   - **Emerald & Sky (Default)**: `#10B981` download $\downarrow$ with `#38BDF8` upload $\uparrow$ on deep `#0D0F18` OLED slate.
   - **Cyberpunk Neon**: Electric `#F43F5E` (Hot Magenta $\downarrow$) and `#06B6D4` (Cyan $\uparrow$).
-  - **Monochrome Stealth**: Crisp `#F8FAFC` typography with muted `#64748B` slate accents.
+  - **Monochrome Stealth**: Crisp `#F8FAFC` typography with muted `#8494AB` slate accents.
   - **Solar Amber**: Warm `#F59E0B` (Amber $\downarrow$) and `#EAB308` (Gold $\uparrow$) blue-light reduction setup.
   - **Light (Daylight)**: Clean `#F8FAFC` daylight surface with `#059669` download $\downarrow$, `#0284C7` upload $\uparrow$, and high-contrast `#0F172A` slate typography across all HUD panels, menus, and modal windows.
 - **Proportional UI Scaling**: Scales proportionally across high-DPI displays (`242.0 px` base HUD width):
@@ -166,14 +166,17 @@ dotnet build -c Release
 # Run automated tests
 dotnet test Tests/InternetMeter.Tests.csproj
 
-# Publish release executable (recommended helper closes any running publish\InternetMeter.exe first)
+# Publish framework-dependent release executable (recommended helper closes any running publish\InternetMeter.exe first)
 .\build.bat
+
+# Or publish a standalone, self-contained single-file portable executable (no .NET runtime required on target PC)
+.\build-standalone.bat
 
 # Or publish directly via dotnet CLI
 dotnet publish InternetMeter.csproj -c Release -r win-x64 --self-contained false -o publish
 ```
 
-The compiled binary will be placed at `publish/InternetMeter.exe`.
+The framework-dependent build is placed at `publish/InternetMeter.exe`, and the standalone single-file build is placed at `publish/standalone/InternetMeter.exe`.
 
 ---
 
