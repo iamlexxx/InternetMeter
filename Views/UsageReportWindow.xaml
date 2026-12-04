@@ -104,15 +104,12 @@
                                VerticalAlignment="Center"/>
 
                     <StackPanel x:Name="StandardModePanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed">
-                        <Border Background="#2D2212"
-                                BorderBrush="#F59E0B"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="6,2"
-                                VerticalAlignment="Center"
-                                ToolTip="Non-Admin mode cannot observe Winsock apps like Speedtest.exe.">
-                            <TextBlock Text="⚠ Standard Mode (Partial)" Foreground="#F59E0B" FontSize="10" FontWeight="SemiBold"/>
-                        </Border>
+                        <TextBlock Text="Standard Mode (Partial)"
+                                   Foreground="{Binding Theme.TextSecondaryBrush}"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   ToolTip="Non-Admin mode cannot observe Winsock apps like Speedtest.exe."/>
                         <Button Content="Restart as Admin"
                                 Click="RestartAsAdmin_Click"
                                 Margin="6,0,0,0"
@@ -531,18 +528,27 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Grid VerticalAlignment="Center" Margin="0,0,8,0">
-                                        <ProgressBar Value="{Binding PercentageOfTotal, Mode=OneWay}"
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="34"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ProgressBar Grid.Column="0"
+                                                     Value="{Binding PercentageOfTotal, Mode=OneWay}"
                                                      Maximum="100"
                                                      Height="6"
                                                      Background="{Binding DataContext.Theme.ProgressTrackBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                      Foreground="{Binding DataContext.Theme.TabActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                     BorderThickness="0"/>
-                                        <TextBlock Text="{Binding PercentageOfTotal, StringFormat={}{0:F0}%}"
+                                                     BorderThickness="0"
+                                                     VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding PercentageOfTotal, StringFormat={}{0:F0}%}"
                                                    Foreground="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontSize="9"
+                                                   FontFamily="Consolas"
+                                                   FontSize="10.5"
                                                    FontWeight="SemiBold"
-                                                   HorizontalAlignment="Right"
-                                                   Margin="0,8,0,0"/>
+                                                   TextAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0"/>
                                     </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

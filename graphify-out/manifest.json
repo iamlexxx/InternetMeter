@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "Views/UsageReportWindow.xaml": {
-    "mtime": 1796342123.6725888,
-    "seen": 1796342214.6033094,
-    "ast_hash": "1fa9cf255e3632736d99613371e6e6a2",
+    "mtime": 1796344241.3459468,
+    "seen": 1796344280.3598673,
+    "ast_hash": "b9c9aa80165b25b7a34c1ad05034186b",
     "semantic_hash": ""
   },
   "Views/UsageReportWindow.xaml.cs": {

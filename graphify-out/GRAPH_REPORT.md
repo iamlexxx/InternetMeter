@@ -1,9 +1,9 @@
 # Graph Report - nternetMeter  (2026-12-04)
 
 ## Corpus Check
-- 208 files · ~278,514 words
+- 208 files · ~278,518 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 58 file(s) not represented in the graph (top: .csv 53, (none) 3, .ico 1)
+- Unclassified: 59 file(s) not represented in the graph (top: .csv 53, (none) 3, .bat 2)
 
 ## Summary
 - 4342 nodes · 6893 edges · 218 communities (181 shown, 37 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8db462ec`
+- Built from commit: `fbea326d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
