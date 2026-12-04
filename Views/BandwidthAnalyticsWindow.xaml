@@ -191,10 +191,14 @@
 
                 <!-- Right Window Control Buttons -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
-                    <Button Style="{StaticResource TitleBarBtnStyle}" Click="MinimizeButton_Click" ToolTip="Minimize">
+                    <Button Style="{StaticResource TitleBarBtnStyle}"
+                            AutomationProperties.Name="Minimize Bandwidth Analytics"
+                            Click="MinimizeButton_Click"
+                            ToolTip="Minimize">
                         <TextBlock Text="─" FontSize="11"/>
                     </Button>
                     <Button Content="✕"
+                            AutomationProperties.Name="Close Bandwidth Analytics"
                             Style="{StaticResource ThemeWindowCloseBtnStyle}"
                             Click="CloseButton_Click"
                             ToolTip="Close (Esc)"/>
@@ -242,7 +246,7 @@
                 <Border Grid.Column="3" Background="{Binding CurrentTokens.PanelBackgroundBrush}" BorderBrush="{Binding CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="6,0,0,0">
                     <StackPanel>
                         <TextBlock Text="AVERAGE THROUGHPUT" Foreground="{Binding CurrentTokens.TextMutedBrush}" FontSize="10" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding AverageRateText}" Foreground="{Binding CurrentTokens.TabActiveBgBrush}" FontSize="17" FontWeight="Bold" FontFamily="Segoe UI Variable Display, Consolas" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding AverageRateText}" Foreground="{Binding CurrentTokens.StatusGradeBBrush}" FontSize="17" FontWeight="Bold" FontFamily="Segoe UI Variable Display, Consolas" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding AverageRateSubtext}" Foreground="{Binding TextSecondaryBrush}" FontSize="10" Margin="0,1,0,0"/>
                     </StackPanel>
                 </Border>
@@ -325,8 +329,8 @@
                                     <StackPanel>
                                         <TextBlock x:Name="TooltipTimeText" Text="12:45:10" Foreground="{Binding CurrentTokens.TextPrimaryBrush}" FontSize="11" FontWeight="Bold" FontFamily="Consolas"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                            <TextBlock x:Name="TooltipDlText" Text="↓ 52.4 MB/s" Foreground="{Binding DownloadBrush}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,0,8,0"/>
-                                            <TextBlock x:Name="TooltipUlText" Text="↑ 14.1 MB/s" Foreground="{Binding UploadBrush}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas"/>
+                                            <TextBlock x:Name="TooltipDlText" Text="↓ 52.4 MB/s" Foreground="{Binding CurrentTokens.ReadableDownloadBrush}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="TooltipUlText" Text="↑ 14.1 MB/s" Foreground="{Binding CurrentTokens.ReadableUploadBrush}" FontSize="10.5" FontWeight="SemiBold" FontFamily="Consolas"/>
                                         </StackPanel>
                                         <TextBlock x:Name="TooltipAppText" Text="brave.exe (48.1 MB/s)" Foreground="{Binding TextSecondaryBrush}" FontSize="9.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
                                     </StackPanel>

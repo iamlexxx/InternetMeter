@@ -96,6 +96,9 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="#DC2626"/>
                             <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -127,6 +130,10 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ActionButtonHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ActionButtonHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>

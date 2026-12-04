@@ -95,7 +95,7 @@ public class ThemeCustomizerTests
         Assert.Equal("Monochrome Stealth", tokens.Name);
         Assert.Equal("#F8FAFC", tokens.DownloadColorHex);
         Assert.Equal("#94A3B8", tokens.UploadColorHex);
-        Assert.Equal("#64748B", tokens.TextSecondaryHex);
+        Assert.Equal("#8494AB", tokens.TextSecondaryHex);
         Assert.True(tokens.DownloadBrush.IsFrozen);
         Assert.True(tokens.UploadBrush.IsFrozen);
     }
@@ -525,5 +525,226 @@ public class ThemeCustomizerTests
         Assert.Equal(System.ComponentModel.ListSortDirection.Descending, afterAppSecondClickDir);
         Assert.Equal("alpha.exe", firstRowAfterAppAsc);
         Assert.Equal("alpha.exe", firstRowAfterUptimeDesc);
+    }
+
+    [Fact]
+    public void AllThemes_MeetWcagContrastForTextControlsAndStatusBadges()
+    {
+        foreach (ThemePalette palette in Enum.GetValues<ThemePalette>())
+        {
+            var t = ThemeManager.GetTokens(palette);
+            string subtleEffective = CompositeOver(t.SurfaceSubtleHex, t.CardBackgroundHex);
+
+            AssertContrastAtLeast(4.5, t.TextPrimaryHex, t.CardBackgroundHex, $"{palette} TextPrimary on CardBg");
+            AssertContrastAtLeast(4.5, t.TextSecondaryHex, t.CardBackgroundHex, $"{palette} TextSecondary on CardBg");
+            AssertContrastAtLeast(4.5, t.TextSecondaryHex, t.SurfaceElevatedHex, $"{palette} TextSecondary on SurfaceElevated");
+            AssertContrastAtLeast(4.5, t.TextMutedHex, t.CardBackgroundHex, $"{palette} TextMuted on CardBg");
+            AssertContrastAtLeast(4.5, t.TextMutedHex, t.SurfaceElevatedHex, $"{palette} TextMuted on SurfaceElevated");
+            AssertContrastAtLeast(4.5, t.TextMutedHex, t.PanelBackgroundHex, $"{palette} TextMuted on PanelBg");
+            AssertContrastAtLeast(4.5, t.TabActiveFgHex, t.TabActiveBgHex, $"{palette} TabActiveFg on TabActiveBg");
+            AssertContrastAtLeast(4.5, t.PrimaryActionFgHex, t.PrimaryActionBgHex, $"{palette} PrimaryActionFg on PrimaryActionBg");
+            AssertContrastAtLeast(4.5, t.UnitBadgeTextHex, subtleEffective, $"{palette} UnitBadgeText on SurfaceSubtle");
+            AssertContrastAtLeast(4.5, t.ReadableDownloadHex ?? t.DownloadColorHex, t.SurfaceElevatedHex, $"{palette} ReadableDownload on SurfaceElevated");
+            AssertContrastAtLeast(4.5, t.ReadableUploadHex ?? t.UploadColorHex, t.SurfaceElevatedHex, $"{palette} ReadableUpload on SurfaceElevated");
+
+            string[] statusHexes =
+            {
+                t.StatusOptimalHex,
+                t.StatusInfoHex,
+                t.StatusGradeBHex,
+                t.StatusWarningHex,
+                t.StatusCriticalHex,
+                t.StatusExceededHex,
+                t.StatusOfflineHex
+            };
+
+            foreach (var statusHex in statusHexes)
+            {
+                AssertContrastAtLeast(4.5, statusHex, subtleEffective, $"{palette} {statusHex} on SurfaceSubtle");
+                AssertContrastAtLeast(4.5, statusHex, t.TooltipBgHex, $"{palette} {statusHex} on TooltipBg");
+            }
+        }
+    }
+
+    [Fact]
+    public void MainViewModel_StatusAndQuotaColors_AdaptBetweenLightAndDarkThemes()
+    {
+        var pingService = new PingService();
+        var settings = new FakeSettingsService
+        {
+            CurrentSettings = new AppSettings { Theme = ThemePalette.Light }
+        };
+        var vm = new MainViewModel(
+            new FakeNetworkService(),
+            settings,
+            pingService,
+            new FakeAutoStartService(),
+            new FakeProcessNetworkService());
+
+        pingService.ProcessProbeResult(20, System.Net.NetworkInformation.IPStatus.Success, "1.1.1.1");
+
+        Assert.Equal("#065F46", vm.LatencyColorHex);
+        Assert.Equal("#065F46", vm.NetworkQualityGradeColorHex);
+
+        vm.SetTheme(ThemePalette.EmeraldSky);
+
+        Assert.Equal("#10B981", vm.LatencyColorHex);
+        Assert.Equal("#10B981", vm.NetworkQualityGradeColorHex);
+    }
+
+    [Fact]
+    public void MainWindow_InteractiveBadgesAndIconButtons_AreAccessibleButtons()
+    {
+        Exception? staEx = null;
+        string? pingType = null;
+        string? dataCapType = null;
+        string? compactPingType = null;
+        string? compactCapType = null;
+        string? pingAutoName = null;
+        string? dataCapAutoName = null;
+        bool allFocusable = false;
+
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var vm = new MainViewModel(
+                    new FakeNetworkService(),
+                    new FakeSettingsService(),
+                    new FakePingService(),
+                    new FakeAutoStartService(),
+                    new FakeProcessNetworkService());
+
+                var win = new MainWindow(vm)
+                {
+                    ShowActivated = false,
+                    Opacity = 0,
+                    Left = -10000,
+                    Top = -10000
+                };
+
+                var pingBtn = win.FindName("PingBadgeBorder") as System.Windows.Controls.Button;
+                var capBtn = win.FindName("DataCapPanel") as System.Windows.Controls.Button;
+                var compactPingBtn = win.FindName("CompactPingBadgeBorder") as System.Windows.Controls.Button;
+                var compactCapBtn = win.FindName("CompactDataCapBadge") as System.Windows.Controls.Button;
+
+                pingType = pingBtn?.GetType().Name;
+                dataCapType = capBtn?.GetType().Name;
+                compactPingType = compactPingBtn?.GetType().Name;
+                compactCapType = compactCapBtn?.GetType().Name;
+
+                if (pingBtn != null && capBtn != null && compactPingBtn != null && compactCapBtn != null)
+                {
+                    pingAutoName = System.Windows.Automation.AutomationProperties.GetName(pingBtn);
+                    dataCapAutoName = System.Windows.Automation.AutomationProperties.GetName(capBtn);
+                    allFocusable = pingBtn.Focusable && capBtn.Focusable && compactPingBtn.Focusable && compactCapBtn.Focusable;
+                }
+
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal("Button", pingType);
+        Assert.Equal("Button", dataCapType);
+        Assert.Equal("Button", compactPingType);
+        Assert.Equal("Button", compactCapType);
+        Assert.True(allFocusable);
+        Assert.False(string.IsNullOrWhiteSpace(pingAutoName));
+        Assert.False(string.IsNullOrWhiteSpace(dataCapAutoName));
+    }
+
+    [Fact]
+    public void MainViewModel_ResetAllSavedData_ClearsHistoryAndRestoresDefaults()
+    {
+        var tempJournal = Path.Combine(Path.GetTempPath(), $"reset_journal_{Guid.NewGuid():N}.json");
+        try
+        {
+            var journal = new TrafficJournalService(tempJournal);
+            journal.RecordTraffic("testapp.exe", null, null, 2048, 512, 0, 0, true);
+            journal.SaveHistory();
+
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    Theme = ThemePalette.CyberpunkNeon,
+                    UiScale = 1.5,
+                    IsCompactMode = true,
+                    DataCapEnabled = true,
+                    DataCapGigabytes = 500
+                }
+            };
+            var processService = new FakeProcessNetworkService { Journal = journal };
+            var rolling = new RollingHistoryService();
+            rolling.RecordSample(DateTime.Now, 1000, 500, "testapp.exe", 1500);
+
+            var vm = new MainViewModel(
+                new FakeNetworkService(),
+                settings,
+                new FakePingService(),
+                new FakeAutoStartService(),
+                processService,
+                rolling);
+
+            vm.ResetAllSavedData();
+
+            Assert.Equal(ThemePalette.EmeraldSky, vm.CurrentTheme);
+            Assert.Equal(1.0, vm.UiScale);
+            Assert.False(vm.IsCompactMode);
+            Assert.False(vm.IsDataCapEnabled);
+            Assert.Equal(100.0, vm.DataCapGigabytes);
+            Assert.Empty(journal.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps));
+            Assert.False(File.Exists(tempJournal));
+            Assert.Equal(0, rolling.Count);
+        }
+        finally
+        {
+            if (File.Exists(tempJournal)) File.Delete(tempJournal);
+        }
+    }
+
+    private static void AssertContrastAtLeast(double minRatio, string fgHex, string bgHex, string label)
+    {
+        double ratio = ComputeContrastRatio(fgHex, bgHex);
+        Assert.True(ratio >= minRatio, $"{label} ({fgHex} on {bgHex}) contrast was {ratio:F2}:1 (< {minRatio:F1}:1)");
+    }
+
+    private static double ComputeContrastRatio(string fgHex, string bgHex)
+    {
+        double l1 = RelativeLuminance((Color)ColorConverter.ConvertFromString(fgHex));
+        double l2 = RelativeLuminance((Color)ColorConverter.ConvertFromString(bgHex));
+        return (Math.Max(l1, l2) + 0.05) / (Math.Min(l1, l2) + 0.05);
+    }
+
+    private static string CompositeOver(string overlayHex, string baseHex)
+    {
+        var fg = (Color)ColorConverter.ConvertFromString(overlayHex);
+        var bg = (Color)ColorConverter.ConvertFromString(baseHex);
+        double a = fg.A / 255.0;
+        byte r = (byte)Math.Round(fg.R * a + bg.R * (1.0 - a));
+        byte g = (byte)Math.Round(fg.G * a + bg.G * (1.0 - a));
+        byte b = (byte)Math.Round(fg.B * a + bg.B * (1.0 - a));
+        return $"#{r:X2}{g:X2}{b:X2}";
+    }
+
+    private static double RelativeLuminance(Color c)
+    {
+        static double Channel(byte v)
+        {
+            double s = v / 255.0;
+            return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
     }
 }

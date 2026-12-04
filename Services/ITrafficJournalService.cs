@@ -37,6 +37,8 @@ public interface ITrafficJournalService
 
     void ResetSession();
 
+    void ClearAllHistory();
+
     string ExportToCsv(TrafficTimeframe timeframe);
 
     void SaveHistory();

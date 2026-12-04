@@ -46,6 +46,7 @@ public class DataCapServiceTests : IDisposable
         public IReadOnlyList<ProcessUsageRecord> GetRecords(TrafficTimeframe timeframe, SpeedUnit unit, string? searchFilter = null, string sortBy = "Total", bool descending = true) => RecordsToReturn;
         public (long TotalDownload, long TotalUpload, long TotalCombined, int ActiveCount, int ClosedCount) GetSummary(TrafficTimeframe timeframe) => (DlToReturn, UlToReturn, DlToReturn + UlToReturn, 1, 0);
         public void ResetSession() { }
+        public void ClearAllHistory() { }
         public string ExportToCsv(TrafficTimeframe timeframe) => "";
         public void SaveHistory() { }
 

@@ -44,6 +44,11 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ActionButtonHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ActionButtonHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -57,8 +62,8 @@
 
         <!-- Primary Action Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{Binding DataContext.Theme.DownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-            <Setter Property="Foreground" Value="{Binding DataContext.Theme.CardBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <Setter Property="Background" Value="{Binding DataContext.Theme.PrimaryActionBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <Setter Property="Foreground" Value="{Binding DataContext.Theme.PrimaryActionFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Padding" Value="16,6"/>
@@ -133,6 +138,7 @@
 
                     <Button Grid.Column="1"
                             Content="✕"
+                            AutomationProperties.Name="Close Data Cap Settings"
                             Style="{StaticResource ThemeWindowCloseBtnStyle}"
                             Click="CloseButton_Click"
                             ToolTip="Close (Esc)"/>
@@ -153,12 +159,15 @@
                                 <TextBlock Text="Enable Monthly Data Cap Tracking" Foreground="{Binding Theme.TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12"/>
                                 <TextBlock Text="Monitors cumulative bandwidth against monthly allowance" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <CheckBox Grid.Column="1" IsChecked="{Binding IsEnabled, Mode=TwoWay}" VerticalAlignment="Center"/>
+                            <CheckBox Grid.Column="1"
+                                      AutomationProperties.Name="Enable Monthly Data Cap Tracking"
+                                      IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                      VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
                     <!-- Section: Allowance -->
-                    <TextBlock Text="DATA ALLOWANCE (CAP)" Foreground="{Binding Theme.UploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
+                    <TextBlock Text="DATA ALLOWANCE (CAP)" Foreground="{Binding Theme.ReadableUploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
                     <Border Background="{Binding Theme.SurfaceElevatedBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
                         <StackPanel>
                             <Grid Margin="0,0,0,8">
@@ -168,7 +177,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Monthly Quota Limit:" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Text="{Binding DataCapGigabytes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="75" Background="{Binding Theme.InputBackgroundBrush}" Foreground="{Binding Theme.TextPrimaryBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" CaretBrush="{Binding Theme.UploadBrush}" Padding="6,3" FontWeight="Bold" FontFamily="Consolas" TextAlignment="Right"/>
+                                <TextBox Grid.Column="1" AutomationProperties.Name="Monthly Quota Limit in Gigabytes" Text="{Binding DataCapGigabytes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="75" Background="{Binding Theme.InputBackgroundBrush}" Foreground="{Binding Theme.TextPrimaryBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" CaretBrush="{Binding Theme.UploadBrush}" Padding="6,3" FontWeight="Bold" FontFamily="Consolas" TextAlignment="Right"/>
                                 <TextBlock Grid.Column="2" Text="GB" Foreground="{Binding Theme.TextPrimaryBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
                             </Grid>
 
@@ -187,7 +196,7 @@
                     </Border>
 
                     <!-- Section: Billing Cycle Reset -->
-                    <TextBlock Text="BILLING CYCLE RESET" Foreground="{Binding Theme.UploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
+                    <TextBlock Text="BILLING CYCLE RESET" Foreground="{Binding Theme.ReadableUploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
                     <Border Background="{Binding Theme.SurfaceElevatedBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
@@ -196,19 +205,19 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Cycle Start Day of Month:" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{Binding BillingCycleResetDay, StringFormat='Day {0}'}" Foreground="{Binding Theme.DownloadBrush}" FontWeight="Bold" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding BillingCycleResetDay, StringFormat='Day {0}'}" Foreground="{Binding Theme.ReadableDownloadBrush}" FontWeight="Bold" FontFamily="Consolas" FontSize="11" VerticalAlignment="Center"/>
                             </Grid>
-                            <Slider Minimum="1" Maximum="31" Value="{Binding BillingCycleResetDay, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,8"/>
+                            <Slider AutomationProperties.Name="Cycle Start Day of Month" Minimum="1" Maximum="31" Value="{Binding BillingCycleResetDay, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,8"/>
 
                             <!-- Cycle Preview Card -->
                             <Border Background="{Binding Theme.InputBackgroundBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,6">
-                                <TextBlock Text="{Binding BillingCyclePreviewText}" Foreground="{Binding Theme.UploadBrush}" FontSize="10" FontFamily="Consolas"/>
+                                <TextBlock Text="{Binding BillingCyclePreviewText}" Foreground="{Binding Theme.ReadableUploadBrush}" FontSize="10" FontFamily="Consolas"/>
                             </Border>
                         </StackPanel>
                     </Border>
 
                     <!-- Section: Toast Notifications & Thresholds -->
-                    <TextBlock Text="ACTION CENTER NOTIFICATIONS" Foreground="{Binding Theme.UploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
+                    <TextBlock Text="ACTION CENTER NOTIFICATIONS" Foreground="{Binding Theme.ReadableUploadBrush}" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
                     <Border Background="{Binding Theme.SurfaceElevatedBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
                         <StackPanel>
                             <CheckBox Content="Show Windows Action Center Toast Notifications" IsChecked="{Binding EnableToastNotifications, Mode=TwoWay}" Foreground="{Binding Theme.TextPrimaryBrush}" FontSize="11" Margin="0,0,0,10"/>
@@ -219,9 +228,9 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Warning Notification Threshold:" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{Binding WarningThresholdPercent, StringFormat='{}{0:F0}%'}" Foreground="#D97706" FontWeight="Bold" FontFamily="Consolas" FontSize="11"/>
+                                <TextBlock Grid.Column="1" Text="{Binding WarningThresholdPercent, StringFormat='{}{0:F0}%'}" Foreground="{Binding Theme.StatusWarningBrush}" FontWeight="Bold" FontFamily="Consolas" FontSize="11"/>
                             </Grid>
-                            <Slider Minimum="50" Maximum="90" Value="{Binding WarningThresholdPercent, Mode=TwoWay}" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
+                            <Slider AutomationProperties.Name="Warning Notification Threshold Percent" Minimum="50" Maximum="90" Value="{Binding WarningThresholdPercent, Mode=TwoWay}" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
 
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
@@ -229,14 +238,14 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Critical Notification Threshold:" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{Binding CriticalThresholdPercent, StringFormat='{}{0:F0}%'}" Foreground="#E11D48" FontWeight="Bold" FontFamily="Consolas" FontSize="11"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CriticalThresholdPercent, StringFormat='{}{0:F0}%'}" Foreground="{Binding Theme.StatusCriticalBrush}" FontWeight="Bold" FontFamily="Consolas" FontSize="11"/>
                             </Grid>
-                            <Slider Minimum="85" Maximum="99" Value="{Binding CriticalThresholdPercent, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                            <Slider AutomationProperties.Name="Critical Notification Threshold Percent" Minimum="85" Maximum="99" Value="{Binding CriticalThresholdPercent, Mode=TwoWay}" TickFrequency="1" IsSnapToTickEnabled="True"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Status Text if any -->
-                    <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding Theme.DownloadBrush}" FontSize="10.5" Margin="2,0,0,4" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding Theme.ReadableDownloadBrush}" FontSize="10.5" Margin="2,0,0,4" HorizontalAlignment="Center"/>
                 </StackPanel>
             </ScrollViewer>
 

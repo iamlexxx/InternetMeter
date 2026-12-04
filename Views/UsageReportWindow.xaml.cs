@@ -19,6 +19,7 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
     private readonly SpeedUnit _unit;
     private readonly bool _isKernelTrackingActive;
     private readonly Action? _onRestartAsAdmin;
+    private readonly Action? _onHistoryCleared;
     private readonly DispatcherTimer _refreshTimer;
     private TrafficTimeframe _currentTimeframe = TrafficTimeframe.Session;
     private string _currentSortBy = "total";
@@ -35,12 +36,14 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         SpeedUnit unit,
         bool isKernelTrackingActive = false,
         Action? onRestartAsAdmin = null,
-        ThemePalette theme = ThemePalette.EmeraldSky)
+        ThemePalette theme = ThemePalette.EmeraldSky,
+        Action? onHistoryCleared = null)
     {
         _journal = journal;
         _unit = unit;
         _isKernelTrackingActive = isKernelTrackingActive;
         _onRestartAsAdmin = onRestartAsAdmin;
+        _onHistoryCleared = onHistoryCleared;
         Theme = ThemeManager.GetTokens(theme);
         DataContext = this;
 
@@ -61,6 +64,8 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Theme)));
         UpdateTabStyles();
     }
+
+    public void RefreshData() => ReloadData();
 
     private void UsageReportWindow_Loaded(object sender, RoutedEventArgs e)
     {
@@ -284,6 +289,22 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         if (result == MessageBoxResult.Yes)
         {
             _journal.ResetSession();
+            ReloadData();
+        }
+    }
+
+    private void ClearHistory_Click(object sender, RoutedEventArgs e)
+    {
+        var result = System.Windows.MessageBox.Show(
+            "Are you sure you want to permanently delete all saved application traffic history (including Today and This Month) and clear the current session?\n\nThis action cannot be undone.",
+            "Clear All Usage History",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            _journal.ClearAllHistory();
+            _onHistoryCleared?.Invoke();
             ReloadData();
         }
     }

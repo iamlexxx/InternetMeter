@@ -51,8 +51,19 @@ public record ThemeTokens(
     string ClosedBadgeBgHex = "#1E2337",
     string TooltipBgHex = "#161928",
     string TooltipBorderHex = "#334155",
-    string TabActiveBgHex = "#6366F1",
-    string TabActiveFgHex = "#FFFFFF")
+    string TabActiveBgHex = "#4F46E5",
+    string TabActiveFgHex = "#FFFFFF",
+    string StatusOptimalHex = "#10B981",
+    string StatusInfoHex = "#38BDF8",
+    string StatusGradeBHex = "#818CF8",
+    string StatusWarningHex = "#F59E0B",
+    string StatusCriticalHex = "#FB7185",
+    string StatusExceededHex = "#F87171",
+    string StatusOfflineHex = "#94A3B8",
+    string PrimaryActionBgHex = "#10B981",
+    string PrimaryActionFgHex = "#0D0F18",
+    string? ReadableDownloadHex = null,
+    string? ReadableUploadHex = null)
 {
     public MediaColor DownloadColor => (MediaColor)MediaColorConverter.ConvertFromString(DownloadColorHex);
     public MediaColor UploadColor => (MediaColor)MediaColorConverter.ConvertFromString(UploadColorHex);
@@ -99,6 +110,41 @@ public record ThemeTokens(
     public SolidColorBrush TooltipBorderBrush => CreateFrozenBrushFromHex(TooltipBorderHex);
     public SolidColorBrush TabActiveBgBrush => CreateFrozenBrushFromHex(TabActiveBgHex);
     public SolidColorBrush TabActiveFgBrush => CreateFrozenBrushFromHex(TabActiveFgHex);
+    public SolidColorBrush StatusOptimalBrush => CreateFrozenBrushFromHex(StatusOptimalHex);
+    public SolidColorBrush StatusInfoBrush => CreateFrozenBrushFromHex(StatusInfoHex);
+    public SolidColorBrush StatusGradeBBrush => CreateFrozenBrushFromHex(StatusGradeBHex);
+    public SolidColorBrush StatusWarningBrush => CreateFrozenBrushFromHex(StatusWarningHex);
+    public SolidColorBrush StatusCriticalBrush => CreateFrozenBrushFromHex(StatusCriticalHex);
+    public SolidColorBrush StatusExceededBrush => CreateFrozenBrushFromHex(StatusExceededHex);
+    public SolidColorBrush StatusOfflineBrush => CreateFrozenBrushFromHex(StatusOfflineHex);
+    public SolidColorBrush PrimaryActionBgBrush => CreateFrozenBrushFromHex(PrimaryActionBgHex);
+    public SolidColorBrush PrimaryActionFgBrush => CreateFrozenBrushFromHex(PrimaryActionFgHex);
+    public SolidColorBrush ReadableDownloadBrush => CreateFrozenBrushFromHex(ReadableDownloadHex ?? DownloadColorHex);
+    public SolidColorBrush ReadableUploadBrush => CreateFrozenBrushFromHex(ReadableUploadHex ?? UploadColorHex);
+
+    /// <summary>
+    /// Maps canonical dark-palette status hex colors from telemetry/quota services
+    /// to high-contrast equivalents for the active theme.
+    /// </summary>
+    public string ResolveStatusColorHex(string? canonicalHex)
+    {
+        if (string.IsNullOrWhiteSpace(canonicalHex))
+        {
+            return StatusOfflineHex;
+        }
+
+        return canonicalHex.Trim().ToUpperInvariant() switch
+        {
+            "#10B981" => StatusOptimalHex,
+            "#38BDF8" => StatusInfoHex,
+            "#818CF8" => StatusGradeBHex,
+            "#F59E0B" => StatusWarningHex,
+            "#F43F5E" => StatusCriticalHex,
+            "#EF4444" => StatusExceededHex,
+            "#64748B" or "#94A3B8" => StatusOfflineHex,
+            _ => canonicalHex
+        };
+    }
 
     public LinearGradientBrush DownloadAreaBrush
     {

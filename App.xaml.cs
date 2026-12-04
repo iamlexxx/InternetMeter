@@ -228,6 +228,30 @@ public partial class App : WpfApplication
         return Path.Combine(appData, "InternetMeter", "crash.log");
     }
 
+    public static void ClearCrashLogs(string? customLogPath = null)
+    {
+        try
+        {
+            string logPath = string.IsNullOrWhiteSpace(customLogPath) ? GetDefaultCrashLogPath() : customLogPath;
+            lock (CrashLogLock)
+            {
+                if (File.Exists(logPath))
+                {
+                    File.Delete(logPath);
+                }
+                string prevPath = logPath + ".prev";
+                if (File.Exists(prevPath))
+                {
+                    File.Delete(prevPath);
+                }
+            }
+        }
+        catch
+        {
+            // Silently ignore file lock errors during cleanup
+        }
+    }
+
     public static void WriteCrashLog(string source, Exception? exception, bool? isTerminating = null, string? customLogPath = null)
     {
         try

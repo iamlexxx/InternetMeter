@@ -40,14 +40,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToolTip">
-                        <Border Background="#121522"
-                                BorderBrush="#2A3047"
+                        <Border Background="{Binding TooltipBgBrush}"
+                                BorderBrush="{Binding TooltipBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12,10"
                                 SnapsToDevicePixels="True">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.85"/>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
                             </Border.Effect>
                             <StackPanel MinWidth="250">
                                 <!-- Header -->
@@ -58,7 +58,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Path Data="M6,9 H18 A4,4 0 0,1 22,13 V16 A2,2 0 0,1 20,18 A2,2 0 0,1 18.4,17.2 L16.75,15 H7.25 L5.6,17.2 A2,2 0 0,1 4,18 A2,2 0 0,1 2,16 V13 A4,4 0 0,1 6,9 Z M6.5,11 V13 M5.5,12 H7.5 M16.5,11.5 A0.75,0.75 0 1,0 16.5,13 A0.75,0.75 0 1,0 16.5,11.5 Z M18.5,10.5 A0.75,0.75 0 1,0 18.5,12 A0.75,0.75 0 1,0 18.5,10.5 Z"
-                                              Stroke="#38BDF8"
+                                              Stroke="{Binding StatusInfoBrush}"
                                               StrokeThickness="1.5"
                                               StrokeStartLineCap="Round"
                                               StrokeEndLineCap="Round"
@@ -68,14 +68,14 @@
                                               Stretch="Uniform"
                                               Margin="0,0,7,0"
                                               VerticalAlignment="Center"/>
-                                        <TextBlock Text="Network Health Diagnostics" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Network Health Diagnostics" Foreground="{Binding TextPrimaryBrush}" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                    <Border Grid.Column="1" Background="{Binding SurfaceElevatedBrush}" BorderBrush="{Binding SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding NetworkQualityGradeText}" Foreground="{Binding NetworkQualityGradeColorHex}" FontWeight="Bold" FontSize="11"/>
                                     </Border>
                                 </Grid>
 
-                                <Separator Height="1" Background="#1E2436" Margin="0,0,0,8"/>
+                                <Separator Height="1" Background="{Binding DividerBrush}" Margin="0,0,0,8"/>
 
                                 <!-- Metrics Table -->
                                 <Grid Margin="0,0,0,4">
@@ -93,34 +93,34 @@
                                     </Grid.RowDefinitions>
 
                                     <!-- Row 0: Current Latency -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Current Latency:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Current Latency:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LatencyText}" Foreground="{Binding LatencyColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 1: Min / Max / Avg -->
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Min / Max (Avg):" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatencyMinMaxText}" Foreground="#94A3B8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Min / Max (Avg):" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatencyMinMaxText}" Foreground="{Binding TextSecondaryBrush}" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 2: Jitter -->
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Jitter (Variance):" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Jitter (Variance):" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
                                     <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,1.5">
                                         <TextBlock Text="{Binding JitterText}" Foreground="{Binding JitterColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,0,6,0"/>
                                         <TextBlock Text="{Binding JitterRatingText}" Foreground="{Binding JitterColorHex}" FontSize="9.5" VerticalAlignment="Center"/>
                                     </StackPanel>
 
                                     <!-- Row 3: Packet Loss -->
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Loss:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Packet Loss:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PacketLossText}" Foreground="{Binding PacketLossColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 4: Bufferbloat -->
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Bufferbloat:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Bufferbloat:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding BufferbloatStatusText}" Foreground="{Binding BufferbloatColorHex}" FontSize="10" Margin="0,1.5" TextTrimming="CharacterEllipsis"/>
 
                                     <!-- Row 5: Target Host -->
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Target Host:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
-                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TargetHostText}" Foreground="#94A3B8" FontSize="10" FontFamily="Consolas" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Target Host:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding TargetHostText}" Foreground="{Binding TextSecondaryBrush}" FontSize="10" FontFamily="Consolas" Margin="0,1.5"/>
                                 </Grid>
 
-                                <Separator Height="1" Background="#1E2436" Margin="0,4,0,6"/>
+                                <Separator Height="1" Background="{Binding DividerBrush}" Margin="0,4,0,6"/>
 
                                 <!-- Footer Summary -->
                                 <TextBlock Text="{Binding HealthSummaryText}" Foreground="{Binding NetworkQualityGradeColorHex}" FontSize="10" FontStyle="Italic"/>
@@ -140,14 +140,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToolTip">
-                        <Border Background="#121522"
-                                BorderBrush="#2A3047"
+                        <Border Background="{Binding TooltipBgBrush}"
+                                BorderBrush="{Binding TooltipBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12,10"
                                 SnapsToDevicePixels="True">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.85"/>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
                             </Border.Effect>
                             <StackPanel MinWidth="260">
                                 <!-- Header -->
@@ -158,20 +158,20 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Path Data="{StaticResource BarChartIconGeometry}"
-                                              Fill="#10B981"
+                                              Fill="{Binding StatusOptimalBrush}"
                                               Width="12"
                                               Height="12"
                                               Stretch="Uniform"
                                               Margin="0,0,7,0"
                                               VerticalAlignment="Center"/>
-                                        <TextBlock Text="Monthly Data Cap &amp; Quota" Foreground="#F8FAFC" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Monthly Data Cap &amp; Quota" Foreground="{Binding TextPrimaryBrush}" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
+                                    <Border Grid.Column="1" Background="{Binding SurfaceElevatedBrush}" BorderBrush="{Binding SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DataCapStatusText}" Foreground="{Binding DataCapProgressColorHex}" FontWeight="Bold" FontSize="11"/>
                                     </Border>
                                 </Grid>
 
-                                <Separator Height="1" Background="#1E2436" Margin="0,0,0,8"/>
+                                <Separator Height="1" Background="{Binding DividerBrush}" Margin="0,0,0,8"/>
 
                                 <!-- Metrics Table -->
                                 <Grid Margin="0,0,0,4">
@@ -187,26 +187,26 @@
                                     </Grid.RowDefinitions>
 
                                     <!-- Row 0: Active Cycle -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Cycle Window:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
-                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DataCapDaysLeftText}" Foreground="#94A3B8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Cycle Window:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding DataCapDaysLeftText}" Foreground="{Binding TextSecondaryBrush}" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 1: Consumed -->
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Data Consumed:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Data Consumed:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
                                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DataCapUsageText}" Foreground="{Binding DataCapProgressColorHex}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 2: Remaining -->
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Allowance Left:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
-                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentQuota.FormattedRemaining}" Foreground="#F8FAFC" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Allowance Left:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentQuota.FormattedRemaining}" Foreground="{Binding TextPrimaryBrush}" FontWeight="SemiBold" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5"/>
 
                                     <!-- Row 3: Top Consumer -->
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Top Consumer:" Foreground="#8494AB" FontSize="10.5" Margin="0,1.5"/>
-                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentQuota.TopConsumerProcess}" Foreground="#38BDF8" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Top Consumer:" Foreground="{Binding TextMutedBrush}" FontSize="10.5" Margin="0,1.5"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CurrentQuota.TopConsumerProcess}" Foreground="{Binding StatusInfoBrush}" FontSize="10.5" FontFamily="Consolas" Margin="0,1.5" TextTrimming="CharacterEllipsis"/>
                                 </Grid>
 
-                                <Separator Height="1" Background="#1E2436" Margin="0,4,0,6"/>
+                                <Separator Height="1" Background="{Binding DividerBrush}" Margin="0,4,0,6"/>
 
                                 <!-- Footer Tip -->
-                                <TextBlock Text="Click to configure quota allowance &amp; cycle reset day" Foreground="#8494AB" FontSize="9.5" FontStyle="Italic"/>
+                                <TextBlock Text="Double-click or press Enter to configure quota &amp; reset day" Foreground="{Binding TextMutedBrush}" FontSize="9.5" FontStyle="Italic"/>
                             </StackPanel>
                         </Border>
                     </ControlTemplate>
@@ -227,12 +227,48 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{Binding DataContext.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{Binding DataContext.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 <Setter Property="Foreground" Value="{Binding DataContext.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="{Binding DataContext.ControlPressedBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Accessible Interactive Badge Button Style -->
+        <Style x:Key="BadgeButtonStyle" TargetType="Button">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.75"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -505,6 +541,7 @@
 
                 <!-- System & App -->
                 <MenuItem Header="Start with Windows" IsCheckable="True" IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>
+                <MenuItem Header="Reset All Saved Data..." Click="MenuResetAllData_Click"/>
                 <MenuItem Header="About InternetMeter..." Command="{Binding OpenAboutCommand}"/>
                 <Separator/>
                 <MenuItem Header="Exit" Command="{Binding ExitCommand}"/>
@@ -527,6 +564,8 @@
                 <!-- Adapter Name / App Icon -->
                 <Button Grid.Column="0" 
                         Style="{StaticResource GlassButtonStyle}"
+                        AutomationProperties.Name="{Binding SelectedAdapterName, StringFormat='Network Adapter: {0}'}"
+                        AutomationProperties.HelpText="Click or press Enter to switch Network Adapter"
                         HorizontalAlignment="Left"
                         Click="AdapterButton_Click"
                         ToolTip="Click to switch Network Adapter">
@@ -566,22 +605,23 @@
                 </Button>
 
                 <!-- Real-time Latency Heartbeat Badge (Dedicated Unclipped Column) -->
-                <Border x:Name="PingBadgeBorder"
+                <Button x:Name="PingBadgeBorder"
                         Grid.Column="1"
+                        Style="{StaticResource BadgeButtonStyle}"
+                        AutomationProperties.Name="{Binding LatencyText, StringFormat='Network Ping and Health: {0}'}"
+                        AutomationProperties.HelpText="Activate to toggle network health diagnostics"
                         Background="{Binding SurfaceSubtleBrush}"
-                        CornerRadius="4"
                         Padding="6,1"
                         Margin="4,0,0,0"
                         VerticalAlignment="Center"
-                        Cursor="Hand"
                         ToolTipService.InitialShowDelay="50"
                         ToolTipService.ShowDuration="60000"
                         ToolTipService.BetweenShowDelay="0"
-                        MouseLeftButtonDown="PingBadge_MouseLeftButtonDown"
+                        Click="PingBadge_Click"
                         Visibility="{Binding ShowPingLatency, Converter={StaticResource BoolToVis}}">
-                    <Border.ToolTip>
+                    <Button.ToolTip>
                         <ToolTip Style="{StaticResource NetworkHealthToolTipStyle}" Content="{Binding}"/>
-                    </Border.ToolTip>
+                    </Button.ToolTip>
                     <TextBlock Text="{Binding LatencyText}" 
                                Foreground="{Binding LatencyColorHex}" 
                                FontSize="10" 
@@ -589,12 +629,13 @@
                                FontFamily="Segoe UI Variable Display, Consolas, Segoe UI"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
-                </Border>
+                </Button>
 
                 <!-- Quick Action Buttons -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Pin Toggle Button -->
                     <Button Style="{StaticResource GlassButtonStyle}"
+                            AutomationProperties.Name="Toggle Always on Top"
                             Command="{Binding ToggleAlwaysOnTopCommand}"
                             ToolTip="Toggle Always on Top"
                             Padding="5,1"
@@ -605,6 +646,8 @@
 
                     <!-- Unit Switcher Button -->
                     <Button Style="{StaticResource GlassButtonStyle}"
+                            AutomationProperties.Name="{Binding UnitLabel, StringFormat='Speed Unit: {0}'}"
+                            AutomationProperties.HelpText="Cycle speed display unit"
                             Command="{Binding CycleUnitCommand}"
                             ToolTip="Click to cycle units (KBps, MBps, Kbps, Mbps)"
                             Padding="3,1">
@@ -637,8 +680,7 @@
                                Typography.NumeralAlignment="Tabular"
                                VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding UnitLabel}"
-                               Foreground="{Binding DownloadBrush}"
-                               Opacity="0.85"
+                               Foreground="{Binding ReadableDownloadBrush}"
                                FontSize="10"
                                FontWeight="Medium"
                                Margin="4,2,0,0"
@@ -648,6 +690,7 @@
                 <!-- DL Sparkline Canvas -->
                 <Border Grid.Column="2" 
                         Width="70" Height="18" 
+                        IsHitTestVisible="False"
                         Visibility="{Binding ShowSparkline, Converter={StaticResource BoolToVis}}"
                         VerticalAlignment="Center">
                     <Canvas Width="70" Height="18">
@@ -678,8 +721,7 @@
                                Typography.NumeralAlignment="Tabular"
                                VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding UnitLabel}"
-                               Foreground="{Binding UploadBrush}"
-                               Opacity="0.85"
+                               Foreground="{Binding ReadableUploadBrush}"
                                FontSize="10"
                                FontWeight="Medium"
                                Margin="4,2,0,0"
@@ -689,6 +731,7 @@
                 <!-- UL Sparkline Canvas -->
                 <Border Grid.Column="2" 
                         Width="70" Height="18" 
+                        IsHitTestVisible="False"
                         Visibility="{Binding ShowSparkline, Converter={StaticResource BoolToVis}}"
                         VerticalAlignment="Center">
                     <Canvas Width="70" Height="18">
@@ -701,20 +744,45 @@
             </Grid>
 
             <!-- Monthly Data Cap & Quota Gauge (When Enabled) -->
-            <Border x:Name="DataCapPanel"
+            <Button x:Name="DataCapPanel"
+                    AutomationProperties.Name="{Binding DataCapUsageText, StringFormat='Monthly Data Cap: {0}'}"
+                    AutomationProperties.HelpText="Double-click or press Enter to configure quota allowance and reset day"
                     Margin="0,5,0,0" 
                     Padding="0,3,0,0"
                     BorderThickness="0,1,0,0"
                     BorderBrush="{Binding DividerBrush}"
+                    Background="Transparent"
+                    HorizontalContentAlignment="Stretch"
                     Cursor="Hand"
                     ToolTipService.InitialShowDelay="50"
                     ToolTipService.ShowDuration="60000"
                     ToolTipService.BetweenShowDelay="0"
-                    MouseLeftButtonDown="DataCapPanel_MouseLeftButtonDown"
+                    PreviewMouseLeftButtonDown="DataCapPanel_PreviewMouseLeftButtonDown"
+                    Click="DataCapPanel_Click"
                     Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}">
-                <Border.ToolTip>
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <Button.ToolTip>
                     <ToolTip Style="{StaticResource DataCapToolTipStyle}" Content="{Binding}"/>
-                </Border.ToolTip>
+                </Button.ToolTip>
                 <StackPanel>
                     <Grid Margin="0,0,0,3">
                         <TextBlock Text="{Binding DataCapUsageText}" Foreground="{Binding TextSecondaryBrush}" FontSize="9.5" FontFamily="Consolas, Segoe UI" FontWeight="SemiBold" HorizontalAlignment="Left"/>
@@ -728,7 +796,7 @@
                                  Background="{Binding ProgressTrackBrush}"
                                  BorderThickness="0"/>
                 </StackPanel>
-            </Border>
+            </Button>
 
             <!-- Session Stats Footer -->
             <Border Margin="0,6,0,0" 
@@ -751,6 +819,7 @@
                                VerticalAlignment="Center"/>
                     <Button Grid.Column="1"
                             Style="{StaticResource GlassButtonStyle}"
+                            AutomationProperties.Name="Toggle Process Inspector"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             Padding="4,0"
@@ -911,9 +980,9 @@
                                     <!-- Values: Main + Secondary -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DisplayValueMain}" 
-                                                   Foreground="{Binding DataContext.DownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9.5" FontWeight="SemiBold" Margin="0,0,5,0"/>
+                                                   Foreground="{Binding DataContext.ReadableDownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9.5" FontWeight="SemiBold" Margin="0,0,5,0"/>
                                         <TextBlock Text="{Binding DisplayValueSecondary}" 
-                                                   Foreground="{Binding DataContext.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9.5" FontWeight="SemiBold"/>
+                                                   Foreground="{Binding DataContext.ReadableUploadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9.5" FontWeight="SemiBold"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -959,22 +1028,23 @@
                 <!-- Right Side Badges -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <!-- Latency Badge -->
-                    <Border x:Name="CompactPingBadgeBorder"
+                    <Button x:Name="CompactPingBadgeBorder"
+                            Style="{StaticResource BadgeButtonStyle}"
+                            AutomationProperties.Name="{Binding LatencyText, StringFormat='Network Ping and Health: {0}'}"
+                            AutomationProperties.HelpText="Activate to toggle network health diagnostics"
                             Margin="4,0,0,0"
                             Background="{Binding SurfaceElevatedBrush}"
                             BorderBrush="{Binding SurfaceBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="4"
                             Padding="5,1"
-                            Cursor="Hand"
                             ToolTipService.InitialShowDelay="50"
                             ToolTipService.ShowDuration="60000"
                             ToolTipService.BetweenShowDelay="0"
-                            MouseLeftButtonDown="CompactPingBadge_MouseLeftButtonDown"
+                            Click="CompactPingBadge_Click"
                             Visibility="{Binding ShowPingLatency, Converter={StaticResource BoolToVis}}">
-                        <Border.ToolTip>
+                        <Button.ToolTip>
                             <ToolTip Style="{StaticResource NetworkHealthToolTipStyle}" Content="{Binding}"/>
-                        </Border.ToolTip>
+                        </Button.ToolTip>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding LatencyText}"
                                        Foreground="{Binding LatencyColorHex}"
@@ -983,27 +1053,29 @@
                                        FontFamily="Consolas"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Border>
+                    </Button>
 
                     <!-- Compact Data Cap Alert Indicator -->
-                    <Border x:Name="CompactDataCapBadge"
+                    <Button x:Name="CompactDataCapBadge"
+                            Style="{StaticResource BadgeButtonStyle}"
+                            AutomationProperties.Name="{Binding DataCapStatusText, StringFormat='Monthly Data Cap Alert: {0}'}"
+                            AutomationProperties.HelpText="Double-click or press Enter to configure quota allowance and reset day"
                             Margin="4,0,0,0"
                             Padding="4,1"
                             Background="#25F59E0B"
                             BorderBrush="{Binding DataCapProgressBrush}"
                             BorderThickness="1"
-                            CornerRadius="4"
-                            Cursor="Hand"
                             ToolTipService.InitialShowDelay="50"
                             ToolTipService.ShowDuration="60000"
                             ToolTipService.BetweenShowDelay="0"
-                            MouseLeftButtonDown="DataCapPanel_MouseLeftButtonDown"
+                            PreviewMouseLeftButtonDown="DataCapPanel_PreviewMouseLeftButtonDown"
+                            Click="DataCapPanel_Click"
                             Visibility="{Binding DataCapHasAlertWarning, Converter={StaticResource BoolToVis}}">
-                        <Border.ToolTip>
+                        <Button.ToolTip>
                             <ToolTip Style="{StaticResource DataCapToolTipStyle}" Content="{Binding}"/>
-                        </Border.ToolTip>
+                        </Button.ToolTip>
                         <TextBlock Text="⚠ Quota" Foreground="{Binding DataCapProgressBrush}" FontSize="9" FontWeight="Bold"/>
-                    </Border>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Grid>

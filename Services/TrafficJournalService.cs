@@ -397,6 +397,27 @@ public class TrafficJournalService : ITrafficJournalService
         }
     }
 
+    public void ClearAllHistory()
+    {
+        lock (_lock)
+        {
+            _sessionRecords.Clear();
+            _history = new HistoryStorageModel();
+            try
+            {
+                if (File.Exists(_historyFilePath))
+                {
+                    File.Delete(_historyFilePath);
+                }
+            }
+            catch
+            {
+                SaveHistoryInternal();
+            }
+            _lastSaveTime = DateTime.UtcNow;
+        }
+    }
+
     public string ExportToCsv(TrafficTimeframe timeframe)
     {
         var records = GetRecords(timeframe, SpeedUnit.MBps);

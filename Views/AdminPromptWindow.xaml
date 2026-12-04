@@ -21,8 +21,8 @@
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="PromptPrimaryButtonStyle" TargetType="Button">
-                <Setter Property="Background" Value="{Binding DataContext.Theme.DownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                <Setter Property="Foreground" Value="{Binding DataContext.Theme.CardBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Setter Property="Background" Value="{Binding DataContext.Theme.PrimaryActionBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Setter Property="Foreground" Value="{Binding DataContext.Theme.PrimaryActionFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                 <Setter Property="FontSize" Value="11.5"/>
                 <Setter Property="FontWeight" Value="Bold"/>
                 <Setter Property="Padding" Value="16,6"/>
@@ -37,6 +37,9 @@
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.92"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
                                     <Setter TargetName="bd" Property="Opacity" Value="0.75"/>
@@ -99,6 +102,7 @@
 
                     <Button Grid.Column="1"
                             Content="✕"
+                            AutomationProperties.Name="Close Administrator Prompt"
                             Style="{StaticResource ThemeWindowCloseBtnStyle}"
                             Click="Cancel_Click"
                             ToolTip="Cancel (Esc)"/>

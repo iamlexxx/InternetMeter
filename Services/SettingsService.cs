@@ -8,12 +8,39 @@ public class SettingsService : ISettingsService
 {
     private readonly string _settingsFilePath;
 
-    public SettingsService()
+    public SettingsService(string? customFilePath = null)
     {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var dir = Path.Combine(appData, "InternetMeter");
-        Directory.CreateDirectory(dir);
-        _settingsFilePath = Path.Combine(dir, "settings.json");
+        if (!string.IsNullOrWhiteSpace(customFilePath))
+        {
+            string? dir = Path.GetDirectoryName(customFilePath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            _settingsFilePath = customFilePath;
+        }
+        else
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var dir = Path.Combine(appData, "InternetMeter");
+            Directory.CreateDirectory(dir);
+            _settingsFilePath = Path.Combine(dir, "settings.json");
+        }
+    }
+
+    public void DeleteSavedFile()
+    {
+        try
+        {
+            if (File.Exists(_settingsFilePath))
+            {
+                File.Delete(_settingsFilePath);
+            }
+        }
+        catch
+        {
+            // Silently ignore delete errors
+        }
     }
 
     public AppSettings Load()

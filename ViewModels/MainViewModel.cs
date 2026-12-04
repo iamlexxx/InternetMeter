@@ -64,15 +64,16 @@ public class MainViewModel : INotifyPropertyChanged
     private ThemePalette _currentTheme = ThemePalette.EmeraldSky;
     private double _uiScale = 1.0;
     private string _latencyText = "--";
-    private string _latencyColorHex = "#64748B";
+    private string _latencyColorHex = "#94A3B8";
     private NetworkHealthTelemetry? _currentHealth;
+    private PingTelemetry? _lastLatencyTelemetry;
     private bool _isBufferbloatActive;
     private string _networkQualityGradeText = "A+";
     private string _networkQualityGradeColorHex = "#10B981";
     private string _latencyMinMaxText = "--";
     private string _jitterText = "--";
     private string _jitterRatingText = "--";
-    private string _jitterColorHex = "#64748B";
+    private string _jitterColorHex = "#94A3B8";
     private string _packetLossText = "0.0%";
     private string _packetLossColorHex = "#10B981";
     private string _bufferbloatStatusText = "Clean Queue (Optimal)";
@@ -152,6 +153,7 @@ public class MainViewModel : INotifyPropertyChanged
         _currentTheme = _settings.Theme;
         _uiScale = _settings.UiScale > 0 ? _settings.UiScale : 1.0;
         _selectedAdapterId = _settings.SelectedAdapterId;
+        ApplyThemeStatusColors();
 
         // Sync registry with current executable path if enabled
         if (_startWithWindows)
@@ -191,23 +193,7 @@ public class MainViewModel : INotifyPropertyChanged
                 if (ShowPingLatency)
                 {
                     CurrentHealth = health;
-                    LatencyText = health.DisplayBadgeText;
-                    LatencyColorHex = health.DisplayBadgeColorHex;
-                    IsBufferbloatActive = health.IsBufferbloat;
-                    NetworkQualityGradeText = health.GradeLabel;
-                    NetworkQualityGradeColorHex = health.GradeColorHex;
-                    LatencyMinMaxText = $"{health.MinRttMs} ms / {health.MaxRttMs} ms (Avg: {health.AvgRttMs} ms)";
-                    JitterText = $"± {health.JitterMs:F1} ms";
-                    JitterRatingText = health.JitterLabel;
-                    JitterColorHex = health.JitterColorHex;
-                    PacketLossText = $"{health.PacketLossPercent:F1}% ({health.LossCount}/{health.TotalProbesInWindow})";
-                    PacketLossColorHex = health.PacketLossColorHex;
-                    BufferbloatStatusText = health.IsBufferbloat
-                        ? $"⚠ High Queue Saturation (+{health.BufferbloatDeltaMs} ms)"
-                        : "Clean Queue (No delay penalty)";
-                    BufferbloatColorHex = health.IsBufferbloat ? "#F59E0B" : "#10B981";
-                    TargetHostText = health.TargetHost;
-                    HealthSummaryText = health.GradeDescription;
+                    ApplyHealthTelemetry(health);
                 }
             }
 
@@ -226,10 +212,11 @@ public class MainViewModel : INotifyPropertyChanged
         {
             void Apply()
             {
+                _lastLatencyTelemetry = telemetry;
                 if (ShowPingLatency && CurrentHealth == null)
                 {
                     LatencyText = telemetry.DisplayText;
-                    LatencyColorHex = telemetry.ColorHex;
+                    LatencyColorHex = CurrentTokens.ResolveStatusColorHex(telemetry.ColorHex);
                 }
             }
 
@@ -391,6 +378,14 @@ public class MainViewModel : INotifyPropertyChanged
     public SolidColorBrush SegmentActiveBgBrush => CurrentTokens.SegmentActiveBgBrush;
     public SolidColorBrush SegmentActiveFgBrush => CurrentTokens.SegmentActiveFgBrush;
     public SolidColorBrush UnitBadgeTextBrush => CurrentTokens.UnitBadgeTextBrush;
+    public SolidColorBrush TooltipBgBrush => CurrentTokens.TooltipBgBrush;
+    public SolidColorBrush TooltipBorderBrush => CurrentTokens.TooltipBorderBrush;
+    public SolidColorBrush StatusOptimalBrush => CurrentTokens.StatusOptimalBrush;
+    public SolidColorBrush StatusInfoBrush => CurrentTokens.StatusInfoBrush;
+    public SolidColorBrush StatusWarningBrush => CurrentTokens.StatusWarningBrush;
+    public SolidColorBrush StatusCriticalBrush => CurrentTokens.StatusCriticalBrush;
+    public SolidColorBrush ReadableDownloadBrush => CurrentTokens.ReadableDownloadBrush;
+    public SolidColorBrush ReadableUploadBrush => CurrentTokens.ReadableUploadBrush;
     public LinearGradientBrush DownloadAreaBrush => CurrentTokens.DownloadAreaBrush;
     public LinearGradientBrush UploadAreaBrush => CurrentTokens.UploadAreaBrush;
     public string DownloadColorHex => CurrentTokens.DownloadColorHex;
@@ -421,6 +416,14 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(SegmentActiveBgBrush));
         OnPropertyChanged(nameof(SegmentActiveFgBrush));
         OnPropertyChanged(nameof(UnitBadgeTextBrush));
+        OnPropertyChanged(nameof(TooltipBgBrush));
+        OnPropertyChanged(nameof(TooltipBorderBrush));
+        OnPropertyChanged(nameof(StatusOptimalBrush));
+        OnPropertyChanged(nameof(StatusInfoBrush));
+        OnPropertyChanged(nameof(StatusWarningBrush));
+        OnPropertyChanged(nameof(StatusCriticalBrush));
+        OnPropertyChanged(nameof(ReadableDownloadBrush));
+        OnPropertyChanged(nameof(ReadableUploadBrush));
         OnPropertyChanged(nameof(DownloadAreaBrush));
         OnPropertyChanged(nameof(UploadAreaBrush));
         OnPropertyChanged(nameof(DownloadColorHex));
@@ -428,6 +431,79 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(AccentGlowHex));
         OnPropertyChanged(nameof(CardBackgroundHex));
         OnPropertyChanged(nameof(CardBorderHex));
+        ApplyThemeStatusColors();
+    }
+
+    private void ApplyHealthTelemetry(NetworkHealthTelemetry health)
+    {
+        var tokens = CurrentTokens;
+        LatencyText = health.DisplayBadgeText;
+        LatencyColorHex = tokens.ResolveStatusColorHex(health.DisplayBadgeColorHex);
+        IsBufferbloatActive = health.IsBufferbloat;
+        NetworkQualityGradeText = health.GradeLabel;
+        NetworkQualityGradeColorHex = tokens.ResolveStatusColorHex(health.GradeColorHex);
+        LatencyMinMaxText = $"{health.MinRttMs} ms / {health.MaxRttMs} ms (Avg: {health.AvgRttMs} ms)";
+        JitterText = $"± {health.JitterMs:F1} ms";
+        JitterRatingText = health.JitterLabel;
+        JitterColorHex = tokens.ResolveStatusColorHex(health.JitterColorHex);
+        PacketLossText = $"{health.PacketLossPercent:F1}% ({health.LossCount}/{health.TotalProbesInWindow})";
+        PacketLossColorHex = tokens.ResolveStatusColorHex(health.PacketLossColorHex);
+        BufferbloatStatusText = health.IsBufferbloat
+            ? $"⚠ High Queue Saturation (+{health.BufferbloatDeltaMs} ms)"
+            : "Clean Queue (No delay penalty)";
+        BufferbloatColorHex = tokens.ResolveStatusColorHex(health.IsBufferbloat ? "#F59E0B" : "#10B981");
+        TargetHostText = health.TargetHost;
+        HealthSummaryText = health.GradeDescription;
+    }
+
+    private void ApplyThemeStatusColors()
+    {
+        var tokens = CurrentTokens;
+        if (!ShowPingLatency || !IsConnected)
+        {
+            LatencyColorHex = tokens.StatusOfflineHex;
+        }
+        else if (CurrentHealth != null)
+        {
+            ApplyHealthTelemetry(CurrentHealth);
+        }
+        else if (_lastLatencyTelemetry != null)
+        {
+            LatencyColorHex = tokens.ResolveStatusColorHex(_lastLatencyTelemetry.ColorHex);
+        }
+        else
+        {
+            LatencyColorHex = tokens.StatusOfflineHex;
+        }
+
+        if (CurrentHealth == null)
+        {
+            NetworkQualityGradeColorHex = tokens.StatusOptimalHex;
+            JitterColorHex = tokens.StatusOfflineHex;
+            PacketLossColorHex = tokens.StatusOptimalHex;
+            BufferbloatColorHex = tokens.StatusOptimalHex;
+        }
+
+        string quotaHex = string.IsNullOrEmpty(_currentQuota.ProgressColorHex)
+            ? tokens.StatusOptimalHex
+            : tokens.ResolveStatusColorHex(_currentQuota.ProgressColorHex);
+        DataCapProgressColorHex = quotaHex;
+        DataCapProgressBrush = CreateFrozenBrushFromHex(quotaHex, tokens.StatusOptimalBrush);
+    }
+
+    private static SolidColorBrush CreateFrozenBrushFromHex(string hex, SolidColorBrush fallback)
+    {
+        try
+        {
+            var col = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+            var brush = new SolidColorBrush(col);
+            brush.Freeze();
+            return brush;
+        }
+        catch
+        {
+            return fallback;
+        }
     }
 
     public void SetTheme(ThemePalette palette)
@@ -471,7 +547,7 @@ public class MainViewModel : INotifyPropertyChanged
                 {
                     _pingService.Stop();
                     LatencyText = "--";
-                    LatencyColorHex = "#64748B";
+                    LatencyColorHex = CurrentTokens.StatusOfflineHex;
                 }
             }
         }
@@ -1004,7 +1080,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (!connected)
         {
             LatencyText = "--";
-            LatencyColorHex = "#64748B";
+            LatencyColorHex = CurrentTokens.StatusOfflineHex;
         }
 
         DownloadSpeedText = UnitFormatter.FormatSpeed(dlBytes, CurrentUnit);
@@ -1114,16 +1190,9 @@ public class MainViewModel : INotifyPropertyChanged
             DataCapUsageText = $"{info.FormattedUsed} / {info.FormattedCap} ({info.UsagePercent:F1}%)";
             DataCapDaysLeftText = $"{info.DaysRemainingInCycle} days left";
             DataCapProgressPercent = Math.Clamp(info.UsagePercent, 0, 100);
-            DataCapProgressColorHex = info.ProgressColorHex;
-            try
-            {
-                var col = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(info.ProgressColorHex);
-                DataCapProgressBrush = new SolidColorBrush(col);
-            }
-            catch
-            {
-                DataCapProgressBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(16, 185, 129));
-            }
+            string resolvedQuotaHex = CurrentTokens.ResolveStatusColorHex(info.ProgressColorHex);
+            DataCapProgressColorHex = resolvedQuotaHex;
+            DataCapProgressBrush = CreateFrozenBrushFromHex(resolvedQuotaHex, CurrentTokens.StatusOptimalBrush);
 
             DataCapAlertLevel = info.AlertLevel;
             DataCapHasAlertWarning = info.IsEnabled && info.AlertLevel != QuotaAlertLevel.Normal;
@@ -1159,6 +1228,85 @@ public class MainViewModel : INotifyPropertyChanged
     public void EvaluateDataCap()
     {
         _dataCapService.EvaluateQuota();
+    }
+
+    public void ClearUsageHistory()
+    {
+        _processNetworkService.Reset();
+        _processNetworkService.Journal.ClearAllHistory();
+        _networkService.ResetSessionTotals();
+        _rollingHistoryService.Clear();
+        TopProcesses.Clear();
+        HasTopProcesses = false;
+        SessionStatsText = "Session: ↓ 0 B  ↑ 0 B";
+        EvaluateDataCap();
+    }
+
+    public void ResetAllSavedData(bool clearCrashLogs = false)
+    {
+        ClearUsageHistory();
+        _dataCapService.ResetAlertHistory();
+
+        var defaults = new AppSettings();
+        _settings.PingTargetHost = defaults.PingTargetHost;
+        _settings.PingIntervalSeconds = defaults.PingIntervalSeconds;
+        _settings.RefreshIntervalMs = defaults.RefreshIntervalMs;
+        _settings.GhostHotkeyText = defaults.GhostHotkeyText;
+        _settings.MaxProcessInspectorCount = defaults.MaxProcessInspectorCount;
+        _settings.EnableEdgeSnapping = defaults.EnableEdgeSnapping;
+        _settings.WindowLeft = defaults.WindowLeft;
+        _settings.WindowTop = defaults.WindowTop;
+        _settings.CompactLeft = defaults.CompactLeft;
+        _settings.CompactTop = defaults.CompactTop;
+        _settings.DataCapGigabytes = defaults.DataCapGigabytes;
+        _settings.BillingCycleResetDay = defaults.BillingCycleResetDay;
+        _settings.WarningThresholdPercent = defaults.WarningThresholdPercent;
+        _settings.CriticalThresholdPercent = defaults.CriticalThresholdPercent;
+        _settings.EnableToastNotifications = defaults.EnableToastNotifications;
+        _settings.LastNotifiedThreshold = defaults.LastNotifiedThreshold;
+        _settings.LastNotifiedCycleStart = defaults.LastNotifiedCycleStart;
+
+        AlwaysOnTop = defaults.AlwaysOnTop;
+        CurrentUnit = defaults.Unit;
+        GhostOpacity = defaults.GhostOpacity;
+        IsGhostMode = defaults.IsGhostMode;
+        WindowOpacity = defaults.Opacity;
+        ShowSparkline = defaults.ShowSparkline;
+        ShowFooter = defaults.ShowFooter;
+        ShowPingLatency = defaults.ShowPingLatency;
+        StartMinimizedOnBoot = defaults.StartMinimizedOnBoot;
+        StartWithWindows = defaults.StartWithWindows;
+        ShowProcessInspector = defaults.ShowProcessInspector;
+        IsProcessInspectorExpanded = defaults.IsProcessInspectorExpanded;
+        IsProcessInspectorTotalMode = defaults.IsProcessInspectorTotalMode;
+        IsCompactMode = defaults.IsCompactMode;
+        UiScale = defaults.UiScale;
+        CurrentTheme = defaults.Theme;
+        SetAdapter(defaults.SelectedAdapterId);
+
+        _isDataCapEnabled = defaults.DataCapEnabled;
+        _settings.DataCapEnabled = defaults.DataCapEnabled;
+        OnPropertyChanged(nameof(IsDataCapEnabled));
+        OnPropertyChanged(nameof(DataCapGigabytes));
+        _dataCapService.UpdateSettings(
+            defaults.DataCapEnabled,
+            defaults.DataCapGigabytes,
+            defaults.BillingCycleResetDay,
+            defaults.WarningThresholdPercent,
+            defaults.CriticalThresholdPercent,
+            defaults.EnableToastNotifications);
+
+        _settingsService.Save(_settings);
+        RequestResetPosition?.Invoke();
+
+        if (_settingsService is SettingsService realSettings)
+        {
+            realSettings.DeleteSavedFile();
+        }
+        if (clearCrashLogs)
+        {
+            App.ClearCrashLogs();
+        }
     }
 
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)

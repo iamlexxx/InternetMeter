@@ -245,4 +245,24 @@ public class TrafficJournalServiceTests : IDisposable
         Assert.Equal((3000L, 700L, 3700L, 1, 1), todaySummary);
         Assert.Equal((3000L, 700L, 3700L, 1, 1), monthSummary);
     }
+
+    [Fact]
+    public void ClearAllHistory_ClearsSessionAndDeletesPersistedFile()
+    {
+        _journal.RecordTraffic("browser.exe", null, null, 5000, 1000, 0, 0, true);
+        _journal.SaveHistory();
+        Assert.True(File.Exists(_tempFile));
+        Assert.NotEmpty(_journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps));
+        Assert.NotEmpty(_journal.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps));
+
+        _journal.ClearAllHistory();
+
+        Assert.Empty(_journal.GetRecords(TrafficTimeframe.Session, SpeedUnit.Mbps));
+        Assert.Empty(_journal.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps));
+        Assert.False(File.Exists(_tempFile));
+
+        var reloaded = new TrafficJournalService(_tempFile);
+        Assert.Empty(reloaded.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps));
+        Assert.Empty(reloaded.GetRecords(TrafficTimeframe.Month, SpeedUnit.Mbps));
+    }
 }

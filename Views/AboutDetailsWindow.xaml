@@ -64,6 +64,7 @@
                     <!-- Close Button -->
                     <Button Grid.Column="1"
                             Content="✕"
+                            AutomationProperties.Name="Close Application Specifications"
                             Style="{StaticResource ThemeWindowCloseBtnStyle}"
                             Click="CloseButton_Click"
                             ToolTip="Close (Esc)"/>
@@ -123,7 +124,7 @@
 
                             <!-- Dependencies -->
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="Dependencies:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Zero 3rd-Party Packages (100% Native BCL)" Foreground="{Binding Theme.UploadBrush}" FontWeight="SemiBold" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Zero 3rd-Party Packages (100% Native BCL)" Foreground="{Binding Theme.ReadableUploadBrush}" FontWeight="SemiBold" FontSize="10.5" Margin="0,2.5"/>
 
                             <!-- License -->
                             <TextBlock Grid.Row="6" Grid.Column="0" Text="Software License:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
@@ -156,7 +157,7 @@
                                     <TextBlock Text="Microsoft open-source UI &amp; networking platform (github.com/dotnet)" Foreground="{Binding Theme.TextMutedBrush}" FontSize="9.5" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Background="{Binding Theme.ActionButtonBgBrush}" BorderBrush="{Binding Theme.SurfaceBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
-                                    <TextBlock Text="MIT License" Foreground="{Binding Theme.UploadBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                    <TextBlock Text="MIT License" Foreground="{Binding Theme.ReadableUploadBrush}" FontSize="9" FontWeight="SemiBold"/>
                                 </Border>
                             </Grid>
 

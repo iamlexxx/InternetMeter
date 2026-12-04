@@ -368,7 +368,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void ToggleElementToolTip(object sender, MouseButtonEventArgs e)
+    private static void ToggleElementToolTip(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         if (sender is FrameworkElement fe && fe.ToolTip is System.Windows.Controls.ToolTip tt)
@@ -378,10 +378,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+    private void PingBadge_Click(object sender, RoutedEventArgs e) =>
         ToggleElementToolTip(sender, e);
 
-    private void CompactPingBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+    private void CompactPingBadge_Click(object sender, RoutedEventArgs e) =>
         ToggleElementToolTip(sender, e);
 
     private void SetupSystemTray()
@@ -735,7 +735,8 @@ public partial class MainWindow : Window
             _viewModel.CurrentUnit,
             _viewModel.IsKernelTrackingActive,
             RestartAsAdmin,
-            _viewModel.CurrentTheme)));
+            _viewModel.CurrentTheme,
+            _viewModel.ClearUsageHistory)));
     }
 
     public void OpenAnalyticsWindow()
@@ -786,7 +787,7 @@ public partial class MainWindow : Window
         });
     }
 
-    private void DataCapPanel_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void DataCapPanel_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ClickCount == 2)
         {
@@ -796,6 +797,30 @@ public partial class MainWindow : Window
         }
 
         ToggleElementToolTip(sender, e);
+    }
+
+    private void DataCapPanel_Click(object sender, RoutedEventArgs e)
+    {
+        OpenDataCapConfig();
+    }
+
+    private void MenuResetAllData_Click(object sender, RoutedEventArgs e)
+    {
+        var result = System.Windows.MessageBox.Show(
+            this,
+            "Are you sure you want to delete all saved usage history, clear crash logs, and reset all InternetMeter settings to their defaults?\n\nThis action cannot be undone.",
+            "Reset All Saved Data",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            _viewModel.ResetAllSavedData(clearCrashLogs: true);
+            if (_reportWindow != null && _reportWindow.IsLoaded)
+            {
+                _reportWindow.RefreshData();
+            }
+        }
     }
 
     private void MenuDataCap_Click(object sender, RoutedEventArgs e)

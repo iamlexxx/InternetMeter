@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-136%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-141%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -143,7 +143,7 @@ flowchart TD
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 136 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 141 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---
@@ -186,6 +186,11 @@ All user configurations and persistent historical traffic logs are stored in:
 ├── usage_history.json    # Daily aggregated traffic journal by process
 └── crash.log             # Global unhandled exception diagnostics (when errors occur)
 ```
+
+### 🔒 Privacy
+- **100% Local Data**: InternetMeter collects no analytics, telemetry, or personal data—settings, usage history, and crash logs never leave your machine.
+- **Minimal Outbound Traffic**: The only network packets sent by the app are optional ICMP echo pings to the configured target host (`1.1.1.1` by default) when **Show Ping Latency** is enabled.
+- **In-App Data Deletion**: Use **Clear History...** in the Traffic Usage Report window to wipe saved traffic history, or **Reset All Saved Data...** in the tray/context menu to clear history, crash logs, and settings back to defaults.
 
 ---
 
