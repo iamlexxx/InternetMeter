@@ -157,7 +157,7 @@
                                FontWeight="Bold"
                                FontSize="13"
                                VerticalAlignment="Center"/>
-                    <TextBlock Text="— 60-Minute Rolling Inspector"
+                    <TextBlock Text="— 24h Rolling Inspector"
                                Foreground="{Binding CurrentTokens.TextMutedBrush}"
                                FontSize="12"
                                Margin="6,0,0,0"
@@ -174,18 +174,48 @@
                         CornerRadius="6"
                         Padding="2">
                     <StackPanel Orientation="Horizontal">
+                        <Button x:Name="Tab5mBtn"
+                                Content="5m"
+                                Padding="8,4"
+                                AutomationProperties.Name="5 Minutes"
+                                ToolTip="5 Minutes"
+                                Style="{StaticResource TabPillStyle}"
+                                Click="Tab5m_Click"/>
                         <Button x:Name="Tab15mBtn"
-                                Content="15 Minutes"
+                                Content="15m"
+                                Padding="8,4"
+                                AutomationProperties.Name="15 Minutes"
+                                ToolTip="15 Minutes"
                                 Style="{StaticResource TabPillStyle}"
                                 Click="Tab15m_Click"/>
                         <Button x:Name="Tab30mBtn"
-                                Content="30 Minutes"
+                                Content="30m"
+                                Padding="8,4"
+                                AutomationProperties.Name="30 Minutes"
+                                ToolTip="30 Minutes"
                                 Style="{StaticResource TabPillStyle}"
                                 Click="Tab30m_Click"/>
                         <Button x:Name="Tab60mBtn"
-                                Content="60 Minutes"
+                                Content="1h"
+                                Padding="8,4"
+                                AutomationProperties.Name="1 Hour"
+                                ToolTip="1 Hour"
                                 Style="{StaticResource TabPillStyle}"
                                 Click="Tab60m_Click"/>
+                        <Button x:Name="Tab6hBtn"
+                                Content="6h"
+                                Padding="8,4"
+                                AutomationProperties.Name="6 Hours"
+                                ToolTip="6 Hours"
+                                Style="{StaticResource TabPillStyle}"
+                                Click="Tab6h_Click"/>
+                        <Button x:Name="Tab24hBtn"
+                                Content="24h"
+                                Padding="8,4"
+                                AutomationProperties.Name="24 Hours"
+                                ToolTip="24 Hours"
+                                Style="{StaticResource TabPillStyle}"
+                                Click="Tab24h_Click"/>
                     </StackPanel>
                 </Border>
 
@@ -341,11 +371,17 @@
 
                     <!-- X-Axis Timeline Markers -->
                     <Grid Grid.Row="1" Margin="2,4,2,0">
-                        <TextBlock x:Name="XAxisStartLabel" Text="-60m" HorizontalAlignment="Left" Foreground="{Binding CurrentTokens.TextMutedBrush}" FontSize="9.5" FontFamily="Consolas"/>
-                        <TextBlock x:Name="XAxisQuarterLabel" Text="-45m" HorizontalAlignment="Center" Margin="-200,0,0,0" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
-                        <TextBlock x:Name="XAxisMidLabel" Text="-30m" HorizontalAlignment="Center" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
-                        <TextBlock x:Name="XAxisThreeQuarterLabel" Text="-15m" HorizontalAlignment="Center" Margin="200,0,0,0" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
-                        <TextBlock Text="Now" HorizontalAlignment="Right" Foreground="{Binding CurrentTokens.TextMutedBrush}" FontSize="9.5" FontWeight="SemiBold" FontFamily="Consolas"/>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="XAxisStartLabel" Grid.Column="0" Text="-60m" HorizontalAlignment="Left" Foreground="{Binding CurrentTokens.TextMutedBrush}" FontSize="9.5" FontFamily="Consolas"/>
+                        <TextBlock x:Name="XAxisQuarterLabel" Grid.Column="0" Grid.ColumnSpan="2" Text="-45m" HorizontalAlignment="Center" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
+                        <TextBlock x:Name="XAxisMidLabel" Grid.Column="0" Grid.ColumnSpan="4" Text="-30m" HorizontalAlignment="Center" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
+                        <TextBlock x:Name="XAxisThreeQuarterLabel" Grid.Column="2" Grid.ColumnSpan="2" Text="-15m" HorizontalAlignment="Center" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas"/>
+                        <TextBlock Grid.Column="3" Text="Now" HorizontalAlignment="Right" Foreground="{Binding CurrentTokens.TextMutedBrush}" FontSize="9.5" FontWeight="SemiBold" FontFamily="Consolas"/>
                     </Grid>
                 </Grid>
             </Grid>

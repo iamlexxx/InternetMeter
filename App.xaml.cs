@@ -54,7 +54,7 @@ public partial class App : WpfApplication
         var settingsService = new SettingsService();
         var autoStartService = new AutoStartService();
         _processNetworkService = new ProcessNetworkService();
-        var rollingHistoryService = new RollingHistoryService();
+        var rollingHistoryService = new RollingHistoryService(RollingHistoryService.DefaultCapacity, enablePersistence: true);
         _pingService = new PingService();
         _viewModel = new MainViewModel(networkService, settingsService, _pingService, autoStartService, _processNetworkService, rollingHistoryService);
 
@@ -160,6 +160,7 @@ public partial class App : WpfApplication
             if (Current is App app)
             {
                 app._viewModel?.Journal.SaveHistory();
+                app._viewModel?.RollingHistory.Save();
                 app._processNetworkService?.Dispose();
             }
             ReleaseMutexHandle();
@@ -180,6 +181,7 @@ public partial class App : WpfApplication
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
         _viewModel?.Journal.SaveHistory();
+        _viewModel?.RollingHistory.Save();
         base.OnSessionEnding(e);
     }
 
@@ -194,6 +196,7 @@ public partial class App : WpfApplication
         }
 
         _viewModel?.Journal.SaveHistory();
+        _viewModel?.RollingHistory.Save();
         _processNetworkService?.Dispose();
         _pingService?.Dispose();
         ReleaseMutexHandle();
@@ -205,6 +208,7 @@ public partial class App : WpfApplication
     {
         WriteCrashLog("DispatcherUnhandledException", e.Exception, isTerminating: true);
         _viewModel?.Journal.SaveHistory();
+        _viewModel?.RollingHistory.Save();
     }
 
     private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -213,6 +217,7 @@ public partial class App : WpfApplication
         if (e.IsTerminating)
         {
             _viewModel?.Journal.SaveHistory();
+            _viewModel?.RollingHistory.Save();
         }
     }
 

@@ -112,7 +112,7 @@
 
                             <!-- Network Engine -->
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="Network Telemetry:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="NDIS 6.x Physical Sampling &amp; 60m History" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="NDIS 6.x Physical Sampling &amp; 24h History" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="10.5" Margin="0,2.5"/>
 
                             <!-- Per-App Telemetry -->
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="Per-App Tracking:" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,2.5"/>

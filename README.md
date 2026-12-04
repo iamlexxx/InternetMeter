@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-141%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-147%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -58,10 +58,10 @@ Ideal for metered broadband, cellular 4G/5G hotspots, and remote work tethering:
 - **Tiered Action Center Toast Notifications**: Dispatches native Windows balloon notifications at configurable Warning (`50%–90%`, default `80%`), Critical (`85%–99%`, default `95%`), and Exceeded (`100%`) consumption thresholds with single-fire deduplication.
 - **Dedicated Configuration Modal**: Quick presets (`25 GB` to `2 TB`), reset day slider ($1 - 31$), and live cycle date calculation preview.
 
-### 3. 📈 Rolling 60-Minute Detailed Bandwidth Analytics Window
+### 3. 📈 Rolling 24-Hour Detailed Bandwidth Analytics Window
 Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
-- **Continuous Ring Buffer**: Lightweight 3,600-sample in-memory ring buffer recorded at 1 Hz.
-- **Multi-Resolution Timeframes**: Switch smoothly between `15 Minutes`, `30 Minutes`, and `60 Minutes`.
+- **Persisted Live 1 Hz Ring Buffer**: 86,400-sample rolling buffer (up to 24 hours at 1 Hz) persisted locally to `%APPDATA%\InternetMeter\bandwidth_timeline.bin` across restarts and Admin relaunches, with live 1 Hz updates and time-aligned X-axis plotting.
+- **Multi-Resolution Timeframes**: Switch smoothly between `5m`, `15m`, `30m`, `1h`, `6h`, and `24h` (with peak-preserving pixel bucketing for smooth multi-hour rendering).
 - **Interactive Crosshair Scrubber**: Hover over the graph to inspect exact throughput, timestamps, and the top transmitting application active at that precise second.
 - **Hero Metrics**: Peak download throughput, peak upload throughput, total moved volume, and average rates.
 - **Instant CSV Export**: One-click RFC 4180 CSV export dumped directly to Downloads folder.
@@ -100,7 +100,7 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | **Toggle Ghost Mode** | Enable/disable click-through transparency |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | **Toggle Process Inspector** | Expand/collapse the top applications panel |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | **Traffic Usage Report** | Summon the historical traffic journal window |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> | **Bandwidth Analytics** | Open the 60-minute rolling vector graph window |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> | **Bandwidth Analytics** | Open the 24-hour rolling vector graph window |
 
 ---
 
@@ -129,7 +129,7 @@ flowchart TD
         PNS["ProcessNetworkService (ETW + Process/Socket Attribution)"]
         TJS["TrafficJournalService (Session & JSON History Persistence)"]
         PS["PingService (ICMP & RFC 3550 Jitter Engine)"]
-        RHS["RollingHistoryService (3,600s Ring Buffer)"]
+        RHS["RollingHistoryService (86,400s Persisted 24h Buffer)"]
         DCS["DataCapService (Leap-Safe Quota & Alerts)"]
         ASS["AutoStartService (Win32 Registry HKCU)"]
         STS["SettingsService (%APPDATA% JSON Store)"]
@@ -143,7 +143,7 @@ flowchart TD
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 141 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 147 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---
@@ -185,15 +185,16 @@ The framework-dependent build is placed at `publish/InternetMeter.exe`, and the 
 All user configurations and persistent historical traffic logs are stored in:
 ```
 %APPDATA%\InternetMeter\
-├── settings.json         # User preferences, themes, scale, data cap, hotkeys
-├── usage_history.json    # Daily aggregated traffic journal by process
-└── crash.log             # Global unhandled exception diagnostics (when errors occur)
+├── settings.json           # User preferences, themes, scale, data cap, hotkeys
+├── usage_history.json      # Daily aggregated traffic journal by process
+├── bandwidth_timeline.bin  # Persisted 24-hour 1 Hz rolling bandwidth timeline
+└── crash.log               # Global unhandled exception diagnostics (when errors occur)
 ```
 
 ### 🔒 Privacy
-- **100% Local Data**: InternetMeter collects no analytics, telemetry, or personal data—settings, usage history, and crash logs never leave your machine.
+- **100% Local Data**: InternetMeter collects no analytics, telemetry, or personal data—settings, usage history, timeline samples, and crash logs never leave your machine.
 - **Minimal Outbound Traffic**: The only network packets sent by the app are optional ICMP echo pings to the configured target host (`1.1.1.1` by default) when **Show Ping Latency** is enabled.
-- **In-App Data Deletion**: Use **Clear History...** in the Traffic Usage Report window to wipe saved traffic history, or **Reset All Saved Data...** in the tray/context menu to clear history, crash logs, and settings back to defaults.
+- **In-App Data Deletion**: Use **Clear History...** in the Traffic Usage Report window to wipe saved traffic history and the rolling bandwidth timeline, or **Reset All Saved Data...** in the tray/context menu to clear history, timeline data, crash logs, and settings back to defaults.
 
 ---
 

@@ -21,8 +21,9 @@ public partial class BandwidthAnalyticsWindow : Window
 {
     private readonly BandwidthAnalyticsViewModel _viewModel;
     private readonly DispatcherTimer _exportNoticeTimer;
+    private double? _hoverNormalizedX;
 
-    private static readonly SolidColorBrush InactiveTabBg = new(MediaColor.FromArgb(0, 0, 0, 0));
+    private static readonly SolidColorBrush InactiveTabBg = System.Windows.Media.Brushes.Transparent;
 
     public BandwidthAnalyticsWindow(BandwidthAnalyticsViewModel viewModel)
     {
@@ -56,6 +57,16 @@ public partial class BandwidthAnalyticsWindow : Window
         UpdateTabStyles();
     }
 
+    public void SetUnit(SpeedUnit unit)
+    {
+        _viewModel.CurrentUnit = unit;
+    }
+
+    public void RefreshData()
+    {
+        _viewModel.RefreshAnalytics();
+    }
+
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(BandwidthAnalyticsViewModel.CurrentTheme))
@@ -82,11 +93,19 @@ public partial class BandwidthAnalyticsWindow : Window
         _viewModel.CsvExportCompleted -= OnCsvExportCompleted;
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         _exportNoticeTimer.Stop();
+        _viewModel.Dispose();
     }
 
     private void OnRequestRedraw()
     {
-        Dispatcher.InvokeAsync(RedrawCanvas);
+        Dispatcher.InvokeAsync(() =>
+        {
+            RedrawCanvas();
+            if (_hoverNormalizedX.HasValue)
+            {
+                UpdateHoverOverlay(_hoverNormalizedX.Value);
+            }
+        });
     }
 
     private void OnCsvExportCompleted(string filePath)
@@ -137,6 +156,8 @@ public partial class BandwidthAnalyticsWindow : Window
         }
 
         double maxY = _viewModel.MaxYBytes > 0 ? _viewModel.MaxYBytes : 1024 * 1024;
+        const double maxGapSeconds = 10.0;
+        bool useBucketing = count > Math.Max(400, (int)Math.Ceiling(w * 2));
 
         var dlLineGeom = new StreamGeometry();
         var dlAreaGeom = new StreamGeometry();
@@ -148,37 +169,29 @@ public partial class BandwidthAnalyticsWindow : Window
         using (var ctxUlLine = ulLineGeom.Open())
         using (var ctxUlArea = ulAreaGeom.Open())
         {
-            double firstX = 0;
-            double firstDlY = h * (1.0 - Math.Clamp(samples[0].DownloadSpeedBytes / maxY, 0.0, 1.0));
-            double firstUlY = h * (1.0 - Math.Clamp(samples[0].UploadSpeedBytes / maxY, 0.0, 1.0));
-
-            // Start line curves
-            ctxDlLine.BeginFigure(new WpfPoint(firstX, firstDlY), isFilled: false, isClosed: false);
-            ctxUlLine.BeginFigure(new WpfPoint(firstX, firstUlY), isFilled: false, isClosed: false);
-
-            // Start area polygon curves
-            ctxDlArea.BeginFigure(new WpfPoint(firstX, h), isFilled: true, isClosed: true);
-            ctxDlArea.LineTo(new WpfPoint(firstX, firstDlY), isStroked: true, isSmoothJoin: true);
-
-            ctxUlArea.BeginFigure(new WpfPoint(firstX, h), isFilled: true, isClosed: true);
-            ctxUlArea.LineTo(new WpfPoint(firstX, firstUlY), isStroked: true, isSmoothJoin: true);
-
-            for (int i = 1; i < count; i++)
+            int segStart = 0;
+            for (int i = 1; i <= count; i++)
             {
-                double x = w * ((double)i / (count - 1));
-                double dlY = h * (1.0 - Math.Clamp(samples[i].DownloadSpeedBytes / maxY, 0.0, 1.0));
-                double ulY = h * (1.0 - Math.Clamp(samples[i].UploadSpeedBytes / maxY, 0.0, 1.0));
+                bool isGapOrEnd = i == count || (samples[i].Timestamp - samples[i - 1].Timestamp).TotalSeconds > maxGapSeconds;
+                if (!isGapOrEnd) continue;
 
-                ctxDlLine.LineTo(new WpfPoint(x, dlY), isStroked: true, isSmoothJoin: true);
-                ctxUlLine.LineTo(new WpfPoint(x, ulY), isStroked: true, isSmoothJoin: true);
+                int segLen = i - segStart;
+                if (segLen >= 2)
+                {
+                    if (useBucketing)
+                    {
+                        DrawBucketedSegment(samples, segStart, segLen, w, h, maxY, isDownload: true, ctxDlLine, ctxDlArea);
+                        DrawBucketedSegment(samples, segStart, segLen, w, h, maxY, isDownload: false, ctxUlLine, ctxUlArea);
+                    }
+                    else
+                    {
+                        DrawDirectSegment(samples, segStart, segLen, w, h, maxY, isDownload: true, ctxDlLine, ctxDlArea);
+                        DrawDirectSegment(samples, segStart, segLen, w, h, maxY, isDownload: false, ctxUlLine, ctxUlArea);
+                    }
+                }
 
-                ctxDlArea.LineTo(new WpfPoint(x, dlY), isStroked: true, isSmoothJoin: true);
-                ctxUlArea.LineTo(new WpfPoint(x, ulY), isStroked: true, isSmoothJoin: true);
+                segStart = i;
             }
-
-            // Close area polygons to bottom edge
-            ctxDlArea.LineTo(new WpfPoint(w, h), isStroked: true, isSmoothJoin: true);
-            ctxUlArea.LineTo(new WpfPoint(w, h), isStroked: true, isSmoothJoin: true);
         }
 
         dlLineGeom.Freeze();
@@ -192,6 +205,144 @@ public partial class BandwidthAnalyticsWindow : Window
         UploadAreaPath.Data = ulAreaGeom;
     }
 
+    private void DrawDirectSegment(
+        IReadOnlyList<BandwidthSample> samples,
+        int start,
+        int length,
+        double w,
+        double h,
+        double maxY,
+        bool isDownload,
+        StreamGeometryContext lineCtx,
+        StreamGeometryContext areaCtx)
+    {
+        double firstX = w * _viewModel.GetSampleNormalizedX(samples[start]);
+        double firstVal = isDownload ? samples[start].DownloadSpeedBytes : samples[start].UploadSpeedBytes;
+        double firstY = h * (1.0 - Math.Clamp(firstVal / maxY, 0.0, 1.0));
+
+        lineCtx.BeginFigure(new WpfPoint(firstX, firstY), isFilled: false, isClosed: false);
+        areaCtx.BeginFigure(new WpfPoint(firstX, h), isFilled: true, isClosed: true);
+        areaCtx.LineTo(new WpfPoint(firstX, firstY), isStroked: true, isSmoothJoin: true);
+
+        double lastX = firstX;
+        for (int idx = 1; idx < length; idx++)
+        {
+            var s = samples[start + idx];
+            double x = w * _viewModel.GetSampleNormalizedX(s);
+            double val = isDownload ? s.DownloadSpeedBytes : s.UploadSpeedBytes;
+            double y = h * (1.0 - Math.Clamp(val / maxY, 0.0, 1.0));
+
+            lineCtx.LineTo(new WpfPoint(x, y), isStroked: true, isSmoothJoin: true);
+            areaCtx.LineTo(new WpfPoint(x, y), isStroked: true, isSmoothJoin: true);
+            lastX = x;
+        }
+
+        areaCtx.LineTo(new WpfPoint(lastX, h), isStroked: true, isSmoothJoin: true);
+    }
+
+    private void DrawBucketedSegment(
+        IReadOnlyList<BandwidthSample> samples,
+        int start,
+        int length,
+        double w,
+        double h,
+        double maxY,
+        bool isDownload,
+        StreamGeometryContext lineCtx,
+        StreamGeometryContext areaCtx)
+    {
+        bool started = false;
+        double lastX = 0;
+
+        int currentBucket = -1;
+        double minY = 0; // Highest throughput in bucket (topmost Y)
+        double maxBucketY = 0; // Lowest throughput in bucket (bottommost Y)
+        double minYX = 0;
+        double maxYX = 0;
+        int minYIdx = 0;
+        int maxYIdx = 0;
+
+        void FlushBucket()
+        {
+            if (currentBucket < 0) return;
+
+            if (minYIdx == maxYIdx || Math.Abs(minY - maxBucketY) < 0.5)
+            {
+                EmitPoint(minYX, minY);
+            }
+            else if (minYIdx < maxYIdx)
+            {
+                EmitPoint(minYX, minY);
+                EmitPoint(maxYX, maxBucketY);
+            }
+            else
+            {
+                EmitPoint(maxYX, maxBucketY);
+                EmitPoint(minYX, minY);
+            }
+        }
+
+        void EmitPoint(double x, double y)
+        {
+            if (!started)
+            {
+                lineCtx.BeginFigure(new WpfPoint(x, y), isFilled: false, isClosed: false);
+                areaCtx.BeginFigure(new WpfPoint(x, h), isFilled: true, isClosed: true);
+                areaCtx.LineTo(new WpfPoint(x, y), isStroked: true, isSmoothJoin: true);
+                started = true;
+            }
+            else
+            {
+                lineCtx.LineTo(new WpfPoint(x, y), isStroked: true, isSmoothJoin: true);
+                areaCtx.LineTo(new WpfPoint(x, y), isStroked: true, isSmoothJoin: true);
+            }
+            lastX = x;
+        }
+
+        for (int idx = 0; idx < length; idx++)
+        {
+            var s = samples[start + idx];
+            double x = w * _viewModel.GetSampleNormalizedX(s);
+            double val = isDownload ? s.DownloadSpeedBytes : s.UploadSpeedBytes;
+            double y = h * (1.0 - Math.Clamp(val / maxY, 0.0, 1.0));
+            int bucket = (int)Math.Floor(x);
+
+            if (bucket != currentBucket)
+            {
+                FlushBucket();
+                currentBucket = bucket;
+                minY = y;
+                maxBucketY = y;
+                minYX = x;
+                maxYX = x;
+                minYIdx = idx;
+                maxYIdx = idx;
+            }
+            else
+            {
+                if (y < minY)
+                {
+                    minY = y;
+                    minYX = x;
+                    minYIdx = idx;
+                }
+                if (y > maxBucketY)
+                {
+                    maxBucketY = y;
+                    maxYX = x;
+                    maxYIdx = idx;
+                }
+            }
+        }
+
+        FlushBucket();
+
+        if (started)
+        {
+            areaCtx.LineTo(new WpfPoint(lastX, h), isStroked: true, isSmoothJoin: true);
+        }
+    }
+
     private void PlotCanvas_MouseMove(object sender, WpfMouseEventArgs e)
     {
         double w = GraphCanvas.ActualWidth;
@@ -202,42 +353,64 @@ public partial class BandwidthAnalyticsWindow : Window
         WpfPoint mousePos = e.GetPosition(GraphCanvas);
         double mouseX = Math.Clamp(mousePos.X, 0, w);
         double normalizedX = mouseX / w;
+        _hoverNormalizedX = normalizedX;
+
+        UpdateHoverOverlay(normalizedX);
+    }
+
+    private void UpdateHoverOverlay(double normalizedX)
+    {
+        double w = GraphCanvas.ActualWidth;
+        double h = GraphCanvas.ActualHeight;
+
+        if (w <= 0 || h <= 0)
+        {
+            HideHoverOverlay();
+            return;
+        }
 
         var sample = _viewModel.GetSampleAt(normalizedX);
         if (sample == null)
         {
-            PlotCanvas_MouseLeave(sender, e);
+            HideHoverOverlay();
             return;
         }
 
+        double sampleX = Math.Clamp(w * _viewModel.GetSampleNormalizedX(sample), 0, w);
         double maxY = _viewModel.MaxYBytes > 0 ? _viewModel.MaxYBytes : 1024 * 1024;
         double dlY = h * (1.0 - Math.Clamp(sample.DownloadSpeedBytes / maxY, 0.0, 1.0));
         double ulY = h * (1.0 - Math.Clamp(sample.UploadSpeedBytes / maxY, 0.0, 1.0));
 
-        // Position Crosshair
-        CrosshairLine.X1 = mouseX;
-        CrosshairLine.X2 = mouseX;
+        // Position Crosshair at exact sample timestamp coordinate
+        CrosshairLine.X1 = sampleX;
+        CrosshairLine.X2 = sampleX;
         CrosshairLine.Y1 = 0;
         CrosshairLine.Y2 = h;
         CrosshairLine.Visibility = Visibility.Visible;
 
         // Position Dots
-        Canvas.SetLeft(DlDot, mouseX - 4);
+        Canvas.SetLeft(DlDot, sampleX - 4);
         Canvas.SetTop(DlDot, dlY - 4);
         DlDot.Visibility = Visibility.Visible;
 
-        Canvas.SetLeft(UlDot, mouseX - 4);
+        Canvas.SetLeft(UlDot, sampleX - 4);
         Canvas.SetTop(UlDot, ulY - 4);
         UlDot.Visibility = Visibility.Visible;
 
-        // Update Tooltip
+        // Update Tooltip with explicit units
+        string unitLbl = UnitFormatter.GetUnitLabel(_viewModel.CurrentUnit);
         TooltipTimeText.Text = sample.Timestamp.ToString("HH:mm:ss");
-        TooltipDlText.Text = $"↓ {UnitFormatter.FormatSpeed(sample.DownloadSpeedBytes, _viewModel.CurrentUnit)}";
-        TooltipUlText.Text = $"↑ {UnitFormatter.FormatSpeed(sample.UploadSpeedBytes, _viewModel.CurrentUnit)}";
+        TooltipDlText.Text = $"↓ {UnitFormatter.FormatSpeed(sample.DownloadSpeedBytes, _viewModel.CurrentUnit)} {unitLbl}";
+        TooltipUlText.Text = $"↑ {UnitFormatter.FormatSpeed(sample.UploadSpeedBytes, _viewModel.CurrentUnit)} {unitLbl}";
 
         if (!string.IsNullOrEmpty(sample.TopProcessName) && sample.TopProcessSpeedBytes > 0)
         {
-            TooltipAppText.Text = $"{sample.TopProcessName} ({UnitFormatter.FormatSpeed(sample.TopProcessSpeedBytes, _viewModel.CurrentUnit)})";
+            string formattedProc = UnitFormatter.FormatSpeed(sample.TopProcessSpeedBytes, _viewModel.CurrentUnit);
+            string procDisplay = (formattedProc is "0.00" or "0.0" or "0") && _viewModel.CurrentUnit != SpeedUnit.KBps
+                ? $"{UnitFormatter.FormatSpeed(sample.TopProcessSpeedBytes, SpeedUnit.KBps)} KB/s"
+                : $"{formattedProc} {unitLbl}";
+
+            TooltipAppText.Text = $"{sample.TopProcessName} ({procDisplay})";
             TooltipAppText.Visibility = Visibility.Visible;
         }
         else
@@ -248,13 +421,13 @@ public partial class BandwidthAnalyticsWindow : Window
 
         // Measure tooltip for clamping
         TooltipBorder.Measure(new WpfSize(double.PositiveInfinity, double.PositiveInfinity));
-        double ttW = TooltipBorder.DesiredSize.Width > 0 ? TooltipBorder.DesiredSize.Width : 160;
+        double ttW = TooltipBorder.DesiredSize.Width > 0 ? TooltipBorder.DesiredSize.Width : 180;
         double ttH = TooltipBorder.DesiredSize.Height > 0 ? TooltipBorder.DesiredSize.Height : 70;
 
-        double ttX = mouseX + 14;
+        double ttX = sampleX + 14;
         if (ttX + ttW > w - 8)
         {
-            ttX = mouseX - ttW - 14;
+            ttX = sampleX - ttW - 14;
         }
         if (ttX < 8) ttX = 8;
 
@@ -275,6 +448,12 @@ public partial class BandwidthAnalyticsWindow : Window
 
     private void PlotCanvas_MouseLeave(object sender, WpfMouseEventArgs e)
     {
+        _hoverNormalizedX = null;
+        HideHoverOverlay();
+    }
+
+    private void HideHoverOverlay()
+    {
         CrosshairLine.Visibility = Visibility.Collapsed;
         DlDot.Visibility = Visibility.Collapsed;
         UlDot.Visibility = Visibility.Collapsed;
@@ -288,6 +467,9 @@ public partial class BandwidthAnalyticsWindow : Window
         var activeFg = tokens.TabActiveFgBrush;
         var inactiveFg = tokens.TextSecondaryBrush;
 
+        Tab5mBtn.Background = _viewModel.Is5mActive ? activeBg : InactiveTabBg;
+        Tab5mBtn.Foreground = _viewModel.Is5mActive ? activeFg : inactiveFg;
+
         Tab15mBtn.Background = _viewModel.Is15mActive ? activeBg : InactiveTabBg;
         Tab15mBtn.Foreground = _viewModel.Is15mActive ? activeFg : inactiveFg;
 
@@ -296,11 +478,24 @@ public partial class BandwidthAnalyticsWindow : Window
 
         Tab60mBtn.Background = _viewModel.Is60mActive ? activeBg : InactiveTabBg;
         Tab60mBtn.Foreground = _viewModel.Is60mActive ? activeFg : inactiveFg;
+
+        Tab6hBtn.Background = _viewModel.Is6hActive ? activeBg : InactiveTabBg;
+        Tab6hBtn.Foreground = _viewModel.Is6hActive ? activeFg : inactiveFg;
+
+        Tab24hBtn.Background = _viewModel.Is24hActive ? activeBg : InactiveTabBg;
+        Tab24hBtn.Foreground = _viewModel.Is24hActive ? activeFg : inactiveFg;
     }
 
     private void UpdateXAxisLabels()
     {
-        if (_viewModel.Is15mActive)
+        if (_viewModel.Is5mActive)
+        {
+            XAxisStartLabel.Text = "-5m";
+            XAxisQuarterLabel.Text = "-3m45s";
+            XAxisMidLabel.Text = "-2m30s";
+            XAxisThreeQuarterLabel.Text = "-1m15s";
+        }
+        else if (_viewModel.Is15mActive)
         {
             XAxisStartLabel.Text = "-15m";
             XAxisQuarterLabel.Text = "-11m";
@@ -314,38 +509,43 @@ public partial class BandwidthAnalyticsWindow : Window
             XAxisMidLabel.Text = "-15m";
             XAxisThreeQuarterLabel.Text = "-7m";
         }
-        else
+        else if (_viewModel.Is60mActive)
         {
             XAxisStartLabel.Text = "-60m";
             XAxisQuarterLabel.Text = "-45m";
             XAxisMidLabel.Text = "-30m";
             XAxisThreeQuarterLabel.Text = "-15m";
         }
+        else if (_viewModel.Is6hActive)
+        {
+            XAxisStartLabel.Text = "-6h";
+            XAxisQuarterLabel.Text = "-4h30m";
+            XAxisMidLabel.Text = "-3h";
+            XAxisThreeQuarterLabel.Text = "-1h30m";
+        }
+        else
+        {
+            XAxisStartLabel.Text = "-24h";
+            XAxisQuarterLabel.Text = "-18h";
+            XAxisMidLabel.Text = "-12h";
+            XAxisThreeQuarterLabel.Text = "-6h";
+        }
     }
 
-    private void Tab15m_Click(object sender, RoutedEventArgs e)
+    private void SelectTimeframe(TimeSpan timeframe)
     {
-        _viewModel.SetTimeframe(TimeSpan.FromMinutes(15));
+        _viewModel.SetTimeframe(timeframe);
         UpdateTabStyles();
         UpdateXAxisLabels();
         RedrawCanvas();
     }
 
-    private void Tab30m_Click(object sender, RoutedEventArgs e)
-    {
-        _viewModel.SetTimeframe(TimeSpan.FromMinutes(30));
-        UpdateTabStyles();
-        UpdateXAxisLabels();
-        RedrawCanvas();
-    }
-
-    private void Tab60m_Click(object sender, RoutedEventArgs e)
-    {
-        _viewModel.SetTimeframe(TimeSpan.FromMinutes(60));
-        UpdateTabStyles();
-        UpdateXAxisLabels();
-        RedrawCanvas();
-    }
+    private void Tab5m_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromMinutes(5));
+    private void Tab15m_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromMinutes(15));
+    private void Tab30m_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromMinutes(30));
+    private void Tab60m_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromMinutes(60));
+    private void Tab6h_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromHours(6));
+    private void Tab24h_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TimeSpan.FromHours(24));
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

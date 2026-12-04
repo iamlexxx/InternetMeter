@@ -25,7 +25,7 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
     private string _currentSortBy = "total";
     private bool _sortDescending = true;
 
-    private static readonly SolidColorBrush InactiveTabBg = new(System.Windows.Media.Color.FromArgb(0, 0, 0, 0));
+    private static readonly SolidColorBrush InactiveTabBg = System.Windows.Media.Brushes.Transparent;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

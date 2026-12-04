@@ -9,6 +9,7 @@ public interface IRollingHistoryService
     void RecordSample(DateTime timestamp, double downloadSpeedBytes, double uploadSpeedBytes, string? topProcessName, double topProcessSpeedBytes);
     IReadOnlyList<BandwidthSample> GetSamples(TimeSpan duration);
     IReadOnlyList<BandwidthSample> GetAllSamples();
+    void Save();
     void Clear();
     event Action<BandwidthSample>? SampleRecorded;
 }

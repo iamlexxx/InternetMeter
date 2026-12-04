@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         _viewModel.CompactModeToggled += OnCompactModeToggled;
         _viewModel.UiScaleChanged += OnUiScaleChanged;
         _viewModel.ThemeChanged += OnThemeChanged;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         Loaded += MainWindow_Loaded;
         SizeChanged += MainWindow_SizeChanged;
@@ -459,6 +460,20 @@ public partial class MainWindow : Window
         });
     }
 
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.CurrentUnit))
+        {
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_analyticsWindow != null && _analyticsWindow.IsLoaded)
+                {
+                    _analyticsWindow.SetUnit(_viewModel.CurrentUnit);
+                }
+            });
+        }
+    }
+
     private void OnThemeChanged(ThemePalette theme)
     {
         Dispatcher.InvokeAsync(() =>
@@ -736,14 +751,30 @@ public partial class MainWindow : Window
             _viewModel.IsKernelTrackingActive,
             RestartAsAdmin,
             _viewModel.CurrentTheme,
-            _viewModel.ClearUsageHistory)));
+            OnUsageHistoryClearedFromReport)));
+    }
+
+    private void OnUsageHistoryClearedFromReport()
+    {
+        _viewModel.ClearUsageHistory();
+        if (_analyticsWindow != null && _analyticsWindow.IsLoaded)
+        {
+            _analyticsWindow.RefreshData();
+        }
     }
 
     public void OpenAnalyticsWindow()
     {
-        Dispatcher.InvokeAsync(() => ShowOrActivateWindow(ref _analyticsWindow, () =>
-            new Views.BandwidthAnalyticsWindow(
-                new BandwidthAnalyticsViewModel(_viewModel.RollingHistory, _viewModel.CurrentUnit, _viewModel.CurrentTheme))));
+        Dispatcher.InvokeAsync(() => ShowOrActivateWindow(
+            ref _analyticsWindow,
+            () => new Views.BandwidthAnalyticsWindow(
+                new BandwidthAnalyticsViewModel(_viewModel.RollingHistory, _viewModel.CurrentUnit, _viewModel.CurrentTheme)),
+            win =>
+            {
+                win.SetTheme(_viewModel.CurrentTheme);
+                win.SetUnit(_viewModel.CurrentUnit);
+                win.RefreshData();
+            }));
     }
 
     public void OpenDataCapConfig()
@@ -819,6 +850,10 @@ public partial class MainWindow : Window
             if (_reportWindow != null && _reportWindow.IsLoaded)
             {
                 _reportWindow.RefreshData();
+            }
+            if (_analyticsWindow != null && _analyticsWindow.IsLoaded)
+            {
+                _analyticsWindow.RefreshData();
             }
         }
     }
@@ -935,6 +970,7 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {

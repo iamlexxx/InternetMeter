@@ -10,12 +10,15 @@ using InternetMeter.Services;
 
 namespace InternetMeter.ViewModels;
 
-public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
+public class BandwidthAnalyticsViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly IRollingHistoryService _rollingHistory;
     private TimeSpan _selectedTimeframe = TimeSpan.FromMinutes(60);
     private SpeedUnit _currentUnit = SpeedUnit.MBps;
     private ThemePalette _currentTheme = ThemePalette.EmeraldSky;
+    private bool _disposed;
+    private DateTime _windowStart;
+    private DateTime _windowEnd;
 
     private string _peakDownloadText = "↓ 0 B/s";
     private string _peakDownloadSubtext = "No peak recorded";
@@ -47,8 +50,33 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
         _currentTheme = theme;
 
         ExportCsvCommand = new RelayCommand(ExportCsv);
+        _rollingHistory.SampleRecorded += OnSampleRecorded;
 
         RefreshAnalytics();
+    }
+
+    private void OnSampleRecorded(BandwidthSample _)
+    {
+        if (_disposed) return;
+
+        var app = System.Windows.Application.Current;
+        if (app != null && !app.Dispatcher.CheckAccess())
+        {
+            app.Dispatcher.InvokeAsync(() =>
+            {
+                if (!_disposed) RefreshAnalytics();
+            });
+            return;
+        }
+
+        RefreshAnalytics();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _rollingHistory.SampleRecorded -= OnSampleRecorded;
     }
 
     public TimeSpan SelectedTimeframe
@@ -60,17 +88,23 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
             {
                 _selectedTimeframe = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(Is5mActive));
                 OnPropertyChanged(nameof(Is15mActive));
                 OnPropertyChanged(nameof(Is30mActive));
                 OnPropertyChanged(nameof(Is60mActive));
+                OnPropertyChanged(nameof(Is6hActive));
+                OnPropertyChanged(nameof(Is24hActive));
                 RefreshAnalytics();
             }
         }
     }
 
+    public bool Is5mActive => _selectedTimeframe.TotalMinutes == 5;
     public bool Is15mActive => _selectedTimeframe.TotalMinutes == 15;
     public bool Is30mActive => _selectedTimeframe.TotalMinutes == 30;
     public bool Is60mActive => _selectedTimeframe.TotalMinutes == 60;
+    public bool Is6hActive => _selectedTimeframe.TotalHours == 6;
+    public bool Is24hActive => _selectedTimeframe.TotalHours == 24;
 
     public SpeedUnit CurrentUnit
     {
@@ -198,8 +232,22 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
 
     public void RefreshAnalytics()
     {
-        _currentSamples = _rollingHistory.GetSamples(_selectedTimeframe);
+        var rawSamples = _rollingHistory.GetSamples(_selectedTimeframe);
+        if (rawSamples.Count > 0)
+        {
+            _windowEnd = rawSamples[^1].Timestamp;
+            _windowStart = _windowEnd - _selectedTimeframe;
+            _currentSamples = rawSamples.Where(s => s.Timestamp > _windowStart).ToList();
+        }
+        else
+        {
+            _windowEnd = DateTime.Now;
+            _windowStart = _windowEnd - _selectedTimeframe;
+            _currentSamples = Array.Empty<BandwidthSample>();
+        }
+
         int count = _currentSamples.Count;
+        string windowLabel = FormatWindowLabel(_selectedTimeframe);
 
         string unitLbl = UnitFormatter.GetUnitLabel(CurrentUnit);
 
@@ -213,7 +261,7 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
             TotalVolumeSubtext = "↓ 0 B · ↑ 0 B";
             AverageRateText = $"{UnitFormatter.FormatSpeed(0, CurrentUnit)} {unitLbl}";
             AverageRateSubtext = $"↓ 0 {unitLbl} · ↑ 0 {unitLbl}";
-            SampleCountText = $"0 samples ({(int)_selectedTimeframe.TotalMinutes}m window)";
+            SampleCountText = $"0 samples · Live ({windowLabel} window)";
 
             MaxYBytes = 1024 * 1024;
             UpdateYAxisLabels(MaxYBytes);
@@ -279,7 +327,10 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
         AverageRateText = $"{UnitFormatter.FormatSpeed(avgDl + avgUl, CurrentUnit)} {unitLbl}";
         AverageRateSubtext = $"↓ {UnitFormatter.FormatSpeed(avgDl, CurrentUnit)} · ↑ {UnitFormatter.FormatSpeed(avgUl, CurrentUnit)} {unitLbl}";
 
-        SampleCountText = $"{count:N0} samples ({(int)_selectedTimeframe.TotalMinutes}m window)";
+        TimeSpan recordedSpan = _currentSamples[^1].Timestamp - _currentSamples[0].Timestamp;
+        SampleCountText = recordedSpan < _selectedTimeframe - TimeSpan.FromSeconds(10)
+            ? $"{count:N0} samples ({FormatRecordedSpan(recordedSpan)} recorded · {windowLabel} window)"
+            : $"{count:N0} samples · Live ({windowLabel} window)";
 
         double maxObserved = Math.Max(peakDl, peakUl);
         MaxYBytes = CalculateNiceYMax(maxObserved);
@@ -323,15 +374,103 @@ public class BandwidthAnalyticsViewModel : INotifyPropertyChanged
         return niceMb * 1024 * 1024;
     }
 
+    private static string FormatWindowLabel(TimeSpan timeframe)
+    {
+        return timeframe.TotalMinutes >= 60
+            ? $"{(int)Math.Round(timeframe.TotalHours)}h"
+            : $"{(int)Math.Round(timeframe.TotalMinutes)}m";
+    }
+
+    private static string FormatRecordedSpan(TimeSpan span)
+    {
+        if (span.TotalSeconds < 60)
+        {
+            return $"{Math.Max(1, (int)Math.Round(span.TotalSeconds))}s";
+        }
+        if (span.TotalHours >= 1)
+        {
+            int hours = (int)span.TotalHours;
+            int remMins = span.Minutes;
+            return remMins > 0 ? $"{hours}h {remMins}m" : $"{hours}h";
+        }
+        int mins = (int)span.TotalMinutes;
+        int secs = span.Seconds;
+        return secs > 0 ? $"{mins}m {secs}s" : $"{mins}m";
+    }
+
+    public double GetSampleNormalizedX(BandwidthSample sample)
+    {
+        double totalSeconds = _selectedTimeframe.TotalSeconds;
+        if (totalSeconds <= 0) return 1.0;
+
+        double offsetSeconds = (sample.Timestamp - _windowStart).TotalSeconds;
+        return Math.Clamp(offsetSeconds / totalSeconds, 0.0, 1.0);
+    }
+
     public BandwidthSample? GetSampleAt(double normalizedX)
     {
         if (_currentSamples.Count == 0) return null;
-        if (normalizedX <= 0) return _currentSamples[0];
-        if (normalizedX >= 1.0) return _currentSamples[_currentSamples.Count - 1];
 
-        int index = (int)Math.Round(normalizedX * (_currentSamples.Count - 1));
-        index = Math.Clamp(index, 0, _currentSamples.Count - 1);
-        return _currentSamples[index];
+        double clampedX = Math.Clamp(normalizedX, 0.0, 1.0);
+        DateTime targetTime = _windowStart + TimeSpan.FromSeconds(clampedX * _selectedTimeframe.TotalSeconds);
+
+        // Do not snap across large empty regions before the first recorded sample or inside offline gaps
+        TimeSpan gapTolerance = TimeSpan.FromSeconds(Math.Max(5.0, _selectedTimeframe.TotalSeconds * 0.01));
+        if (targetTime < _currentSamples[0].Timestamp - gapTolerance)
+        {
+            return null;
+        }
+
+        BandwidthSample candidate;
+        if (_currentSamples.Count == 1 || targetTime <= _currentSamples[0].Timestamp)
+        {
+            candidate = _currentSamples[0];
+        }
+        else if (targetTime >= _currentSamples[^1].Timestamp)
+        {
+            candidate = _currentSamples[^1];
+        }
+        else
+        {
+            int low = 0;
+            int high = _currentSamples.Count - 1;
+            while (low <= high)
+            {
+                int mid = low + ((high - low) / 2);
+                DateTime midTime = _currentSamples[mid].Timestamp;
+                if (midTime == targetTime)
+                {
+                    return _currentSamples[mid];
+                }
+                if (midTime < targetTime)
+                {
+                    low = mid + 1;
+                }
+                else
+                {
+                    high = mid - 1;
+                }
+            }
+
+            if (low >= _currentSamples.Count)
+            {
+                candidate = _currentSamples[^1];
+            }
+            else if (high < 0)
+            {
+                candidate = _currentSamples[0];
+            }
+            else
+            {
+                var before = _currentSamples[high];
+                var after = _currentSamples[low];
+                candidate = (targetTime - before.Timestamp) <= (after.Timestamp - targetTime) ? before : after;
+            }
+        }
+
+        return Math.Abs((candidate.Timestamp - targetTime).TotalSeconds) > gapTolerance.TotalSeconds
+            ? null
+            : candidate;
     }
 
     public string GenerateCsvContent()
