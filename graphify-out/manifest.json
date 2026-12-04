@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "MainWindow.xaml": {
-    "mtime": 1796360419.0371144,
-    "seen": 1796360484.036795,
-    "ast_hash": "dc58a0372e2ea4434a267ac7561f854a",
+    "mtime": 1796363554.5792103,
+    "seen": 1796363640.6693344,
+    "ast_hash": "1f58d7c8a19d4a0f7f2c8283e76a9bc3",
     "semantic_hash": ""
   },
   "MainWindow.xaml.cs": {
-    "mtime": 1796360652.6853433,
-    "seen": 1796360695.2201784,
-    "ast_hash": "c02c3af0ede73768b63d77fbd8a3008c",
+    "mtime": 1796363557.460513,
+    "seen": 1796363640.6693344,
+    "ast_hash": "11c1f617fdf53c039a43e78ed82abc38",
     "semantic_hash": ""
   },
   "Models/AppSettings.cs": {
@@ -1194,15 +1194,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796360655.909686,
-    "seen": 1796360695.2201784,
-    "ast_hash": "4382190b7db96beab7b35dd371cbc21f",
+    "mtime": 1796362877.8958168,
+    "seen": 1796363640.6693344,
+    "ast_hash": "396cc94c12a0a5ccd434dcdd47bfa6a6",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml": {
-    "mtime": 1796352314.012876,
-    "seen": 1796352344.6482134,
-    "ast_hash": "740c8ebfd7f6326e4a9134ae5fd9561a",
+    "mtime": 1796363555.9156718,
+    "seen": 1796363640.6693344,
+    "ast_hash": "0df53786123d23535d904a1b2da319ad",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml.cs": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "Resources/SharedThemeResources.xaml": {
-    "mtime": 1796345622.8217027,
-    "seen": 1796345928.92979,
-    "ast_hash": "fa9338c2fef3873d4ed0495ec4476525",
+    "mtime": 1796363553.2344263,
+    "seen": 1796363640.6693344,
+    "ast_hash": "8cd0b862b076f95dfa310a2bdf8458ed",
     "semantic_hash": ""
   },
   "Views/AboutDetailsWindow.xaml": {
@@ -1299,6 +1299,42 @@
     "mtime": 1796360658.764783,
     "seen": 1796360695.2201784,
     "ast_hash": "358c4c442edd8df01eda4e9040880689",
+    "semantic_hash": ""
+  },
+  "assets/readme-banner.jpg": {
+    "mtime": 1796363592.6591299,
+    "seen": 1796363640.6693344,
+    "ast_hash": "f94c5c84688afa34ed6791fe88aea46b",
+    "semantic_hash": ""
+  },
+  "assets/mode-compact-ribbon.png": {
+    "mtime": 1796363588.9797218,
+    "seen": 1796363640.6693344,
+    "ast_hash": "5aaccac0291803fb320d1ee32877d745",
+    "semantic_hash": ""
+  },
+  "assets/mode-full-hud.png": {
+    "mtime": 1796363588.9707427,
+    "seen": 1796363640.6693344,
+    "ast_hash": "70d4b208e26690fccc7afc00cd7fb1ab",
+    "semantic_hash": ""
+  },
+  "assets/mode-notch-expanded.png": {
+    "mtime": 1796363588.9757106,
+    "seen": 1796363640.6693344,
+    "ast_hash": "5d3ff07624b535b5e8e923ce9a774972",
+    "semantic_hash": ""
+  },
+  "assets/mode-notch-resting.png": {
+    "mtime": 1796363588.9777439,
+    "seen": 1796363640.6693344,
+    "ast_hash": "bf5a750d06553d31106f07176933cf94",
+    "semantic_hash": ""
+  },
+  "assets/mode-process-inspector.png": {
+    "mtime": 1796363588.972743,
+    "seen": 1796363640.6693344,
+    "ast_hash": "b48bc452f29c4bd6ec6cb67a2a58974f",
     "semantic_hash": ""
   }
 }

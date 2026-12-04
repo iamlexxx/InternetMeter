@@ -4,10 +4,43 @@
     <!-- Shared Vector Icon Geometries -->
     <Geometry x:Key="BarChartIconGeometry">M3,13 H7 V21 H3 Z M10,5 H14 V21 H10 Z M17,9 H21 V21 H17 Z</Geometry>
     <Geometry x:Key="ExportCsvIconGeometry">M12,3 V14 M8,10 L12,14 L16,10 M4,17 V19 A2,2 0 0,0 6,21 H18 A2,2 0 0,0 20,19 V17</Geometry>
-    <!-- Concept 9D: IM Echo Duplex (I↑ M↓) Logo Geometries in 64x64 Coordinate Space -->
-    <Geometry x:Key="AppLogoEchoGeometry">M25,43 L32,37 L38,41 L44.5,31 L52,35</Geometry>
+    <!-- Concept 9D: IM Duplex (I↑ M↓) Logo Geometries in 64x64 Coordinate Space -->
     <Geometry x:Key="AppLogoUpArrowGeometry">M15.5,29 V17 M10.5,22 L15.5,15 L20.5,22</Geometry>
-    <Geometry x:Key="AppLogoDownWaveGeometry">M26,38 L31,17 L37.5,32.5 L44,21 L49.5,44.5 M44,39.5 L49.5,47 L55,39.5</Geometry>
+    <Geometry x:Key="AppLogoDownWaveGeometry">M26,38 L31,17 L37.5,32.5 L44,21 L49.5,44.5 M43.2,40.8 L50.0,46.6 L53.5,38.4</Geometry>
+    <!-- Crisp Directional Speed Arrow Geometries in 12x12 Coordinate Space -->
+    <Geometry x:Key="DownArrowIconGeometry">M6,1.7 V9.9 M2.0,6.1 L6,10.3 L10.0,6.1</Geometry>
+    <Geometry x:Key="UpArrowIconGeometry">M6,10.3 V2.1 M2.0,5.9 L6,1.7 L10.0,5.9</Geometry>
+
+    <!-- Reusable Vector Directional Arrow (Default: Down; set Tag="Up" for Upload) -->
+    <Style x:Key="DirectionArrowStyle" TargetType="Control">
+        <Setter Property="Width" Value="11"/>
+        <Setter Property="Height" Value="12"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Viewbox Stretch="Uniform">
+                        <Canvas Width="12" Height="12">
+                            <Path x:Name="ArrowPath"
+                                  Data="{StaticResource DownArrowIconGeometry}"
+                                  Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Up">
+                            <Setter TargetName="ArrowPath" Property="Data" Value="{StaticResource UpArrowIconGeometry}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Theme-Aware ScrollBar Thumb Template -->
     <ControlTemplate x:Key="ThemeScrollBarThumbTemplate" TargetType="{x:Type Thumb}">

@@ -11,32 +11,45 @@
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
 
+<p align="center">
+  <img src="assets/readme-banner.jpg" alt="InternetMeter Hero Banner showcasing Floating HUD and Notch Mode" width="100%" />
+</p>
+
 ---
 
 ## 📸 Overview & Visual Modes
 
 InternetMeter lives unobtrusively on your desktop as an elegant floating HUD, an ultra-compact ribbon, or an expandable top-edge **Notch Mode**, displaying real-time physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
 
-```
-┌────────────────────────────────────────────────┐
-│  ⚡ All Sources    18 ms         📌   [MB/s]   │
-├────────────────────────────────────────────────┤
-│  ↓ 14.82 MB/s   ╱╲╱╲╱╲_                        │
-│  ↑  2.15 MB/s   ~/\~/\~~                       │
-├────────────────────────────────────────────────┤
-│  42.6 GB / 100.0 GB (42.6%)      18 days left  │
-│  [=====================>                     ] │
-├────────────────────────────────────────────────┤
-│  Session: ↓ 1.42 GB  ↑ 280 MB         ▲ Apps   │
-│  ┌──────────────────────────────────────────┐  │
-│  │ [Live] Total                   ↗ Report  │  │
-│  │  🌐 brave.exe        ↓ 12.40  ↑ 0.12 MB/s│  │
-│  │  🎮 steam.exe        ↓  2.10  ↑ 0.05 MB/s│  │
-│  │  💬 discord.exe      ↓  0.18  ↑ 0.08 MB/s│  │
-│  │  🎧 spotify.exe      ↓  0.14  ↑ 0.01 MB/s│  │
-│  └──────────────────────────────────────────┘  │
-└────────────────────────────────────────────────┘
-```
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <strong>Floating Full HUD</strong><br/>
+      <sub>Real-time throughput, dual sparklines &amp; session totals</sub><br/><br/>
+      <img src="assets/mode-full-hud.png" alt="Floating Full HUD" width="351" />
+    </td>
+    <td align="center" valign="top" width="50%">
+      <strong>Process Network Inspector</strong><br/>
+      <sub>Kernel ETW live/cumulative per-app attribution (<code>Ctrl+Shift+P</code>)</sub><br/><br/>
+      <img src="assets/mode-process-inspector.png" alt="Full HUD with Process Inspector expanded" width="351" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <strong>Expandable Notch Mode</strong><br/>
+      <sub>Top-edge hover/click drawer with sparkline cards &amp; quick links</sub><br/><br/>
+      <img src="assets/mode-notch-expanded.png" alt="Expandable Notch Mode" width="420" />
+    </td>
+    <td align="center" valign="middle">
+      <strong>Resting Notch &amp; Micro Ribbon</strong><br/>
+      <sub>Minimal always-visible pills — tear off or re-dock by dragging</sub><br/><br/>
+      <img src="assets/mode-notch-resting.png" alt="Top-edge Notch Resting Pill" width="181" /><br/>
+      <sub><b>Notch Resting</b> (<code>Ctrl+Shift+N</code>)</sub><br/><br/>
+      <img src="assets/mode-compact-ribbon.png" alt="Compact Micro Ribbon" width="166" /><br/>
+      <sub><b>Compact Micro Ribbon</b> (<code>Ctrl+Shift+D</code>)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

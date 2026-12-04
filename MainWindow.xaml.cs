@@ -1147,7 +1147,7 @@ public partial class MainWindow : Window
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
 
-        // Draw Concept 9D (IM Echo Duplex) fallback
+        // Draw Concept 9D (IM Duplex) fallback
         using var backBrush = new SolidBrush(Color.FromArgb(13, 15, 24));
         g.FillRectangle(backBrush, 2, 2, 28, 28);
 
@@ -1163,10 +1163,14 @@ public partial class MainWindow : Window
             new System.Drawing.PointF(15.5f, 9f),
             new System.Drawing.PointF(19f, 16.5f),
             new System.Drawing.PointF(22f, 11f),
-            new System.Drawing.PointF(24.5f, 22.5f)
+            new System.Drawing.PointF(24.75f, 22.25f)
         });
-        g.DrawLine(dnPen, 22, 20, 24.5f, 24);
-        g.DrawLine(dnPen, 27, 20, 24.5f, 24);
+        g.DrawLines(dnPen, new[]
+        {
+            new System.Drawing.PointF(21.6f, 20.4f),
+            new System.Drawing.PointF(25.0f, 23.3f),
+            new System.Drawing.PointF(26.8f, 19.2f)
+        });
 
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
     }

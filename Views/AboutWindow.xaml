@@ -125,13 +125,6 @@
                             HorizontalAlignment="Center">
                         <Viewbox Stretch="Uniform">
                             <Canvas Width="64" Height="64">
-                                <Path Data="{StaticResource AppLogoEchoGeometry}"
-                                      Stroke="{Binding Theme.UploadBrush}"
-                                      Opacity="0.34"
-                                      StrokeThickness="2.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"/>
                                 <Rectangle Canvas.Left="13" Canvas.Top="40.5" Width="5" Height="6" RadiusX="2.5" RadiusY="2.5" Fill="{Binding Theme.UploadBrush}" Opacity="0.45"/>
                                 <Rectangle Canvas.Left="13" Canvas.Top="32" Width="5" Height="6" RadiusX="2.5" RadiusY="2.5" Fill="{Binding Theme.UploadBrush}" Opacity="0.72"/>
                                 <Path Data="{StaticResource AppLogoUpArrowGeometry}"
