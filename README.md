@@ -2,7 +2,7 @@
   <img src="assets/readme-banner.jpg" alt="InternetMeter Hero Banner showcasing Floating HUD and Notch Mode" width="100%" />
 </p>
 
-# InternetMeter 🌐⚡
+# InternetMeter
 
 > **A lightweight floating desktop network telemetry, analytics, and gaming diagnostic HUD for Windows 10 & 11.**  
 > Engineered with **.NET 8 (WPF)**, native **Win32 ETW / NDIS** telemetry, RFC 3550 gaming jitter diagnostics, and per-process traffic attribution.
@@ -14,7 +14,7 @@
 
 ---
 
-## 📸 Overview & Visual Modes
+## Overview & Visual Modes
 
 InternetMeter lives unobtrusively on your desktop as an elegant floating HUD, an ultra-compact ribbon, or an expandable top-edge **Notch Mode**, displaying real-time physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
 
@@ -50,7 +50,7 @@ InternetMeter lives unobtrusively on your desktop as an elegant floating HUD, an
 
 ---
 
-## ✨ Flagship Capabilities
+## Flagship Capabilities
 
 ### 1. 🎮 Gaming & VoIP Network Health Monitor
 Transforms the classic ping indicator into a live competitive gaming diagnostic suite:
@@ -107,7 +107,7 @@ Dedicated high-resolution vector visualization window:
 
 ---
 
-## ⌨️ Global Keyboard Shortcuts
+## Global Keyboard Shortcuts
 
 | Shortcut | Action | Description |
 |---|---|---|
@@ -118,7 +118,7 @@ Dedicated high-resolution vector visualization window:
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## Architecture & Tech Stack
 
 ```mermaid
 flowchart TD
@@ -164,7 +164,7 @@ flowchart TD
 
 ---
 
-## 🚀 Building & Running
+## Building & Running
 
 ### Prerequisites
 - Windows 10 (Build 19041+) or Windows 11
@@ -196,7 +196,7 @@ The framework-dependent build is placed at `publish/InternetMeter.exe`, and the 
 
 ---
 
-## 📁 Configuration & Data Storage
+## Configuration & Data Storage
 
 All user configurations and persistent historical traffic logs are stored in:
 ```
@@ -207,14 +207,14 @@ All user configurations and persistent historical traffic logs are stored in:
 └── crash.log               # Global unhandled exception diagnostics (when errors occur)
 ```
 
-### 🔒 Privacy
+### Privacy
 - **100% Local Data**: InternetMeter collects no analytics, telemetry, or personal data—settings, usage history, timeline samples, and crash logs never leave your machine.
 - **Minimal Outbound Traffic**: Background traffic consists solely of optional ICMP echo pings to the configured target host (`1.1.1.1` by default) when **Show Ping Latency** is enabled. Clicking **Check for Updates** in the About window performs an on-demand HTTPS request to GitHub Releases (`api.github.com`)—never silently in the background.
 - **In-App Data Deletion**: Use **Clear History...** in the Traffic Usage Report window to wipe saved traffic history and the rolling bandwidth timeline, or **Reset All Saved Data...** in the tray/context menu to clear history, timeline data, crash logs, and settings back to defaults.
 
 ---
 
-## 👤 Author & Developer
+## Author & Developer
 
 - **Lead Developer**: **Lex**
 - **GitHub**: [@iamlexxx](https://github.com/iamlexxx)
@@ -222,7 +222,7 @@ All user configurations and persistent historical traffic logs are stored in:
 
 ---
 
-## 🙏 Credits & Open-Source Acknowledgments
+## Credits & Open-Source Acknowledgments
 
 While the shipping `InternetMeter` executable relies solely on the built-in .NET 8 BCL and Windows Win32 APIs (zero third-party runtime packages), this project builds upon the following open-source repositories, test tooling, and open standards:
 
@@ -236,7 +236,7 @@ While the shipping `InternetMeter` executable relies solely on the built-in .NET
 
 ---
 
-## 📄 License & Disclaimer
+## License & Disclaimer
 
 This project is open source and licensed under the [MIT License](LICENSE).
 
