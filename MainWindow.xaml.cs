@@ -497,26 +497,48 @@ public partial class MainWindow : Window
 
     private static System.Drawing.Icon GenerateTrayIcon()
     {
-        using var bmp = new Bitmap(16, 16);
+        try
+        {
+            var uri = new Uri("pack://application:,,,/Resources/InternetMeter.ico");
+            var streamInfo = System.Windows.Application.GetResourceStream(uri);
+            if (streamInfo != null)
+            {
+                using (streamInfo.Stream)
+                {
+                    return new System.Drawing.Icon(streamInfo.Stream, 32, 32);
+                }
+            }
+        }
+        catch
+        {
+            // Fallback to GDI+ drawing below if pack URI is unavailable
+        }
+
+        using var bmp = new Bitmap(32, 32);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.Transparent);
 
-        // Draw dark rounded backing
-        using var backBrush = new SolidBrush(Color.FromArgb(18, 19, 26));
-        g.FillEllipse(backBrush, 0, 0, 15, 15);
+        // Draw Concept 9D (IM Echo Duplex) fallback
+        using var backBrush = new SolidBrush(Color.FromArgb(13, 15, 24));
+        g.FillRectangle(backBrush, 2, 2, 28, 28);
 
-        // Draw emerald down arrow
-        using var greenPen = new Pen(Color.FromArgb(16, 185, 129), 2);
-        g.DrawLine(greenPen, 4, 3, 4, 11);
-        g.DrawLine(greenPen, 2, 8, 4, 11);
-        g.DrawLine(greenPen, 6, 8, 4, 11);
+        using var upPen = new Pen(Color.FromArgb(56, 189, 248), 2.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        g.DrawLine(upPen, 8, 22, 8, 9);
+        g.DrawLine(upPen, 5, 12, 8, 8);
+        g.DrawLine(upPen, 11, 12, 8, 8);
 
-        // Draw sky up arrow
-        using var bluePen = new Pen(Color.FromArgb(56, 189, 248), 2);
-        g.DrawLine(bluePen, 11, 12, 11, 4);
-        g.DrawLine(bluePen, 9, 7, 11, 4);
-        g.DrawLine(bluePen, 13, 7, 11, 4);
+        using var dnPen = new Pen(Color.FromArgb(16, 185, 129), 2.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        g.DrawLines(dnPen, new[]
+        {
+            new System.Drawing.PointF(13f, 19f),
+            new System.Drawing.PointF(15.5f, 9f),
+            new System.Drawing.PointF(19f, 16.5f),
+            new System.Drawing.PointF(22f, 11f),
+            new System.Drawing.PointF(24.5f, 22.5f)
+        });
+        g.DrawLine(dnPen, 22, 20, 24.5f, 24);
+        g.DrawLine(dnPen, 27, 20, 24.5f, 24);
 
         return System.Drawing.Icon.FromHandle(bmp.GetHicon());
     }

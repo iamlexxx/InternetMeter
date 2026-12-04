@@ -8,6 +8,7 @@
         xmlns:conv="clr-namespace:InternetMeter.Converters"
         mc:Ignorable="d"
         Title="InternetMeter"
+        Icon="/InternetMeter;component/Resources/InternetMeter.ico"
         Width="242"
         SizeToContent="Height"
         WindowStyle="None"
@@ -530,18 +531,31 @@
                         Click="AdapterButton_Click"
                         ToolTip="Click to switch Network Adapter">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Grid Width="11" Height="11" Margin="0,0,5,0" VerticalAlignment="Center">
-                            <Path Data="{StaticResource AppLogoArcGeometry}"
-                                  Stroke="{Binding DownloadBrush}"
-                                  StrokeThickness="1.8"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"
-                                  Stretch="Uniform"/>
-                            <Path Data="{StaticResource AppLogoBoltGeometry}"
-                                  Fill="{Binding UploadBrush}"
-                                  Stretch="Uniform"
-                                  Margin="1.5"/>
-                        </Grid>
+                        <Viewbox Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center">
+                            <Canvas Width="64" Height="64">
+                                <Path Data="{StaticResource AppLogoEchoGeometry}"
+                                      Stroke="{Binding UploadBrush}"
+                                      Opacity="0.34"
+                                      StrokeThickness="2.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"/>
+                                <Rectangle Canvas.Left="13" Canvas.Top="40.5" Width="5" Height="6" RadiusX="2.5" RadiusY="2.5" Fill="{Binding UploadBrush}" Opacity="0.45"/>
+                                <Rectangle Canvas.Left="13" Canvas.Top="32" Width="5" Height="6" RadiusX="2.5" RadiusY="2.5" Fill="{Binding UploadBrush}" Opacity="0.72"/>
+                                <Path Data="{StaticResource AppLogoUpArrowGeometry}"
+                                      Stroke="{Binding UploadBrush}"
+                                      StrokeThickness="5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"/>
+                                <Path Data="{StaticResource AppLogoDownWaveGeometry}"
+                                      Stroke="{Binding DownloadBrush}"
+                                      StrokeThickness="5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
                         <TextBlock Text="{Binding SelectedAdapterName}"
                                    Foreground="{Binding TextSecondaryBrush}"
                                    FontSize="11"

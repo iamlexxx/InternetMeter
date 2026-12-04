@@ -6,6 +6,7 @@
         xmlns:conv="clr-namespace:InternetMeter.Converters"
         mc:Ignorable="d"
         Title="Detailed Bandwidth Analytics — InternetMeter"
+        Icon="/InternetMeter;component/Resources/InternetMeter.ico"
         Width="780"
         Height="540"
         MinWidth="640"

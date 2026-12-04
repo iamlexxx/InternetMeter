@@ -6,6 +6,7 @@
         xmlns:models="clr-namespace:InternetMeter.Models"
         mc:Ignorable="d"
         Title="Application Data Usage Report — InternetMeter"
+        Icon="/InternetMeter;component/Resources/InternetMeter.ico"
         Width="720"
         Height="540"
         MinWidth="600"

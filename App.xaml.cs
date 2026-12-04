@@ -1,6 +1,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Security.Principal;
+using System.Text;
 using System.Windows;
+using System.Windows.Threading;
 using InternetMeter.Common;
 using InternetMeter.Services;
 using InternetMeter.ViewModels;
@@ -10,6 +14,8 @@ namespace InternetMeter;
 
 public partial class App : WpfApplication
 {
+    private static readonly object CrashLogLock = new();
+    private const long MaxCrashLogBytes = 512 * 1024;
     private static Mutex? _instanceMutex;
     private const string MutexName = @"Global\InternetMeter_SingleInstance_Mutex_9D4F28A1";
     private const string FallbackMutexName = @"Local\InternetMeter_SingleInstance_Mutex_9D4F28A1";
@@ -18,6 +24,7 @@ public partial class App : WpfApplication
     private PingService? _pingService;
     private ProcessNetworkService? _processNetworkService;
     private MainViewModel? _viewModel;
+    private bool _crashHandlersAttached;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -35,6 +42,11 @@ public partial class App : WpfApplication
         }
 
         base.OnStartup(e);
+
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        _crashHandlersAttached = true;
 
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -173,11 +185,98 @@ public partial class App : WpfApplication
 
     protected override void OnExit(ExitEventArgs e)
     {
+        if (_crashHandlersAttached)
+        {
+            DispatcherUnhandledException -= OnDispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
+            TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
+            _crashHandlersAttached = false;
+        }
+
         _viewModel?.Journal.SaveHistory();
         _processNetworkService?.Dispose();
         _pingService?.Dispose();
         ReleaseMutexHandle();
 
         base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        WriteCrashLog("DispatcherUnhandledException", e.Exception, isTerminating: true);
+        _viewModel?.Journal.SaveHistory();
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        WriteCrashLog("AppDomain.UnhandledException", e.ExceptionObject as Exception, e.IsTerminating);
+        if (e.IsTerminating)
+        {
+            _viewModel?.Journal.SaveHistory();
+        }
+    }
+
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        WriteCrashLog("TaskScheduler.UnobservedTaskException", e.Exception, isTerminating: false);
+        e.SetObserved();
+    }
+
+    public static string GetDefaultCrashLogPath()
+    {
+        string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        return Path.Combine(appData, "InternetMeter", "crash.log");
+    }
+
+    public static void WriteCrashLog(string source, Exception? exception, bool? isTerminating = null, string? customLogPath = null)
+    {
+        try
+        {
+            string logPath = string.IsNullOrWhiteSpace(customLogPath) ? GetDefaultCrashLogPath() : customLogPath;
+            string? dir = Path.GetDirectoryName(logPath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine("================================================================================");
+            sb.AppendLine($"Timestamp : {DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ} (Local: {DateTime.Now:yyyy-MM-dd HH:mm:ss})");
+            sb.AppendLine($"Version   : InternetMeter {MainViewModel.CurrentVersion}");
+            sb.AppendLine($"Source    : {source}{(isTerminating.HasValue ? $" (IsTerminating: {isTerminating.Value})" : string.Empty)}");
+            sb.AppendLine($"OS        : {Environment.OSVersion} (64-bit OS: {Environment.Is64BitOperatingSystem})");
+            sb.AppendLine($"Elevated  : {IsProcessElevated()}");
+            sb.AppendLine("--------------------------------------------------------------------------------");
+            sb.AppendLine(exception?.ToString() ?? "<non-Exception or null error object>");
+            sb.AppendLine();
+
+            lock (CrashLogLock)
+            {
+                if (File.Exists(logPath) && new FileInfo(logPath).Length >= MaxCrashLogBytes)
+                {
+                    File.Move(logPath, logPath + ".prev", overwrite: true);
+                }
+
+                File.AppendAllText(logPath, sb.ToString(), Encoding.UTF8);
+            }
+        }
+        catch
+        {
+            // Never throw from global crash logger
+        }
+    }
+
+    private static bool IsProcessElevated()
+    {
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            return principal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
