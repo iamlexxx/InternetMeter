@@ -13,7 +13,7 @@
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
-        Background="Transparent"
+        Background="{x:Null}"
         Topmost="{Binding AlwaysOnTop}"
         Opacity="{Binding CurrentOpacity}"
         ShowInTaskbar="False"
@@ -281,20 +281,37 @@
     <!-- Main Widget Container -->
     <Border x:Name="WidgetCard"
             Background="{Binding CardBackgroundBrush}"
-            CornerRadius="10"
             BorderBrush="{Binding CardBorderBrush}"
-            BorderThickness="1"
-            Margin="6"
-            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown">
+            MouseEnter="WidgetCard_MouseEnter"
+            MouseLeave="WidgetCard_MouseLeave"
+            MouseLeftButtonDown="WidgetCard_MouseLeftButtonDown"
+            MouseMove="WidgetCard_MouseMove"
+            MouseLeftButtonUp="WidgetCard_MouseLeftButtonUp">
         <Border.LayoutTransform>
             <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}"/>
         </Border.LayoutTransform>
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="NotchTranslateTransform" X="0"/>
+        </Border.RenderTransform>
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="Margin" Value="6"/>
+                <Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Top"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsCompactMode}" Value="True">
                         <Setter Property="Padding" Value="6,4"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsNotchMode}" Value="True">
+                        <Setter Property="Margin" Value="0,0,0,6"/>
+                        <Setter Property="Padding" Value="12,4,12,7"/>
+                        <Setter Property="CornerRadius" Value="0,0,15,15"/>
+                        <Setter Property="BorderThickness" Value="1,0,1,1"/>
+                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                        <Setter Property="VerticalAlignment" Value="Top"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -533,8 +550,16 @@
                     <MenuItem Header="Show Sparkline" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding ShowSparkline, Mode=TwoWay}"/>
                     <MenuItem Header="Show Session Stats" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding ShowFooter, Mode=TwoWay}"/>
                     <MenuItem Header="Process Inspector (Top Apps)" InputGestureText="Ctrl+Shift+P" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding IsProcessInspectorExpanded, Mode=TwoWay}"/>
+                    <Separator/>
+                    <MenuItem Header="Expand Notch on Hover" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding NotchExpandOnHover, Mode=TwoWay}"/>
                 </MenuItem>
-                <MenuItem Header="Compact Ribbon Mode" InputGestureText="Ctrl+Shift+D" IsCheckable="True" IsChecked="{Binding IsCompactMode, Mode=TwoWay}"/>
+                <MenuItem Header="Display Mode">
+                    <MenuItem Header="Full Widget" Click="MenuDisplayMode_Click" Tag="Full" IsCheckable="True" IsChecked="{Binding IsFullMode, Mode=OneWay}"/>
+                    <MenuItem Header="Compact Ribbon Mode" InputGestureText="Ctrl+Shift+D" Click="MenuDisplayMode_Click" Tag="CompactRibbon" IsCheckable="True" IsChecked="{Binding IsCompactMode, Mode=OneWay}"/>
+                    <MenuItem Header="Notch Mode (Expandable)" InputGestureText="Ctrl+Shift+N" Click="MenuDisplayMode_Click" Tag="Notch" IsCheckable="True" IsChecked="{Binding IsNotchMode, Mode=OneWay}"/>
+                    <Separator Visibility="{Binding IsNotchMode, Converter={StaticResource BoolToVis}}"/>
+                    <MenuItem Header="Center Notch" Click="MenuCenterNotch_Click" Visibility="{Binding IsNotchMode, Converter={StaticResource BoolToVis}}"/>
+                </MenuItem>
                 <MenuItem Header="Click-Through (Ghost Mode)" InputGestureText="Ctrl+Shift+G" IsCheckable="True" IsChecked="{Binding IsGhostMode, Mode=TwoWay}"/>
                 <MenuItem Header="Always on Top" IsCheckable="True" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
                 <Separator/>
@@ -551,7 +576,7 @@
         <Grid>
             <!-- 1. Full HUD Panel -->
             <StackPanel x:Name="FullWidgetPanel"
-                        Visibility="{Binding IsCompactMode, Converter={StaticResource InverseBoolToVis}}">
+                        Visibility="{Binding IsFullMode, Converter={StaticResource BoolToVis}}">
                 <!-- Top Controls Header -->
             <Grid Margin="0,0,0,6">
                 <Grid.ColumnDefinitions>
@@ -1078,6 +1103,398 @@
                     </Button>
                 </StackPanel>
             </Grid>
+
+            <!-- 3. Expandable Top Notch Panel -->
+            <StackPanel x:Name="NotchPanel"
+                        Visibility="{Binding IsNotchMode, Converter={StaticResource BoolToVis}}">
+                <!-- Resting Notch Pill Bar (Always Visible in Notch Mode) -->
+                <Grid x:Name="NotchRestingBar"
+                      Height="22"
+                      ToolTip="Hover or click to expand • Drag to move across monitors • Ctrl+Shift+N to exit">
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <!-- Download Speed -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="↓ " Foreground="{Binding DownloadBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding DownloadSpeedText}"
+                                       Foreground="{Binding TextPrimaryBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       FontFamily="Consolas"
+                                       Typography.NumeralAlignment="Tabular"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Upload Speed -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="↑ " Foreground="{Binding UploadBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding UploadSpeedText}"
+                                       Foreground="{Binding TextPrimaryBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       FontFamily="Consolas"
+                                       Typography.NumeralAlignment="Tabular"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Resting Latency Pill -->
+                        <Button x:Name="NotchPingBadgeBorder"
+                                Style="{StaticResource BadgeButtonStyle}"
+                                AutomationProperties.Name="{Binding LatencyText, StringFormat='Network Ping and Health: {0}'}"
+                                AutomationProperties.HelpText="Activate to toggle network health diagnostics"
+                                Margin="6,0,0,0"
+                                Background="{Binding SurfaceElevatedBrush}"
+                                BorderBrush="{Binding SurfaceBorderBrush}"
+                                BorderThickness="1"
+                                Padding="5,1"
+                                ToolTipService.InitialShowDelay="50"
+                                ToolTipService.ShowDuration="60000"
+                                ToolTipService.BetweenShowDelay="0"
+                                Click="CompactPingBadge_Click"
+                                Visibility="{Binding ShowPingLatency, Converter={StaticResource BoolToVis}}">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource NetworkHealthToolTipStyle}" Content="{Binding}"/>
+                            </Button.ToolTip>
+                            <TextBlock Text="{Binding LatencyText}"
+                                       Foreground="{Binding LatencyColorHex}"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       FontFamily="Consolas"
+                                       VerticalAlignment="Center"/>
+                        </Button>
+
+                        <!-- Resting Data Cap Warning Pill -->
+                        <Button x:Name="NotchDataCapBadge"
+                                Style="{StaticResource BadgeButtonStyle}"
+                                AutomationProperties.Name="{Binding DataCapStatusText, StringFormat='Monthly Data Cap Alert: {0}'}"
+                                AutomationProperties.HelpText="Double-click or press Enter to configure quota allowance and reset day"
+                                Margin="4,0,0,0"
+                                Padding="4,1"
+                                Background="#25F59E0B"
+                                BorderBrush="{Binding DataCapProgressBrush}"
+                                BorderThickness="1"
+                                ToolTipService.InitialShowDelay="50"
+                                ToolTipService.ShowDuration="60000"
+                                ToolTipService.BetweenShowDelay="0"
+                                PreviewMouseLeftButtonDown="DataCapPanel_PreviewMouseLeftButtonDown"
+                                Click="DataCapPanel_Click"
+                                Visibility="{Binding DataCapHasAlertWarning, Converter={StaticResource BoolToVis}}">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource DataCapToolTipStyle}" Content="{Binding}"/>
+                            </Button.ToolTip>
+                            <TextBlock Text="⚠" Foreground="{Binding DataCapProgressBrush}" FontSize="9" FontWeight="Bold"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Expandable Notch Drawer (Revealed Smoothly on Hover or Click) -->
+                <Border x:Name="NotchExpandedDrawer"
+                        Visibility="Collapsed"
+                        Opacity="0"
+                        HorizontalAlignment="Stretch"
+                        ClipToBounds="True">
+                    <Canvas Width="0"
+                            Height="{Binding ActualHeight, ElementName=NotchExpandedContent}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top">
+                        <StackPanel x:Name="NotchExpandedContent"
+                                    Canvas.Left="-152"
+                                    Canvas.Top="0"
+                                    Width="304">
+                        <Separator Height="1" Background="{Binding DividerBrush}" Margin="0,5,0,7"/>
+
+                        <!-- Notch Header Row: Adapter Switcher + Quick Toggles -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource GlassButtonStyle}"
+                                    AutomationProperties.Name="{Binding SelectedAdapterName, StringFormat='Network Adapter: {0}'}"
+                                    HorizontalAlignment="Left"
+                                    Click="AdapterButton_Click"
+                                    ToolTip="Click to switch Network Adapter">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Viewbox Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center">
+                                        <Canvas Width="64" Height="64">
+                                            <Path Data="{StaticResource AppLogoEchoGeometry}"
+                                                  Stroke="{Binding UploadBrush}"
+                                                  Opacity="0.34"
+                                                  StrokeThickness="2.4"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"/>
+                                            <Path Data="{StaticResource AppLogoUpArrowGeometry}"
+                                                  Stroke="{Binding UploadBrush}"
+                                                  StrokeThickness="5"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"/>
+                                            <Path Data="{StaticResource AppLogoDownWaveGeometry}"
+                                                  Stroke="{Binding DownloadBrush}"
+                                                  StrokeThickness="5"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="{Binding SelectedAdapterName}"
+                                               Foreground="{Binding TextSecondaryBrush}"
+                                               FontSize="10.5"
+                                               FontWeight="Medium"
+                                               MaxWidth="138"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Button>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Unit Switcher -->
+                                <Button Style="{StaticResource GlassButtonStyle}"
+                                        AutomationProperties.Name="{Binding UnitLabel, StringFormat='Speed Unit: {0}'}"
+                                        Command="{Binding CycleUnitCommand}"
+                                        ToolTip="Click to cycle speed unit"
+                                        Padding="3,1"
+                                        Margin="0,0,2,0">
+                                    <Border Background="{Binding SurfaceSubtleBrush}" CornerRadius="3" Padding="4,1">
+                                        <TextBlock Text="{Binding UnitLabel}" Foreground="{Binding UnitBadgeTextBrush}" FontSize="9.5" FontWeight="Bold"/>
+                                    </Border>
+                                </Button>
+
+                                <!-- Always on Top -->
+                                <Button Style="{StaticResource GlassButtonStyle}"
+                                        AutomationProperties.Name="Toggle Always on Top"
+                                        Command="{Binding ToggleAlwaysOnTopCommand}"
+                                        ToolTip="Toggle Always on Top"
+                                        Padding="4,1"
+                                        Margin="0,0,2,0">
+                                    <TextBlock Text="📌" FontSize="10.5" Foreground="{Binding AlwaysOnTop, Converter={StaticResource ConnColorConv}}"/>
+                                </Button>
+
+                                <!-- Collapse / Unpin Notch -->
+                                <Button Style="{StaticResource GlassButtonStyle}"
+                                        AutomationProperties.Name="Collapse Notch"
+                                        Click="NotchCollapseButton_Click"
+                                        ToolTip="Collapse Notch"
+                                        Padding="5,1">
+                                    <TextBlock Text="▴" FontSize="10" Foreground="{Binding TextSecondaryBrush}"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Dual Download / Upload Cards with Sparklines -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Download Mini-Card -->
+                            <Border Grid.Column="0"
+                                    Background="{Binding SurfaceElevatedBrush}"
+                                    BorderBrush="{Binding SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="7"
+                                    Padding="8,6">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="↓ DOWN" Foreground="{Binding TextMutedBrush}" FontSize="8.5" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{Binding UnitLabel}" Foreground="{Binding ReadableDownloadBrush}" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding DownloadSpeedText}"
+                                               Foreground="{Binding DownloadBrush}"
+                                               FontFamily="Segoe UI Variable Display, Consolas, Segoe UI"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Typography.NumeralAlignment="Tabular"
+                                               Margin="0,1,0,3"/>
+                                    <Border Height="18"
+                                            IsHitTestVisible="False"
+                                            Visibility="{Binding ShowSparkline, Converter={StaticResource BoolToVis}}">
+                                        <Viewbox Stretch="Fill">
+                                            <Canvas Width="70" Height="18">
+                                                <Polyline Points="{Binding DownloadPoints}"
+                                                          Stroke="{Binding DownloadBrush}"
+                                                          StrokeThickness="1.6"
+                                                          StrokeLineJoin="Round"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Upload Mini-Card -->
+                            <Border Grid.Column="2"
+                                    Background="{Binding SurfaceElevatedBrush}"
+                                    BorderBrush="{Binding SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="7"
+                                    Padding="8,6">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="↑ UP" Foreground="{Binding TextMutedBrush}" FontSize="8.5" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                                        <TextBlock Text="{Binding UnitLabel}" Foreground="{Binding ReadableUploadBrush}" FontSize="8.5" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding UploadSpeedText}"
+                                               Foreground="{Binding UploadBrush}"
+                                               FontFamily="Segoe UI Variable Display, Consolas, Segoe UI"
+                                               FontSize="15"
+                                               FontWeight="SemiBold"
+                                               Typography.NumeralAlignment="Tabular"
+                                               Margin="0,1,0,3"/>
+                                    <Border Height="18"
+                                            IsHitTestVisible="False"
+                                            Visibility="{Binding ShowSparkline, Converter={StaticResource BoolToVis}}">
+                                        <Viewbox Stretch="Fill">
+                                            <Canvas Width="70" Height="18">
+                                                <Polyline Points="{Binding UploadPoints}"
+                                                          Stroke="{Binding UploadBrush}"
+                                                          StrokeThickness="1.6"
+                                                          StrokeLineJoin="Round"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Monthly Data Cap Progress Strip -->
+                        <Button AutomationProperties.Name="{Binding DataCapUsageText, StringFormat='Monthly Data Cap: {0}'}"
+                                Margin="0,6,0,0"
+                                Padding="0,4,0,0"
+                                BorderThickness="0,1,0,0"
+                                BorderBrush="{Binding DividerBrush}"
+                                Background="Transparent"
+                                HorizontalContentAlignment="Stretch"
+                                Cursor="Hand"
+                                PreviewMouseLeftButtonDown="DataCapPanel_PreviewMouseLeftButtonDown"
+                                Click="DataCapPanel_Click"
+                                Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Opacity" Value="0.9"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource DataCapToolTipStyle}" Content="{Binding}"/>
+                            </Button.ToolTip>
+                            <StackPanel>
+                                <Grid Margin="0,0,0,3">
+                                    <TextBlock Text="{Binding DataCapUsageText}" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontFamily="Consolas, Segoe UI" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="{Binding DataCapDaysLeftText}" Foreground="{Binding TextMutedBrush}" FontSize="9" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <ProgressBar Height="4"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Value="{Binding DataCapProgressPercent, Mode=OneWay}"
+                                             Foreground="{Binding DataCapProgressBrush}"
+                                             Background="{Binding ProgressTrackBrush}"
+                                             BorderThickness="0"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Session Stats & Quick Action Strip -->
+                        <Border Margin="0,6,0,0"
+                                Padding="0,5,0,0"
+                                BorderThickness="0,1,0,0"
+                                BorderBrush="{Binding DividerBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SessionStatsText}"
+                                           Foreground="{Binding TextMutedBrush}"
+                                           FontSize="9.5"
+                                           FontFamily="Segoe UI, Consolas"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,6,0"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource GlassButtonStyle}"
+                                            AutomationProperties.Name="Open Bandwidth Analytics"
+                                            Command="{Binding OpenAnalyticsCommand}"
+                                            ToolTip="Bandwidth Analytics (Ctrl+Shift+A)"
+                                            Padding="4,1"
+                                            Margin="0,0,2,0">
+                                        <TextBlock Text="Analytics" Foreground="{Binding UnitBadgeTextBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                    </Button>
+                                    <Button Style="{StaticResource GlassButtonStyle}"
+                                            AutomationProperties.Name="Open Usage Report"
+                                            Command="{Binding OpenUsageReportCommand}"
+                                            ToolTip="Usage Report (Ctrl+Shift+R)"
+                                            Padding="4,1"
+                                            Margin="0,0,2,0">
+                                        <TextBlock Text="Report" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                    </Button>
+                                    <Button Style="{StaticResource GlassButtonStyle}"
+                                            AutomationProperties.Name="Toggle Process Inspector"
+                                            Command="{Binding ToggleProcessInspectorCommand}"
+                                            ToolTip="Toggle Process Inspector (Ctrl+Shift+P)"
+                                            Padding="4,1">
+                                        <TextBlock Text="{Binding ProcessInspectorToggleGlyph}" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontWeight="SemiBold"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Collapsible Top Processes inside Expanded Notch -->
+                        <Border Visibility="{Binding IsProcessInspectorExpanded, Converter={StaticResource BoolToVis}}"
+                                Background="{Binding SurfaceElevatedBrush}"
+                                CornerRadius="6"
+                                Margin="0,6,0,0"
+                                Padding="6,5"
+                                BorderBrush="{Binding SurfaceBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding TopProcesses}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Image Grid.Column="0" Source="{Binding Icon}" Width="14" Height="14" VerticalAlignment="Center" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding ProcessName}" Foreground="{Binding DataContext.ProcessNameBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" Margin="3,0,6,0" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayValueMain}" Foreground="{Binding DataContext.ReadableDownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9" FontWeight="SemiBold" Margin="0,0,5,0"/>
+                                                    <TextBlock Text="{Binding DisplayValueSecondary}" Foreground="{Binding DataContext.ReadableUploadBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9" FontWeight="SemiBold"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="No active application traffic"
+                                           Foreground="{Binding TextMutedBrush}"
+                                           FontSize="9.5"
+                                           FontStyle="Italic"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,2"
+                                           Visibility="{Binding HasTopProcesses, Converter={StaticResource InverseBoolToVis}}"/>
+                            </StackPanel>
+                        </Border>
+                        </StackPanel>
+                    </Canvas>
+                </Border>
+            </StackPanel>
         </Grid>
     </Border>
 </Window>

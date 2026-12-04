@@ -24,6 +24,10 @@ public class AppSettings
     public bool IsProcessInspectorTotalMode { get; set; } = false;
     public int MaxProcessInspectorCount { get; set; } = 4;
     public bool IsCompactMode { get; set; } = false;
+    public WidgetDisplayMode? DisplayMode { get; set; } = null;
+    public bool NotchExpandOnHover { get; set; } = true;
+    public string? NotchMonitorDeviceName { get; set; } = null;
+    public double? NotchOffsetX { get; set; } = null;
     public bool EnableEdgeSnapping { get; set; } = true;
     public double? CompactLeft { get; set; } = null;
     public double? CompactTop { get; set; } = null;

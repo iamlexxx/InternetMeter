@@ -58,7 +58,10 @@ public class MainViewModel : INotifyPropertyChanged
     private bool _showProcessInspector = true;
     private bool _isProcessInspectorExpanded;
     private bool _isProcessInspectorTotalMode;
-    private bool _isCompactMode;
+    private WidgetDisplayMode _displayMode = WidgetDisplayMode.Full;
+    private WidgetDisplayMode _previousNonNotchMode = WidgetDisplayMode.Full;
+    private bool _notchExpandOnHover = true;
+    private bool _isNotchExpanded;
     private int _maxProcessInspectorCount = 4;
     private bool _hasTopProcesses;
     private ThemePalette _currentTheme = ThemePalette.EmeraldSky;
@@ -99,6 +102,7 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action<QuotaAlertNotification>? QuotaToastRequested;
     public event Action<bool>? GhostModeChanged;
     public event Action<bool>? CompactModeToggled;
+    public event Action<WidgetDisplayMode>? DisplayModeChanged;
     public event Action<ThemePalette>? ThemeChanged;
     public event Action<double>? UiScaleChanged;
 
@@ -148,7 +152,9 @@ public class MainViewModel : INotifyPropertyChanged
         _showProcessInspector = _settings.ShowProcessInspector;
         _isProcessInspectorExpanded = _settings.IsProcessInspectorExpanded && _processNetworkService.IsElevated;
         _isProcessInspectorTotalMode = _settings.IsProcessInspectorTotalMode;
-        _isCompactMode = _settings.IsCompactMode;
+        _displayMode = _settings.DisplayMode ?? (_settings.IsCompactMode ? WidgetDisplayMode.CompactRibbon : WidgetDisplayMode.Full);
+        _previousNonNotchMode = _displayMode == WidgetDisplayMode.CompactRibbon ? WidgetDisplayMode.CompactRibbon : WidgetDisplayMode.Full;
+        _notchExpandOnHover = _settings.NotchExpandOnHover;
         _maxProcessInspectorCount = _settings.MaxProcessInspectorCount > 0 ? _settings.MaxProcessInspectorCount : 4;
         _currentTheme = _settings.Theme;
         _uiScale = _settings.UiScale > 0 ? _settings.UiScale : 1.0;
@@ -175,6 +181,7 @@ public class MainViewModel : INotifyPropertyChanged
         ToggleGhostModeCommand = new RelayCommand(() => IsGhostMode = !IsGhostMode);
         ToggleProcessInspectorCommand = new RelayCommand(ToggleProcessInspector);
         ToggleCompactModeCommand = new RelayCommand(ToggleCompactMode);
+        ToggleNotchModeCommand = new RelayCommand(ToggleNotchMode);
         SetInspectorLiveModeCommand = new RelayCommand(() => IsProcessInspectorTotalMode = false);
         SetInspectorTotalModeCommand = new RelayCommand(() => IsProcessInspectorTotalMode = true);
         OpenUsageReportCommand = new RelayCommand(() => RequestOpenUsageReport?.Invoke());
@@ -900,23 +907,95 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool IsCompactMode
+    public WidgetDisplayMode DisplayMode
     {
-        get => _isCompactMode;
+        get => _displayMode;
         set
         {
-            if (SetField(ref _isCompactMode, value))
+            if (_displayMode == value) return;
+            bool wasCompact = _displayMode == WidgetDisplayMode.CompactRibbon;
+            if (_displayMode != WidgetDisplayMode.Notch)
             {
-                _settings.IsCompactMode = value;
-                _settingsService.Save(_settings);
-                CompactModeToggled?.Invoke(value);
+                _previousNonNotchMode = _displayMode;
+            }
+
+            _displayMode = value;
+            if (value != WidgetDisplayMode.Notch)
+            {
+                SetField(ref _isNotchExpanded, false, nameof(IsNotchExpanded));
+            }
+
+            bool isCompact = value == WidgetDisplayMode.CompactRibbon;
+            _settings.DisplayMode = value;
+            _settings.IsCompactMode = isCompact;
+            _settingsService.Save(_settings);
+
+            OnPropertyChanged(nameof(DisplayMode));
+            OnPropertyChanged(nameof(IsFullMode));
+            OnPropertyChanged(nameof(IsCompactMode));
+            OnPropertyChanged(nameof(IsNotchMode));
+
+            if (wasCompact != isCompact)
+            {
+                CompactModeToggled?.Invoke(isCompact);
+            }
+            DisplayModeChanged?.Invoke(value);
+        }
+    }
+
+    public bool IsFullMode
+    {
+        get => _displayMode == WidgetDisplayMode.Full;
+        set
+        {
+            if (value)
+            {
+                DisplayMode = WidgetDisplayMode.Full;
             }
         }
     }
 
+    public bool IsCompactMode
+    {
+        get => _displayMode == WidgetDisplayMode.CompactRibbon;
+        set => DisplayMode = value ? WidgetDisplayMode.CompactRibbon : WidgetDisplayMode.Full;
+    }
+
+    public bool IsNotchMode
+    {
+        get => _displayMode == WidgetDisplayMode.Notch;
+        set => DisplayMode = value ? WidgetDisplayMode.Notch : _previousNonNotchMode;
+    }
+
+    public bool NotchExpandOnHover
+    {
+        get => _notchExpandOnHover;
+        set
+        {
+            if (SetField(ref _notchExpandOnHover, value))
+            {
+                _settings.NotchExpandOnHover = value;
+                _settingsService.Save(_settings);
+            }
+        }
+    }
+
+    public bool IsNotchExpanded
+    {
+        get => _isNotchExpanded;
+        set => SetField(ref _isNotchExpanded, value);
+    }
+
+    public void SetDisplayMode(WidgetDisplayMode mode) => DisplayMode = mode;
+
     public void ToggleCompactMode()
     {
         IsCompactMode = !IsCompactMode;
+    }
+
+    public void ToggleNotchMode()
+    {
+        IsNotchMode = !IsNotchMode;
     }
 
     public ITrafficJournalService Journal => _processNetworkService.Journal;
@@ -973,6 +1052,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand ToggleGhostModeCommand { get; }
     public ICommand ToggleProcessInspectorCommand { get; }
     public ICommand ToggleCompactModeCommand { get; }
+    public ICommand ToggleNotchModeCommand { get; }
     public ICommand SetInspectorLiveModeCommand { get; }
     public ICommand SetInspectorTotalModeCommand { get; }
     public ICommand OpenUsageReportCommand { get; }
@@ -1064,6 +1144,33 @@ public class MainViewModel : INotifyPropertyChanged
     public (double? left, double? top) GetSavedCompactCoordinates()
     {
         return (_settings.CompactLeft, _settings.CompactTop);
+    }
+
+    public void SaveNotchMonitor(string? deviceName)
+    {
+        SaveNotchPosition(deviceName, _settings.NotchOffsetX);
+    }
+
+    public void SaveNotchPosition(string? deviceName, double? offsetX)
+    {
+        if (string.Equals(_settings.NotchMonitorDeviceName, deviceName, StringComparison.Ordinal) &&
+            Nullable.Equals(_settings.NotchOffsetX, offsetX))
+        {
+            return;
+        }
+        _settings.NotchMonitorDeviceName = deviceName;
+        _settings.NotchOffsetX = offsetX;
+        _settingsService.Save(_settings);
+    }
+
+    public string? GetSavedNotchMonitor()
+    {
+        return _settings.NotchMonitorDeviceName;
+    }
+
+    public double? GetSavedNotchOffsetX()
+    {
+        return _settings.NotchOffsetX;
     }
 
     public void ToggleProcessInspector()
@@ -1258,6 +1365,9 @@ public class MainViewModel : INotifyPropertyChanged
         _settings.WindowTop = defaults.WindowTop;
         _settings.CompactLeft = defaults.CompactLeft;
         _settings.CompactTop = defaults.CompactTop;
+        _settings.DisplayMode = defaults.DisplayMode;
+        _settings.NotchMonitorDeviceName = defaults.NotchMonitorDeviceName;
+        _settings.NotchOffsetX = defaults.NotchOffsetX;
         _settings.DataCapGigabytes = defaults.DataCapGigabytes;
         _settings.BillingCycleResetDay = defaults.BillingCycleResetDay;
         _settings.WarningThresholdPercent = defaults.WarningThresholdPercent;
@@ -1279,7 +1389,9 @@ public class MainViewModel : INotifyPropertyChanged
         ShowProcessInspector = defaults.ShowProcessInspector;
         IsProcessInspectorExpanded = defaults.IsProcessInspectorExpanded;
         IsProcessInspectorTotalMode = defaults.IsProcessInspectorTotalMode;
-        IsCompactMode = defaults.IsCompactMode;
+        NotchExpandOnHover = defaults.NotchExpandOnHover;
+        _previousNonNotchMode = WidgetDisplayMode.Full;
+        DisplayMode = WidgetDisplayMode.Full;
         UiScale = defaults.UiScale;
         CurrentTheme = defaults.Theme;
         SetAdapter(defaults.SelectedAdapterId);

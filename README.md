@@ -6,7 +6,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Version](https://img.shields.io/badge/Version-2.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
-[![Automated Tests](https://img.shields.io/badge/Tests-147%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-156%20Passing-10B981?logo=checkmarx&logoColor=white)](Tests/)
 [![Developer](https://img.shields.io/badge/Developer-Lex-38BDF8?logo=github&logoColor=white)](https://github.com/iamlexxx)
 [![License](https://img.shields.io/badge/License-MIT-38BDF8)](LICENSE)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
@@ -15,7 +15,7 @@
 
 ## 📸 Overview & Visual Modes
 
-InternetMeter lives unobtrusively on your desktop as an elegant floating HUD or ultra-compact ribbon, displaying real-time physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
+InternetMeter lives unobtrusively on your desktop as an elegant floating HUD, an ultra-compact ribbon, or an expandable top-edge **Notch Mode**, displaying real-time physical network throughput, gaming health diagnostics, and per-app bandwidth usage.
 
 ```
 ┌────────────────────────────────────────────────┐
@@ -85,10 +85,11 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
   - `125% (Large)` ($302.5\text{ px}$ width)
   - `150% (Extra Large)` ($363.0\text{ px}$ width)
 
-### 6. 👻 Ghost Mode & Screen Edge Snapping
-- **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.
-- **Screen Edge Magnetic Snapping**: Snaps to monitor edges and sits cleanly above the Windows Taskbar within working area boundaries.
+### 6. 👻 Ghost Mode, Display Modes & Screen Edge Snapping
+- **Expandable Notch Mode (`Ctrl+Shift+N`)**: Docks flush along the top edge of any monitor as a minimal pill showing live `↓`/`↑` speeds (and optional ping/quota badges), expanding smoothly on hover (configurable via **Appearance → Expand Notch on Hover**) or click to reveal dual sparkline cards, adapter/unit controls, data-cap progress, session stats, quick links, and Process Inspector. Drag it left or right anywhere along the top edge—or across monitors—and use **Display Mode → Center Notch** to re-center anytime.
 - **Compact Micro Ribbon Mode (`Ctrl+Shift+D`)**: Collapses down to an ultra-thin 20px horizontal status pill.
+- **Click-Through Ghost Mode (`Ctrl+Shift+G`)**: Passes mouse clicks cleanly through to underlying full-screen games, IDEs, and browsers.
+- **Screen Edge Magnetic Snapping**: Snaps Full and Compact modes to monitor edges and sits cleanly above the Windows Taskbar within working area boundaries.
 
 ---
 
@@ -97,6 +98,7 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 | Shortcut | Action | Description |
 |---|---|---|
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | **Toggle Compact Ribbon** | Switch between Full HUD and 20px Micro Ribbon |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> | **Toggle Notch Mode** | Switch between expandable top-edge Notch Mode and prior layout |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | **Toggle Ghost Mode** | Enable/disable click-through transparency |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | **Toggle Process Inspector** | Expand/collapse the top applications panel |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | **Traffic Usage Report** | Summon the historical traffic journal window |
@@ -109,7 +111,7 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 ```mermaid
 flowchart TD
     subgraph UI ["Presentation Layer (WPF / Win32)"]
-        MW["MainWindow.xaml (Compact HUD, Micro Ribbon & Tray Menu)"]
+        MW["MainWindow.xaml (Full HUD, Micro Ribbon, Notch & Tray Menu)"]
         URW["UsageReportWindow.xaml (Session & Historical Journal)"]
         BAW["BandwidthAnalyticsWindow.xaml (Vector Graph)"]
         DCW["DataCapConfigWindow.xaml (Quota Dialog)"]
@@ -143,7 +145,7 @@ flowchart TD
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 147 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 156 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---

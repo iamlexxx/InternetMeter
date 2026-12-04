@@ -20,6 +20,15 @@ public partial class MainWindow : Window
     private Views.AboutWindow? _aboutWindow;
     private bool _openedFromTray;
     private bool _isAdminPromptOpen;
+    private readonly System.Windows.Threading.DispatcherTimer _notchHoverExpandTimer;
+    private readonly System.Windows.Threading.DispatcherTimer _notchHoverCollapseTimer;
+    private bool _isNotchPinnedOpen;
+    private bool _isNotchAnimating;
+    private bool _isNotchDragging;
+    private int _notchAnimationGeneration;
+    private System.Windows.Point? _notchMouseDownPoint;
+    private WidgetDisplayMode _lastAppliedMode;
+    private bool _isApplyingModeLayout;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -27,6 +36,33 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
         InitializeComponent();
         MainContextMenu.DataContext = _viewModel;
+        _lastAppliedMode = _viewModel.DisplayMode;
+
+        _notchHoverExpandTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(140)
+        };
+        _notchHoverExpandTimer.Tick += (_, _) =>
+        {
+            _notchHoverExpandTimer.Stop();
+            if (_viewModel.IsNotchMode && _viewModel.NotchExpandOnHover && !_viewModel.IsGhostMode && !_isNotchDragging && WidgetCard.IsMouseOver)
+            {
+                SetNotchExpanded(true, animate: true);
+            }
+        };
+
+        _notchHoverCollapseTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(280)
+        };
+        _notchHoverCollapseTimer.Tick += (_, _) =>
+        {
+            _notchHoverCollapseTimer.Stop();
+            if (_viewModel.IsNotchMode && !_isNotchPinnedOpen && !MainContextMenu.IsOpen && !WidgetCard.IsMouseOver && !_isNotchDragging)
+            {
+                SetNotchExpanded(false, animate: true);
+            }
+        };
 
         _viewModel.RequestResetPosition += ResetToTopRight;
         _viewModel.RequestOpenUsageReport += OpenUsageReport;
@@ -37,7 +73,7 @@ public partial class MainWindow : Window
         _viewModel.RequestConfirmAdminForProcessInspector += ConfirmAdminForProcessInspector;
         _viewModel.QuotaToastRequested += OnQuotaToastRequested;
         _viewModel.GhostModeChanged += OnGhostModeChanged;
-        _viewModel.CompactModeToggled += OnCompactModeToggled;
+        _viewModel.DisplayModeChanged += OnDisplayModeChanged;
         _viewModel.UiScaleChanged += OnUiScaleChanged;
         _viewModel.ThemeChanged += OnThemeChanged;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -95,6 +131,12 @@ public partial class MainWindow : Window
                 NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT | NativeMethods.MOD_NOREPEAT,
                 NativeMethods.VK_A);
 
+            NativeMethods.RegisterHotKey(
+                hwnd,
+                NativeMethods.NOTCH_HOTKEY_ID,
+                NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT | NativeMethods.MOD_NOREPEAT,
+                NativeMethods.VK_N);
+
             if (_viewModel.IsGhostMode)
             {
                 ApplyGhostMode(true, showNotification: false);
@@ -137,6 +179,12 @@ public partial class MainWindow : Window
                 handled = true;
                 return IntPtr.Zero;
             }
+            if (hotkeyId == NativeMethods.NOTCH_HOTKEY_ID)
+            {
+                _viewModel.ToggleNotchMode();
+                handled = true;
+                return IntPtr.Zero;
+            }
         }
 
         if (msg == NativeMethods.WM_SHOW_INTERNET_METER)
@@ -161,18 +209,12 @@ public partial class MainWindow : Window
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        var (left, top) = _viewModel.GetSavedWindowCoordinates();
-        if (left.HasValue && top.HasValue && IsOnScreen(left.Value, top.Value))
+        if (!_viewModel.IsNotchMode)
         {
-            Left = left.Value;
-            Top = top.Value;
-        }
-        else
-        {
-            ResetToTopRight();
+            RestoreSavedCoordinatesForMode(_viewModel.DisplayMode);
         }
 
-        ApplyCompactMode(_viewModel.IsCompactMode, animate: false);
+        ApplyDisplayMode(_viewModel.DisplayMode, animate: false);
 
         PopulateAdaptersMenu();
         EnsureWithinWorkingArea();
@@ -181,6 +223,11 @@ public partial class MainWindow : Window
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        if (_viewModel.IsNotchMode)
+        {
+            return;
+        }
+
         EnsureWithinWorkingArea();
         ReassertTopmost();
     }
@@ -188,11 +235,20 @@ public partial class MainWindow : Window
     private void MainWindow_Deactivated(object? sender, EventArgs e)
     {
         ReassertTopmost();
+
+        if (_viewModel.IsNotchMode && _isNotchPinnedOpen && !MainContextMenu.IsOpen && !_isAdminPromptOpen)
+        {
+            _isNotchPinnedOpen = false;
+            if (!WidgetCard.IsMouseOver || !_viewModel.NotchExpandOnHover)
+            {
+                SetNotchExpanded(false, animate: true);
+            }
+        }
     }
 
     private void MainWindow_LocationChanged(object? sender, EventArgs e)
     {
-        if (IsLoaded && WindowState == WindowState.Normal)
+        if (IsLoaded && WindowState == WindowState.Normal && !_viewModel.IsNotchMode && !_isApplyingModeLayout)
         {
             if (_viewModel.IsCompactMode)
             {
@@ -215,6 +271,12 @@ public partial class MainWindow : Window
 
     private void ResetToTopRight()
     {
+        if (_viewModel.IsNotchMode)
+        {
+            CenterNotchOnActiveMonitor();
+            return;
+        }
+
         var workArea = GetCurrentWorkArea();
         var (w, _) = GetCurrentWindowSize();
         Left = workArea.Right - w - 24;
@@ -222,8 +284,57 @@ public partial class MainWindow : Window
         _viewModel.SaveWindowCoordinates(Left, Top);
     }
 
+    private void WidgetCard_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_viewModel.IsNotchMode || _viewModel.IsGhostMode || !_viewModel.NotchExpandOnHover || _isNotchDragging)
+        {
+            return;
+        }
+
+        if (_isNotchAnimating && !_viewModel.IsNotchExpanded)
+        {
+            return;
+        }
+
+        _notchHoverCollapseTimer.Stop();
+        if (!_viewModel.IsNotchExpanded)
+        {
+            _notchHoverExpandTimer.Stop();
+            _notchHoverExpandTimer.Start();
+        }
+    }
+
+    private void WidgetCard_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_viewModel.IsNotchMode || _isNotchDragging)
+        {
+            return;
+        }
+
+        _notchHoverExpandTimer.Stop();
+        if (_isNotchPinnedOpen || MainContextMenu.IsOpen)
+        {
+            return;
+        }
+
+        if (_viewModel.IsNotchExpanded)
+        {
+            _notchHoverCollapseTimer.Stop();
+            _notchHoverCollapseTimer.Start();
+        }
+    }
+
     private void WidgetCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (_viewModel.IsNotchMode)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                _notchMouseDownPoint = e.GetPosition(this);
+            }
+            return;
+        }
+
         if (e.ClickCount == 2)
         {
             _viewModel.ToggleCompactMode();
@@ -237,8 +348,97 @@ public partial class MainWindow : Window
             ApplyEdgeSnapping();
             EnsureWithinWorkingArea();
             ReassertTopmost();
-            _viewModel.SaveWindowCoordinates(Left, Top);
+            if (_viewModel.IsCompactMode)
+            {
+                _viewModel.SaveCompactCoordinates(Left, Top);
+            }
+            else
+            {
+                _viewModel.SaveWindowCoordinates(Left, Top);
+            }
         }
+    }
+
+    private void WidgetCard_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_viewModel.IsNotchMode || !_notchMouseDownPoint.HasValue || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        var current = e.GetPosition(this);
+        var start = _notchMouseDownPoint.Value;
+        if (Math.Abs(current.X - start.X) > SystemParameters.MinimumHorizontalDragDistance ||
+            Math.Abs(current.Y - start.Y) > SystemParameters.MinimumVerticalDragDistance)
+        {
+            _notchMouseDownPoint = null;
+            _isNotchDragging = true;
+            _notchHoverExpandTimer.Stop();
+            _notchHoverCollapseTimer.Stop();
+
+            try
+            {
+                DragMove();
+            }
+            finally
+            {
+                _isNotchDragging = false;
+            }
+
+            UpdateNotchPositionFromDrop();
+            EnsureNotchHostWindow();
+            ReassertTopmost();
+        }
+    }
+
+    private void WidgetCard_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_viewModel.IsNotchMode || !_notchMouseDownPoint.HasValue)
+        {
+            return;
+        }
+
+        _notchMouseDownPoint = null;
+        _notchHoverExpandTimer.Stop();
+        _notchHoverCollapseTimer.Stop();
+
+        if (!_viewModel.IsNotchExpanded)
+        {
+            _isNotchPinnedOpen = true;
+            SetNotchExpanded(true, animate: true);
+        }
+        else if (_isNotchPinnedOpen)
+        {
+            _isNotchPinnedOpen = false;
+            SetNotchExpanded(false, animate: true);
+        }
+        else
+        {
+            _isNotchPinnedOpen = true;
+        }
+    }
+
+    private void NotchCollapseButton_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        _notchMouseDownPoint = null;
+        _isNotchPinnedOpen = false;
+        _notchHoverExpandTimer.Stop();
+        _notchHoverCollapseTimer.Stop();
+        SetNotchExpanded(false, animate: true);
+    }
+
+    private Rect ConvertScreenWorkingAreaToDips(Forms.Screen screen)
+    {
+        var wa = screen.WorkingArea;
+        var source = PresentationSource.FromVisual(this);
+        if (source?.CompositionTarget != null)
+        {
+            double dpiX = source.CompositionTarget.TransformToDevice.M11;
+            double dpiY = source.CompositionTarget.TransformToDevice.M22;
+            return new Rect(wa.Left / dpiX, wa.Top / dpiY, wa.Width / dpiX, wa.Height / dpiY);
+        }
+        return new Rect(wa.Left, wa.Top, wa.Width, wa.Height);
     }
 
     private Rect GetCurrentWorkArea()
@@ -248,16 +448,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                var screen = Forms.Screen.FromHandle(hwnd);
-                var wa = screen.WorkingArea;
-                var source = PresentationSource.FromVisual(this);
-                if (source?.CompositionTarget != null)
-                {
-                    double dpiX = source.CompositionTarget.TransformToDevice.M11;
-                    double dpiY = source.CompositionTarget.TransformToDevice.M22;
-                    return new Rect(wa.Left / dpiX, wa.Top / dpiY, wa.Width / dpiX, wa.Height / dpiY);
-                }
-                return new Rect(wa.Left, wa.Top, wa.Width, wa.Height);
+                return ConvertScreenWorkingAreaToDips(Forms.Screen.FromHandle(hwnd));
             }
             catch
             {
@@ -265,6 +456,214 @@ public partial class MainWindow : Window
             }
         }
         return SystemParameters.WorkArea;
+    }
+
+    private (Rect workArea, string? deviceName) GetNotchTargetWorkArea()
+    {
+        string? savedDeviceName = _viewModel.GetSavedNotchMonitor();
+        try
+        {
+            Forms.Screen? targetScreen = null;
+            if (!string.IsNullOrWhiteSpace(savedDeviceName))
+            {
+                targetScreen = Forms.Screen.AllScreens.FirstOrDefault(s =>
+                    string.Equals(s.DeviceName, savedDeviceName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (targetScreen == null)
+            {
+                var hwnd = new WindowInteropHelper(this).Handle;
+                targetScreen = hwnd != IntPtr.Zero ? Forms.Screen.FromHandle(hwnd) : Forms.Screen.PrimaryScreen;
+            }
+
+            if (targetScreen != null)
+            {
+                return (ConvertScreenWorkingAreaToDips(targetScreen), targetScreen.DeviceName);
+            }
+        }
+        catch
+        {
+            // Fallback to current work area
+        }
+
+        return (GetCurrentWorkArea(), savedDeviceName);
+    }
+
+    private readonly record struct NotchPlacement(
+        Rect WorkArea,
+        string? DeviceName,
+        double HostWindowWidth,
+        double HostWindowHeight,
+        double HostLeft,
+        double HostTop,
+        double RestingUnscaledWidth,
+        double ExpandedUnscaledWidth,
+        double RestingTranslateX,
+        double ExpandedTranslateX);
+
+    private NotchPlacement ComputeNotchPlacement()
+    {
+        var (workArea, deviceName) = GetNotchTargetWorkArea();
+        double scale = _viewModel.UiScale > 0 ? _viewModel.UiScale : 1.0;
+
+        NotchRestingBar.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        NotchExpandedContent.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        double restingUnscaledWidth = NotchRestingBar.DesiredSize.Width + 26.0;
+        double expandedUnscaledWidth = Math.Max(restingUnscaledWidth, Math.Max(304.0, NotchExpandedContent.DesiredSize.Width) + 26.0);
+
+        double restingScaledWidth = restingUnscaledWidth * scale;
+        double expandedScaledWidth = expandedUnscaledWidth * scale;
+        double hostWindowWidth = Math.Min(workArea.Width, expandedScaledWidth + 16.0);
+        double maxExpandedHeight = Math.Max(380.0, NotchRestingBar.DesiredSize.Height + NotchExpandedContent.DesiredSize.Height + 60.0);
+        double hostWindowHeight = Math.Min(workArea.Height, maxExpandedHeight * scale);
+
+        double? savedOffsetX = _viewModel.GetSavedNotchOffsetX();
+        double restingScreenLeft = savedOffsetX.HasValue
+            ? Math.Clamp(workArea.Left + savedOffsetX.Value, workArea.Left, Math.Max(workArea.Left, workArea.Right - restingScaledWidth))
+            : workArea.Left + ((workArea.Width - restingScaledWidth) / 2.0);
+
+        double restingCenterX = restingScreenLeft + (restingScaledWidth / 2.0);
+        double hostLeft = Math.Clamp(restingCenterX - (hostWindowWidth / 2.0), workArea.Left, Math.Max(workArea.Left, workArea.Right - hostWindowWidth));
+        double hostCenterX = hostLeft + (hostWindowWidth / 2.0);
+
+        double restingTranslateX = restingCenterX - hostCenterX;
+        double expandedTranslateX = 0.0;
+
+        return new NotchPlacement(
+            workArea,
+            deviceName,
+            hostWindowWidth,
+            hostWindowHeight,
+            hostLeft,
+            workArea.Top,
+            restingUnscaledWidth,
+            expandedUnscaledWidth,
+            restingTranslateX,
+            expandedTranslateX);
+    }
+
+    private void UpdateNotchPositionFromDrop()
+    {
+        double scale = _viewModel.UiScale > 0 ? _viewModel.UiScale : 1.0;
+        var cardOrigin = WidgetCard.TransformToAncestor(this).Transform(new System.Windows.Point(0, 0));
+        double droppedCardScaledWidth = (WidgetCard.ActualWidth > 0 ? WidgetCard.ActualWidth : 150.0) * scale;
+        double droppedCardCenterX = Left + cardOrigin.X + (droppedCardScaledWidth / 2.0);
+        double droppedCardCenterY = Top + cardOrigin.Y + 10.0;
+
+        Forms.Screen? droppedScreen = null;
+        try
+        {
+            var source = PresentationSource.FromVisual(this);
+            if (source?.CompositionTarget != null)
+            {
+                double dpiX = source.CompositionTarget.TransformToDevice.M11;
+                double dpiY = source.CompositionTarget.TransformToDevice.M22;
+                droppedScreen = Forms.Screen.FromPoint(new System.Drawing.Point(
+                    (int)Math.Round(droppedCardCenterX * dpiX),
+                    (int)Math.Round(droppedCardCenterY * dpiY)));
+            }
+            else
+            {
+                var hwnd = new WindowInteropHelper(this).Handle;
+                if (hwnd != IntPtr.Zero)
+                {
+                    droppedScreen = Forms.Screen.FromHandle(hwnd);
+                }
+            }
+        }
+        catch
+        {
+            // Fallback below
+        }
+
+        Rect workArea = droppedScreen != null ? ConvertScreenWorkingAreaToDips(droppedScreen) : GetCurrentWorkArea();
+        string? targetDeviceName = droppedScreen?.DeviceName ?? _viewModel.GetSavedNotchMonitor();
+
+        NotchRestingBar.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        double restingScaledWidth = (NotchRestingBar.DesiredSize.Width + 26.0) * scale;
+        double clampedRestingLeft = Math.Clamp(
+            droppedCardCenterX - (restingScaledWidth / 2.0),
+            workArea.Left,
+            Math.Max(workArea.Left, workArea.Right - restingScaledWidth));
+
+        _viewModel.SaveNotchPosition(targetDeviceName, clampedRestingLeft - workArea.Left);
+    }
+
+    internal void SetNotchHorizontalOffset(double? offsetX)
+    {
+        _viewModel.SaveNotchPosition(_viewModel.GetSavedNotchMonitor(), offsetX);
+        if (_viewModel.IsNotchMode)
+        {
+            EnsureNotchHostWindow();
+        }
+    }
+
+    private void CenterNotchOnActiveMonitor()
+    {
+        SetNotchHorizontalOffset(null);
+        ReassertTopmost();
+    }
+
+    private void EnsureNotchHostWindow()
+    {
+        if (!_viewModel.IsNotchMode || WindowState != WindowState.Normal) return;
+
+        var placement = ComputeNotchPlacement();
+        if (!string.IsNullOrEmpty(placement.DeviceName) && string.IsNullOrEmpty(_viewModel.GetSavedNotchMonitor()))
+        {
+            _viewModel.SaveNotchPosition(placement.DeviceName, _viewModel.GetSavedNotchOffsetX());
+        }
+
+        bool wasApplying = _isApplyingModeLayout;
+        _isApplyingModeLayout = true;
+        try
+        {
+            BeginAnimation(WidthProperty, null);
+            BeginAnimation(HeightProperty, null);
+            SizeToContent = SizeToContent.Manual;
+            Width = placement.HostWindowWidth;
+            Height = placement.HostWindowHeight;
+            Left = placement.HostLeft;
+            Top = placement.HostTop;
+            NotchTranslateTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+            NotchTranslateTransform.X = _viewModel.IsNotchExpanded ? placement.ExpandedTranslateX : placement.RestingTranslateX;
+        }
+        finally
+        {
+            _isApplyingModeLayout = wasApplying;
+        }
+    }
+
+    private void RestoreSavedCoordinatesForMode(WidgetDisplayMode mode)
+    {
+        var (left, top) = mode == WidgetDisplayMode.CompactRibbon
+            ? _viewModel.GetSavedCompactCoordinates()
+            : _viewModel.GetSavedWindowCoordinates();
+
+        if ((!left.HasValue || !top.HasValue || !IsOnScreen(left.Value, top.Value)) && mode == WidgetDisplayMode.CompactRibbon)
+        {
+            (left, top) = _viewModel.GetSavedWindowCoordinates();
+        }
+
+        bool wasApplying = _isApplyingModeLayout;
+        _isApplyingModeLayout = true;
+        try
+        {
+            if (left.HasValue && top.HasValue && IsOnScreen(left.Value, top.Value))
+            {
+                Left = left.Value;
+                Top = top.Value;
+            }
+            else
+            {
+                ResetToTopRight();
+            }
+        }
+        finally
+        {
+            _isApplyingModeLayout = wasApplying;
+        }
     }
 
     private (double width, double height) GetCurrentWindowSize()
@@ -277,6 +676,15 @@ public partial class MainWindow : Window
     private void EnsureWithinWorkingArea()
     {
         if (!IsLoaded || WindowState != WindowState.Normal) return;
+
+        if (_viewModel.IsNotchMode)
+        {
+            if (!_isNotchDragging && !_isNotchAnimating)
+            {
+                EnsureNotchHostWindow();
+            }
+            return;
+        }
 
         var workArea = GetCurrentWorkArea();
         var (w, h) = GetCurrentWindowSize();
@@ -314,12 +722,24 @@ public partial class MainWindow : Window
         {
             Left = currentLeft;
             Top = currentTop;
-            _viewModel.SaveWindowCoordinates(Left, Top);
+            if (!_isApplyingModeLayout)
+            {
+                if (_viewModel.IsCompactMode)
+                {
+                    _viewModel.SaveCompactCoordinates(Left, Top);
+                }
+                else
+                {
+                    _viewModel.SaveWindowCoordinates(Left, Top);
+                }
+            }
         }
     }
 
     private void ApplyEdgeSnapping()
     {
+        if (_viewModel.IsNotchMode) return;
+
         var workArea = GetCurrentWorkArea();
         const double snapDistance = 24.0;
         var (w, h) = GetCurrentWindowSize();
@@ -447,14 +867,31 @@ public partial class MainWindow : Window
 
     private void OnGhostModeChanged(bool isGhost)
     {
-        Dispatcher.InvokeAsync(() => ApplyGhostMode(isGhost, showNotification: true));
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (isGhost && _viewModel.IsNotchMode && _viewModel.IsNotchExpanded)
+            {
+                _isNotchPinnedOpen = false;
+                _notchHoverExpandTimer.Stop();
+                _notchHoverCollapseTimer.Stop();
+                SetNotchExpanded(false, animate: false);
+            }
+            ApplyGhostMode(isGhost, showNotification: true);
+        });
     }
 
     private void OnUiScaleChanged(double scale)
     {
         Dispatcher.InvokeAsync(() =>
         {
-            ApplyCompactMode(_viewModel.IsCompactMode, animate: true);
+            if (_viewModel.IsNotchMode)
+            {
+                EnsureNotchHostWindow();
+                ReassertTopmost();
+                return;
+            }
+
+            ApplyDisplayMode(_viewModel.DisplayMode, animate: true);
             EnsureWithinWorkingArea();
             ReassertTopmost();
         });
@@ -581,6 +1018,12 @@ public partial class MainWindow : Window
         TrayShowHideMenuItem.Visibility = Visibility.Collapsed;
         TrayTopSeparator.Visibility = Visibility.Collapsed;
         MainContextMenu.PlacementTarget = WidgetCard;
+
+        if (_viewModel.IsNotchMode && _viewModel.IsNotchExpanded && !_isNotchPinnedOpen && !WidgetCard.IsMouseOver)
+        {
+            _notchHoverCollapseTimer.Stop();
+            _notchHoverCollapseTimer.Start();
+        }
     }
 
     private void AdaptersMenu_Click(object sender, RoutedEventArgs e)
@@ -682,6 +1125,20 @@ public partial class MainWindow : Window
             SetCurrentValue(OpacityProperty, _viewModel.CurrentOpacity);
             RefreshCheckedBinding(sender);
         }
+    }
+
+    private void MenuDisplayMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (TryParseMenuEnum<WidgetDisplayMode>(sender, out var mode))
+        {
+            _viewModel.SetDisplayMode(mode);
+            RefreshCheckedBinding(sender);
+        }
+    }
+
+    private void MenuCenterNotch_Click(object sender, RoutedEventArgs e)
+    {
+        CenterNotchOnActiveMonitor();
     }
 
     public void ConfirmAdminForProcessInspector()
@@ -870,20 +1327,223 @@ public partial class MainWindow : Window
     private const double FullWidth = 242.0;
     private const double CompactWidth = 168.0;
 
-    private void OnCompactModeToggled(bool isCompact)
+    private void OnDisplayModeChanged(WidgetDisplayMode mode)
     {
-        Dispatcher.InvokeAsync(() => ApplyCompactMode(isCompact, animate: true));
+        Dispatcher.InvokeAsync(() => ApplyDisplayMode(mode, animate: true));
     }
 
-    private static System.Windows.Media.Animation.DoubleAnimation CreateWidthAnimation(double fromWidth, double toWidth)
+    private static System.Windows.Media.Animation.DoubleAnimation CreateEaseOutAnimation(double from, double to, int durationMs = 180)
     {
-        return new System.Windows.Media.Animation.DoubleAnimation(fromWidth, toWidth, TimeSpan.FromMilliseconds(180))
+        return new System.Windows.Media.Animation.DoubleAnimation(from, to, TimeSpan.FromMilliseconds(durationMs))
         {
             EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
         };
     }
 
-    private void ApplyCompactMode(bool isCompact, bool animate)
+    private void ResetNotchVisualState()
+    {
+        _notchAnimationGeneration++;
+        _notchHoverExpandTimer.Stop();
+        _notchHoverCollapseTimer.Stop();
+        _isNotchPinnedOpen = false;
+        _isNotchAnimating = false;
+        _isNotchDragging = false;
+        _notchMouseDownPoint = null;
+        _viewModel.IsNotchExpanded = false;
+
+        WidgetCard.BeginAnimation(WidthProperty, null);
+        WidgetCard.ClearValue(WidthProperty);
+        NotchTranslateTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+        NotchTranslateTransform.X = 0;
+        NotchExpandedDrawer.BeginAnimation(HeightProperty, null);
+        NotchExpandedDrawer.BeginAnimation(OpacityProperty, null);
+        NotchExpandedDrawer.Visibility = Visibility.Collapsed;
+        NotchExpandedDrawer.ClearValue(HeightProperty);
+        NotchExpandedDrawer.Opacity = 0;
+    }
+
+    private void ApplyDisplayMode(WidgetDisplayMode mode, bool animate)
+    {
+        WidgetDisplayMode previousMode = _lastAppliedMode;
+        _lastAppliedMode = mode;
+
+        ResetNotchVisualState();
+
+        if (mode == WidgetDisplayMode.Notch)
+        {
+            EnsureNotchHostWindow();
+            ReassertTopmost();
+            return;
+        }
+
+        _isApplyingModeLayout = true;
+        try
+        {
+            BeginAnimation(HeightProperty, null);
+            ClearValue(HeightProperty);
+        }
+        finally
+        {
+            _isApplyingModeLayout = false;
+        }
+
+        if (previousMode == WidgetDisplayMode.Notch && IsLoaded)
+        {
+            RestoreSavedCoordinatesForMode(mode);
+        }
+
+        ApplyCompactOrFullLayout(isCompact: mode == WidgetDisplayMode.CompactRibbon, animate: animate);
+    }
+
+    internal void SetNotchExpanded(bool expand, bool animate = true)
+    {
+        if (!_viewModel.IsNotchMode) return;
+        if (expand == _viewModel.IsNotchExpanded && !_isNotchAnimating) return;
+
+        int gen = ++_notchAnimationGeneration;
+        if (expand)
+        {
+            ExpandNotch(animate, gen);
+        }
+        else
+        {
+            CollapseNotch(animate, gen);
+        }
+    }
+
+    private void FinalizeNotchState(bool expanded)
+    {
+        _isNotchAnimating = false;
+        var placement = ComputeNotchPlacement();
+        NotchExpandedDrawer.BeginAnimation(HeightProperty, null);
+        NotchExpandedDrawer.BeginAnimation(OpacityProperty, null);
+        NotchExpandedDrawer.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+        NotchExpandedDrawer.ClearValue(HeightProperty);
+        NotchExpandedDrawer.Opacity = expanded ? 1.0 : 0.0;
+        WidgetCard.BeginAnimation(WidthProperty, null);
+        if (expanded)
+        {
+            WidgetCard.Width = placement.ExpandedUnscaledWidth;
+        }
+        else
+        {
+            WidgetCard.ClearValue(WidthProperty);
+        }
+        NotchTranslateTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+        NotchTranslateTransform.X = expanded ? placement.ExpandedTranslateX : placement.RestingTranslateX;
+
+        if (!expanded && _viewModel.IsNotchMode && _viewModel.NotchExpandOnHover && !_viewModel.IsGhostMode && !_isNotchDragging && WidgetCard.IsMouseOver)
+        {
+            _notchHoverExpandTimer.Stop();
+            _notchHoverExpandTimer.Start();
+        }
+    }
+
+    private void BeginNotchTransition(
+        double fromCardWidth,
+        double toCardWidth,
+        double fromTranslateX,
+        double toTranslateX,
+        double fromDrawerHeight,
+        double toDrawerHeight,
+        double fromOpacity,
+        double toOpacity,
+        int durationMs,
+        int opacityDurationMs,
+        bool targetExpanded,
+        int generation)
+    {
+        _isNotchAnimating = true;
+        WidgetCard.BeginAnimation(WidthProperty, null);
+        WidgetCard.Width = fromCardWidth;
+        NotchTranslateTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+        NotchTranslateTransform.X = fromTranslateX;
+        NotchExpandedDrawer.BeginAnimation(HeightProperty, null);
+        NotchExpandedDrawer.BeginAnimation(OpacityProperty, null);
+        NotchExpandedDrawer.Visibility = Visibility.Visible;
+        NotchExpandedDrawer.Height = fromDrawerHeight;
+        NotchExpandedDrawer.Opacity = fromOpacity;
+
+        var widthAnim = CreateEaseOutAnimation(fromCardWidth, toCardWidth, durationMs);
+        var heightAnim = CreateEaseOutAnimation(fromDrawerHeight, toDrawerHeight, durationMs);
+        var opacityAnim = CreateEaseOutAnimation(fromOpacity, toOpacity, opacityDurationMs);
+
+        widthAnim.Completed += (_, _) =>
+        {
+            if (generation != _notchAnimationGeneration || !_viewModel.IsNotchMode || _viewModel.IsNotchExpanded != targetExpanded)
+            {
+                return;
+            }
+            FinalizeNotchState(expanded: targetExpanded);
+        };
+
+        WidgetCard.BeginAnimation(WidthProperty, widthAnim);
+        if (Math.Abs(fromTranslateX - toTranslateX) > 0.05)
+        {
+            NotchTranslateTransform.BeginAnimation(
+                System.Windows.Media.TranslateTransform.XProperty,
+                CreateEaseOutAnimation(fromTranslateX, toTranslateX, durationMs));
+        }
+        NotchExpandedDrawer.BeginAnimation(HeightProperty, heightAnim);
+        NotchExpandedDrawer.BeginAnimation(OpacityProperty, opacityAnim);
+    }
+
+    private void ExpandNotch(bool animate, int generation)
+    {
+        var placement = ComputeNotchPlacement();
+        double startCardWidth = WidgetCard.ActualWidth > 0 ? WidgetCard.ActualWidth : placement.RestingUnscaledWidth;
+        double startTranslateX = NotchTranslateTransform.X;
+        double startDrawerHeight = NotchExpandedDrawer.Visibility == Visibility.Visible ? NotchExpandedDrawer.ActualHeight : 0.0;
+        double startOpacity = NotchExpandedDrawer.Visibility == Visibility.Visible ? NotchExpandedDrawer.Opacity : 0.0;
+
+        double targetDrawerHeight = Math.Max(110.0, NotchExpandedContent.DesiredSize.Height);
+        double targetCardWidth = Math.Max(startCardWidth, placement.ExpandedUnscaledWidth);
+
+        _viewModel.IsNotchExpanded = true;
+
+        if (!animate || !IsLoaded || !IsVisible)
+        {
+            FinalizeNotchState(expanded: true);
+            return;
+        }
+
+        BeginNotchTransition(
+            startCardWidth, targetCardWidth,
+            startTranslateX, placement.ExpandedTranslateX,
+            startDrawerHeight, targetDrawerHeight,
+            startOpacity, 1.0,
+            durationMs: 200, opacityDurationMs: 160,
+            targetExpanded: true, generation: generation);
+    }
+
+    private void CollapseNotch(bool animate, int generation)
+    {
+        var placement = ComputeNotchPlacement();
+        double currentCardWidth = WidgetCard.ActualWidth > 0 ? WidgetCard.ActualWidth : placement.ExpandedUnscaledWidth;
+        double currentTranslateX = NotchTranslateTransform.X;
+        double startDrawerHeight = NotchExpandedDrawer.ActualHeight > 0
+            ? NotchExpandedDrawer.ActualHeight
+            : (NotchExpandedContent.DesiredSize.Height > 0 ? NotchExpandedContent.DesiredSize.Height : 160.0);
+        double startOpacity = NotchExpandedDrawer.Opacity;
+
+        _viewModel.IsNotchExpanded = false;
+
+        if (!animate || !IsLoaded || !IsVisible)
+        {
+            FinalizeNotchState(expanded: false);
+            return;
+        }
+
+        BeginNotchTransition(
+            currentCardWidth, placement.RestingUnscaledWidth,
+            currentTranslateX, placement.RestingTranslateX,
+            startDrawerHeight, 0.0,
+            startOpacity, 0.0,
+            durationMs: 180, opacityDurationMs: 130,
+            targetExpanded: false, generation: generation);
+    }
+
+    private void ApplyCompactOrFullLayout(bool isCompact, bool animate)
     {
         double scale = _viewModel?.UiScale > 0 ? _viewModel.UiScale : 1.0;
 
@@ -903,7 +1563,7 @@ public partial class MainWindow : Window
                     targetWidth = CompactWidth * scale;
                 }
 
-                var anim = CreateWidthAnimation(startWidth, targetWidth);
+                var anim = CreateEaseOutAnimation(startWidth, targetWidth);
                 anim.Completed += (s, e) =>
                 {
                     if (_viewModel?.IsCompactMode == true)
@@ -946,10 +1606,10 @@ public partial class MainWindow : Window
             double startWidth = ActualWidth > 0 ? ActualWidth : fullTargetWidth;
             BeginAnimation(WidthProperty, null);
             Width = startWidth;
-            var anim = CreateWidthAnimation(startWidth, fullTargetWidth);
+            var anim = CreateEaseOutAnimation(startWidth, fullTargetWidth);
             anim.Completed += (s, e) =>
             {
-                if (_viewModel?.IsCompactMode == false)
+                if (_viewModel?.IsFullMode == true)
                 {
                     BeginAnimation(WidthProperty, null);
                     Width = fullTargetWidth;
@@ -970,6 +1630,9 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closed(object? sender, EventArgs e)
     {
+        _notchHoverExpandTimer.Stop();
+        _notchHoverCollapseTimer.Stop();
+        _viewModel.DisplayModeChanged -= OnDisplayModeChanged;
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
@@ -979,6 +1642,7 @@ public partial class MainWindow : Window
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.REPORT_HOTKEY_ID);
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.DOCK_HOTKEY_ID);
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.ANALYTICS_HOTKEY_ID);
+            NativeMethods.UnregisterHotKey(hwnd, NativeMethods.NOTCH_HOTKEY_ID);
         }
 
         if (_reportWindow != null && _reportWindow.IsLoaded)

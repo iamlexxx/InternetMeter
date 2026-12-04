@@ -390,21 +390,21 @@
     "semantic_hash": ""
   },
   "MainWindow.xaml": {
-    "mtime": 1796345795.7219343,
-    "seen": 1796345928.9287927,
-    "ast_hash": "e10b91322c3e13cbbb6452ce63b8b325",
+    "mtime": 1796350869.3180664,
+    "seen": 1796350921.0065145,
+    "ast_hash": "7181f1c2bc695724743005847ae290cf",
     "semantic_hash": ""
   },
   "MainWindow.xaml.cs": {
-    "mtime": 1796346800.2453713,
-    "seen": 1796346872.1589499,
-    "ast_hash": "2bf681e699a4a1cadebbe301cbb9abeb",
+    "mtime": 1796350957.4074686,
+    "seen": 1796350983.5977874,
+    "ast_hash": "6871ac1c7566b5943992c5f766f0235e",
     "semantic_hash": ""
   },
   "Models/AppSettings.cs": {
-    "mtime": 1796085484.2923462,
-    "seen": 1796085533.1143088,
-    "ast_hash": "7a9b212ef1d4be1806f739f09d9afd45",
+    "mtime": 1796350344.9282107,
+    "seen": 1796350474.744569,
+    "ast_hash": "4cc2fbeac04e601631522b6628b1cca0",
     "semantic_hash": ""
   },
   "Models/NetworkAdapterInfo.cs": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "ViewModels/MainViewModel.cs": {
-    "mtime": 1796345771.8867445,
-    "seen": 1796345928.92979,
-    "ast_hash": "0f3c96dc03fd7d9e8d9f29d6e72540d4",
+    "mtime": 1796350346.9330597,
+    "seen": 1796350474.744569,
+    "ast_hash": "cafdac88a72d76d95ab7c61d7bbcb907",
     "semantic_hash": ""
   },
   ".agents/skills/banner-design/SKILL.md": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "Common/NativeMethods.cs": {
-    "mtime": 1796085485.320638,
-    "seen": 1796085533.1143088,
-    "ast_hash": "6adf13c295cb969b8cfb373331dcc0f4",
+    "mtime": 1796348874.6235788,
+    "seen": 1796349184.3615966,
+    "ast_hash": "ce3b5fce7aeccc95447ac62fb8f47536",
     "semantic_hash": ""
   },
   "Tests/SingleInstanceTests.cs": {
@@ -1263,6 +1263,18 @@
     "mtime": 1796343259.290238,
     "seen": 1796343330.4974594,
     "ast_hash": "390dd6a41ea3067ec8c51c60243faf14",
+    "semantic_hash": ""
+  },
+  "Models/WidgetDisplayMode.cs": {
+    "mtime": 1796348852.6799386,
+    "seen": 1796349184.3615966,
+    "ast_hash": "2ff2f54f88eaec569b201914cd2814c9",
+    "semantic_hash": ""
+  },
+  "Tests/NotchModeTests.cs": {
+    "mtime": 1796350958.5315642,
+    "seen": 1796350983.5977874,
+    "ast_hash": "45b5be9709e844afba9248ebe2422f6a",
     "semantic_hash": ""
   }
 }
