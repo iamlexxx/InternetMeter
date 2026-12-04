@@ -59,7 +59,7 @@ Ideal for metered broadband, cellular 4G/5G hotspots, and remote work tethering:
 - **Dedicated Configuration Modal**: Quick presets (`25 GB` to `2 TB`), reset day slider ($1 - 31$), and live cycle date calculation preview.
 
 ### 3. 📈 Rolling 24-Hour Detailed Bandwidth Analytics Window
-Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
+Dedicated high-resolution vector visualization window:
 - **Persisted Live 1 Hz Ring Buffer**: 86,400-sample rolling buffer (up to 24 hours at 1 Hz) persisted locally to `%APPDATA%\InternetMeter\bandwidth_timeline.bin` across restarts and Admin relaunches, with live 1 Hz updates and time-aligned X-axis plotting.
 - **Multi-Resolution Timeframes**: Switch smoothly between `5m`, `15m`, `30m`, `1h`, `6h`, and `24h` (with peak-preserving pixel bucketing for smooth multi-hour rendering).
 - **Interactive Crosshair Scrubber**: Hover over the graph to inspect exact throughput, timestamps, and the top transmitting application active at that precise second.
@@ -70,7 +70,7 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 - **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network` when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback. Expanding the **Apps** / Process Inspector drawer (`▾ Apps` or `Ctrl+Shift+P`) without admin privileges prompts to relaunch as Administrator for accurate ETW tracking.
 - **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 applications with native process executable icons.
 - **Live vs Cumulative Toggles**: Toggle between instantaneous throughput and cumulative session transfer (`MB`/`GB`).
-- **Traffic Usage Report Window (`Ctrl+Shift+R`)**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, **Reset Session** / **Clear History...** controls, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
+- **Traffic Usage Report Window**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, **Reset Session** / **Clear History...** controls, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
 
 ### 5. 🎨 Designer Themes & UI Scaling
 - **Five Curated Palettes** *(WCAG AA accessible text & status badge contrast, plus keyboard focus and Windows Narrator `AutomationProperties` support)*:
@@ -105,8 +105,6 @@ Dedicated high-resolution vector visualization window (`Ctrl+Shift+A`):
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd> | **Toggle Notch Mode** | Switch between expandable top-edge Notch Mode and prior layout |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | **Toggle Ghost Mode** | Enable/disable click-through transparency |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | **Toggle Process Inspector** | Expand/collapse the top applications panel |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | **Traffic Usage Report** | Summon the historical traffic journal window |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> | **Bandwidth Analytics** | Open the 24-hour rolling vector graph window |
 
 ---
 

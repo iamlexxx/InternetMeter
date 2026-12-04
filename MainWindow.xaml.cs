@@ -115,21 +115,9 @@ public partial class MainWindow : Window
 
             NativeMethods.RegisterHotKey(
                 hwnd,
-                NativeMethods.REPORT_HOTKEY_ID,
-                NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT | NativeMethods.MOD_NOREPEAT,
-                NativeMethods.VK_R);
-
-            NativeMethods.RegisterHotKey(
-                hwnd,
                 NativeMethods.DOCK_HOTKEY_ID,
                 NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT | NativeMethods.MOD_NOREPEAT,
                 NativeMethods.VK_D);
-
-            NativeMethods.RegisterHotKey(
-                hwnd,
-                NativeMethods.ANALYTICS_HOTKEY_ID,
-                NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT | NativeMethods.MOD_NOREPEAT,
-                NativeMethods.VK_A);
 
             NativeMethods.RegisterHotKey(
                 hwnd,
@@ -161,21 +149,9 @@ public partial class MainWindow : Window
                 handled = true;
                 return IntPtr.Zero;
             }
-            if (hotkeyId == NativeMethods.REPORT_HOTKEY_ID)
-            {
-                OpenUsageReport();
-                handled = true;
-                return IntPtr.Zero;
-            }
             if (hotkeyId == NativeMethods.DOCK_HOTKEY_ID)
             {
                 _viewModel.ToggleCompactMode();
-                handled = true;
-                return IntPtr.Zero;
-            }
-            if (hotkeyId == NativeMethods.ANALYTICS_HOTKEY_ID)
-            {
-                OpenAnalyticsWindow();
                 handled = true;
                 return IntPtr.Zero;
             }
@@ -1639,9 +1615,7 @@ public partial class MainWindow : Window
         {
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.GHOST_HOTKEY_ID);
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.INSPECTOR_HOTKEY_ID);
-            NativeMethods.UnregisterHotKey(hwnd, NativeMethods.REPORT_HOTKEY_ID);
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.DOCK_HOTKEY_ID);
-            NativeMethods.UnregisterHotKey(hwnd, NativeMethods.ANALYTICS_HOTKEY_ID);
             NativeMethods.UnregisterHotKey(hwnd, NativeMethods.NOTCH_HOTKEY_ID);
         }
 

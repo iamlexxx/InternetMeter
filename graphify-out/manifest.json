@@ -390,15 +390,15 @@
     "semantic_hash": ""
   },
   "MainWindow.xaml": {
-    "mtime": 1796350869.3180664,
-    "seen": 1796350921.0065145,
-    "ast_hash": "7181f1c2bc695724743005847ae290cf",
+    "mtime": 1796352702.6781538,
+    "seen": 1796352745.5862534,
+    "ast_hash": "fc7c72cfa5eedd82baddb6058e03ab8c",
     "semantic_hash": ""
   },
   "MainWindow.xaml.cs": {
-    "mtime": 1796350957.4074686,
-    "seen": 1796350983.5977874,
-    "ast_hash": "6871ac1c7566b5943992c5f766f0235e",
+    "mtime": 1796352698.505103,
+    "seen": 1796352745.5862534,
+    "ast_hash": "bd2783eb2165372c711d08507bffaa14",
     "semantic_hash": ""
   },
   "Models/AppSettings.cs": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "Common/NativeMethods.cs": {
-    "mtime": 1796348874.6235788,
-    "seen": 1796349184.3615966,
-    "ast_hash": "ce3b5fce7aeccc95447ac62fb8f47536",
+    "mtime": 1796352694.4684775,
+    "seen": 1796352745.5862534,
+    "ast_hash": "9dc3207f2f3ba90250720356bf39916a",
     "semantic_hash": ""
   },
   "Tests/SingleInstanceTests.cs": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796351996.5016046,
-    "seen": 1796352029.5701463,
-    "ast_hash": "f9ed44af325cee8f7d9fb68f8c78e642",
+    "mtime": 1796352706.1905346,
+    "seen": 1796352745.5862534,
+    "ast_hash": "5f8bfbf8a33e8d2099129881c3cc9767",
     "semantic_hash": ""
   },
   "Views/AboutWindow.xaml": {

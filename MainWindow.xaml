@@ -498,8 +498,8 @@
                 <Separator x:Name="TrayTopSeparator" Visibility="Collapsed"/>
 
                 <!-- Reports & Analytics -->
-                <MenuItem Header="Traffic Usage Report..." InputGestureText="Ctrl+Shift+R" Command="{Binding OpenUsageReportCommand}"/>
-                <MenuItem Header="Detailed Bandwidth Analytics..." InputGestureText="Ctrl+Shift+A" Command="{Binding OpenAnalyticsCommand}"/>
+                <MenuItem Header="Traffic Usage Report..." Command="{Binding OpenUsageReportCommand}"/>
+                <MenuItem Header="Detailed Bandwidth Analytics..." Command="{Binding OpenAnalyticsCommand}"/>
                 <MenuItem Header="Monthly Data Cap &amp; Quota...">
                     <MenuItem Header="Enable Data Cap" StaysOpenOnClick="True" IsCheckable="True" IsChecked="{Binding IsDataCapEnabled, Mode=TwoWay}"/>
                     <MenuItem Header="Configure Quota &amp; Cycle..." Command="{Binding OpenDataCapConfigCommand}" Visibility="{Binding IsDataCapEnabled, Converter={StaticResource BoolToVis}}"/>
@@ -958,7 +958,7 @@
                                 FontWeight="SemiBold"
                                 Cursor="Hand"
                                 VerticalAlignment="Center"
-                                ToolTip="Open Full Data Usage Report (Ctrl+Shift+R)">
+                                ToolTip="Open Full Data Usage Report">
                             <Button.Style>
                                 <Style TargetType="Button">
                                     <Setter Property="Template">
@@ -1430,7 +1430,7 @@
                                     <Button Style="{StaticResource GlassButtonStyle}"
                                             AutomationProperties.Name="Open Bandwidth Analytics"
                                             Command="{Binding OpenAnalyticsCommand}"
-                                            ToolTip="Bandwidth Analytics (Ctrl+Shift+A)"
+                                            ToolTip="Bandwidth Analytics"
                                             Padding="4,1"
                                             Margin="0,0,2,0">
                                         <TextBlock Text="Analytics" Foreground="{Binding UnitBadgeTextBrush}" FontSize="9" FontWeight="SemiBold"/>
@@ -1438,7 +1438,7 @@
                                     <Button Style="{StaticResource GlassButtonStyle}"
                                             AutomationProperties.Name="Open Usage Report"
                                             Command="{Binding OpenUsageReportCommand}"
-                                            ToolTip="Usage Report (Ctrl+Shift+R)"
+                                            ToolTip="Usage Report"
                                             Padding="4,1"
                                             Margin="0,0,2,0">
                                         <TextBlock Text="Report" Foreground="{Binding TextSecondaryBrush}" FontSize="9" FontWeight="SemiBold"/>

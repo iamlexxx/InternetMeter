@@ -20,14 +20,10 @@ public static class NativeMethods
 
     public const int GHOST_HOTKEY_ID = 9001;
     public const int INSPECTOR_HOTKEY_ID = 9002;
-    public const int REPORT_HOTKEY_ID = 9003;
     public const int DOCK_HOTKEY_ID = 9004;
-    public const int ANALYTICS_HOTKEY_ID = 9005;
     public const int NOTCH_HOTKEY_ID = 9006;
     public const uint VK_P = 0x50;
-    public const uint VK_R = 0x52;
     public const uint VK_D = 0x44;
-    public const uint VK_A = 0x41;
     public const uint VK_N = 0x4E;
 
     public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
