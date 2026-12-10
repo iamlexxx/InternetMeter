@@ -9,7 +9,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](https://microsoft.com)
 [![Framework](https://img.shields.io/badge/.NET-8.0--windows%20(WPF)-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Version](https://img.shields.io/badge/Version-3.0.0-10B981?logo=git&logoColor=white)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.0.1-10B981?logo=git&logoColor=white)](CHANGELOG.md)
 [![Zero Bloat](https://img.shields.io/badge/Dependencies-Zero%203rd--Party-F59E0B)]()
 
 ---
@@ -80,7 +80,7 @@ Dedicated high-resolution vector visualization window:
 - **Kernel ETW Per-App Tracking**: Uses native Win32 ETW (`Microsoft-Windows-Kernel-Network` when running as Administrator) to accurately measure per-process TCP/UDP send & receive bytes without third-party drivers, with automatic standard-user fallback. Expanding the **Apps** / Process Inspector drawer (`▾ Apps` or `Ctrl+Shift+P`) without admin privileges prompts to relaunch as Administrator for accurate ETW tracking.
 - **Top Transmitting Applications**: Real-time per-process socket attribution showing the top 4 applications with native process executable icons.
 - **Live vs Cumulative Toggles**: Toggle between instantaneous throughput and cumulative session transfer (`MB`/`GB`).
-- **Traffic Usage Report Window**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, and **`This Month`**, featuring a **Per-App Uptime** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Uptime`, `Download`, `Upload`, `Total`, `Share`), double-click to locate the executable in Explorer, **Reset Session** / **Clear History...** controls, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
+- **Traffic Usage Report Window**: Live-updating (`1s` refresh) searchable journal across **`Current Session`**, **`Today (24h)`**, **`This Month`**, and **`1 Year`**, featuring an **Active Time** column (live OS `Process.StartTime` in Current Session, `—` when closed, persisted daily active duration in historical views), **sortable columns** (`Application`, `Active Time`, `Download`, `Upload`, `Total`, `Share` with stacked DL/UL bars), TB-scale formatting, historical executable icon/path recovery, double-click or hover button to locate the executable in Explorer, **Reset Session** / **Clear History...** controls, and CSV export (`Uptime_Seconds,Formatted_Uptime`).
 
 ### 5. 🎨 Designer Themes & UI Scaling
 - **Five Curated Palettes** *(WCAG AA accessible text & status badge contrast, plus keyboard focus and Windows Narrator `AutomationProperties` support)*:
@@ -102,7 +102,7 @@ Dedicated high-resolution vector visualization window:
 - **Screen Edge Magnetic Snapping**: Snaps Full and Compact modes to monitor edges and sits cleanly above the Windows Taskbar within working area boundaries.
 
 ### 7. 🔄 On-Demand Release Update Checker
-- **Manual Check in About (`About InternetMeter...`)**: Click **Check for Updates** to query GitHub Releases (`api.github.com`) for a newer published tag compared to the installed version (`v3.0.0`).
+- **Manual Check in About (`About InternetMeter...`)**: Click **Check for Updates** to query GitHub Releases (`api.github.com`) for a newer published tag compared to the installed version (`v3.0.1`).
 - **One-Click Release Link**: Displays inline status (`You're up to date`, `Update available: vX.Y.Z`, or `No published releases found yet.`) and surfaces a **View / Download Release ↗** button that opens the validated `https://github.com` release page in your browser—with zero background polling.
 
 ---
@@ -159,7 +159,7 @@ flowchart TD
 
 - **Runtime**: [.NET 8.0-windows](https://dotnet.microsoft.com/download/dotnet/8.0)
 - **Framework**: Windows Presentation Foundation (WPF) with native Win32 P/Invoke interop
-- **Testing**: xUnit with 186 automated tests in [`Tests/`](Tests/)
+- **Testing**: xUnit with 192 automated tests in [`Tests/`](Tests/)
 - **Zero Third-Party Runtime Packages**: Self-contained architecture using built-in .NET 8 BCL/WPF and Win32 P/Invoke for a minimal runtime footprint.
 
 ---

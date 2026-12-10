@@ -108,7 +108,7 @@ public class MainViewModel : INotifyPropertyChanged
     public event Action<ThemePalette>? ThemeChanged;
     public event Action<double>? UiScaleChanged;
 
-    public const string CurrentVersion = "3.0.0";
+    public const string CurrentVersion = "3.0.1";
     public const string Developer = "Lex";
     public const string GitHubUrl = "https://github.com/iamlexxx/InternetMeter";
 

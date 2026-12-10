@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.0.1] — 2026-12-10
+
+### Added
+- **1-Year Rolling Data Usage History (`365 Days`)**:
+  - Extended [`TrafficJournalService`](file:///c:/GitHub/Apps/nternetMeter/Services/TrafficJournalService.cs) retention from the current calendar month to a `365`-day rolling window and added the **1 Year** timeframe tab to [`UsageReportWindow`](file:///c:/GitHub/Apps/nternetMeter/Views/UsageReportWindow.xaml).
+  - Added terabyte (`TB`) tier formatting in [`UnitFormatter.FormatDataSizeParts`](file:///c:/GitHub/Apps/nternetMeter/Services/UnitFormatter.cs) alongside stacked Download/Upload `Share` bars powered by [`StarGridLengthConverter`](file:///c:/GitHub/Apps/nternetMeter/Converters/Converters.cs).
+- **Historical Executable Path & Icon Recovery**:
+  - Persisted `ExePaths` in `usage_history.json` and shared `ProcessNetworkService.TryExtractIconFromFile` so closed historical apps restore their icons across restarts.
+  - Added safe lazy resolution via Windows `App Paths`, `Uninstall` registry keys, `System32`, `%SystemRoot%`, `%PATH%`, and standard install roots (`Program Files`, `Program Files (x86)`, `%LocalAppData%\Programs`, `WindowsApps`) for legacy history entries while skipping kernel/unattributed pseudo-processes.
+- **Test Coverage**:
+  - Expanded the test suite to **192 passing automated tests** across [`Tests/TrafficJournalServiceTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/TrafficJournalServiceTests.cs), [`Tests/ThemeCustomizerTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/ThemeCustomizerTests.cs), [`Tests/UnitFormatterTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/UnitFormatterTests.cs), and [`Tests/NotchModeTests.cs`](file:///c:/GitHub/Apps/nternetMeter/Tests/NotchModeTests.cs).
+
+### Changed & Fixed
+- **Application Data Usage Report Redesign**:
+  - Updated KPI summary cards with DL/UL percentage split, daily average rate on multi-day tabs (`This Month`, `1 Year`), right-aligned tabular numerals, cleaner application rows without status pills/dots, uniform `18×18` icon slots with fallback glyph, and hover **Open file location** action.
+  - Fixed active segmented tab highlight in [`UsageReportWindow`](file:///c:/GitHub/Apps/nternetMeter/Views/UsageReportWindow.xaml) so the selected tab stays violet immediately even when keyboard-focused or hovered.
+- **UI & Chrome Cleanup**:
+  - Removed redundant header subtitle suffixes (`— InternetMeter`, `— 24h Rolling Inspector`) from the Usage Report and Detailed Bandwidth Analytics title bars, and removed the minimize button from [`BandwidthAnalyticsWindow`](file:///c:/GitHub/Apps/nternetMeter/Views/BandwidthAnalyticsWindow.xaml).
+  - Applied the **Show Session Stats** (`ShowFooter`) visibility toggle to `NotchSessionStatsText` inside Expanded Notch while keeping `Analytics`, `Report`, and `Apps` quick-action buttons visible.
+
+---
+
 ## [3.0.0] — 2026-12-04
 
 ### Added

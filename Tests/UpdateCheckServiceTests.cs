@@ -157,7 +157,7 @@ public class UpdateCheckServiceTests
         {
             var fake = new FakeUpdateCheckService(new UpdateCheckResult(
                 UpdateCheckStatus.UpdateAvailable,
-                "3.0.0",
+                "3.0.1",
                 LatestVersion: "3.1.0",
                 ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v3.1.0"));
 
@@ -195,9 +195,9 @@ public class UpdateCheckServiceTests
         {
             var fake = new FakeUpdateCheckService(new UpdateCheckResult(
                 UpdateCheckStatus.UpToDate,
-                "3.0.0",
-                LatestVersion: "3.0.0",
-                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v3.0.0"));
+                "3.0.1",
+                LatestVersion: "3.0.1",
+                ReleaseUrl: "https://github.com/iamlexxx/InternetMeter/releases/tag/v3.0.1"));
 
             var win = new AboutWindow(ThemePalette.Light, isKernelTrackingActive: true, fake)
             {
@@ -215,7 +215,7 @@ public class UpdateCheckServiceTests
 
                 Assert.False(win.IsUpdateAvailable);
                 Assert.True(win.CanCheckForUpdates);
-                Assert.Equal("You're up to date (v3.0.0).", win.UpdateStatusText);
+                Assert.Equal("You're up to date (v3.0.1).", win.UpdateStatusText);
                 Assert.Equal(Visibility.Collapsed, win.DownloadReleaseButton.Visibility);
             }
             finally

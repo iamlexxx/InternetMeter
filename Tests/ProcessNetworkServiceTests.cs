@@ -271,7 +271,7 @@ public class ProcessNetworkServiceTests
 
         var vm = new MainViewModel(fakeNet, fakeSettings, fakePing, fakeAuto, fakeProc);
 
-        Assert.Equal("3.0.0", vm.AppVersion);
+        Assert.Equal("3.0.1", vm.AppVersion);
         Assert.Equal("Lex", vm.DeveloperName);
         Assert.Equal("https://github.com/iamlexxx/InternetMeter", vm.RepositoryUrl);
         Assert.Equal("https://github.com/iamlexxx/InternetMeter", Views.AboutWindow.GitHubRepositoryUrl);
