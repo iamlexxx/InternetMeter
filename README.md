@@ -50,6 +50,24 @@ InternetMeter lives unobtrusively on your desktop as an elegant floating HUD, an
 
 ---
 
+## Running Permissions: Standard User vs. Administrator
+
+InternetMeter works immediately without elevation. Run as **Standard User** for everyday monitoring, or as **Administrator** when you need exact per-application bandwidth attribution:
+
+| Feature / Aspect | Standard User (Default) | Administrator (Elevated) |
+|---|---|---|
+| **Live Speeds, Sparklines & Display Modes** | Full support (`Full HUD`, `Micro Ribbon`, `Notch`, `Ghost Mode`) | Full support |
+| **Ping, Jitter & Bufferbloat Grading** | Full support | Full support |
+| **24h Bandwidth Analytics & Monthly Data Cap** | Full support | Full support |
+| **Windows Startup (`--autostart`)** | Starts silently on login with no UAC prompt | Requires UAC elevation when switching to Admin mode |
+| **Per-App Attribution Engine** | Fallback heuristic using process I/O counters on open sockets | Exact Kernel ETW TCP/UDP packet events (`Microsoft-Windows-Kernel-Network`) |
+| **Winsock, Kernel & Protected Processes** | Unobservable bursts (e.g., `Speedtest.exe`, services) group into `System / Unattributed (Needs Admin)` | Attributed accurately per executable (`ExePaths`, icons, uptime) |
+| **Inline Process Inspector (`▾ Apps` / `Ctrl+Shift+P`)** | Prompts to **Restart as Admin** before expanding | Expands immediately with live & cumulative top apps |
+| **Application Data Usage Report** | Shows `Standard Mode (Partial)` banner with **Restart as Admin** button | Complete per-app totals across `Current Session`, `Today (24h)`, `This Month`, and `1 Year` |
+| **Recommended For** | Live speed HUD, gaming ping diagnostics, 24h charts & quota tracking | Accurate per-app traffic audits and long-term usage reports |
+
+---
+
 ## Flagship Capabilities
 
 ### 1. 🎮 Gaming & VoIP Network Health Monitor
