@@ -86,3 +86,24 @@ public class MultiplyConverter : IValueConverter
         throw new NotImplementedException();
     }
 }
+
+public class StarGridLengthConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        double weight = value switch
+        {
+            double d => Math.Max(0.0, d),
+            float f => Math.Max(0.0, f),
+            int i => Math.Max(0.0, i),
+            _ => 0.0
+        };
+
+        return new GridLength(weight, GridUnitType.Star);
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}

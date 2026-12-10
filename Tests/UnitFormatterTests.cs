@@ -38,6 +38,8 @@ public class UnitFormatterTests
         Assert.Equal("1.0 KB", UnitFormatter.FormatDataSize(1024));
         Assert.Equal("2.5 MB", UnitFormatter.FormatDataSize((long)(2.5 * 1024 * 1024)));
         Assert.Equal("3.20 GB", UnitFormatter.FormatDataSize((long)(3.20 * 1024 * 1024 * 1024)));
+        Assert.Equal("1.50 TB", UnitFormatter.FormatDataSize((long)(1.50 * 1024 * 1024 * 1024 * 1024)));
+        Assert.Equal(("1.50", "TB"), UnitFormatter.FormatDataSizeParts((long)(1.50 * 1024 * 1024 * 1024 * 1024)));
     }
 
     [Fact]

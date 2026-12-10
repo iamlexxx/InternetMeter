@@ -824,6 +824,51 @@ public class NotchModeTests
         });
     }
 
+    [Fact]
+    public void ShowFooterToggle_HidesSessionStatsTextInExpandedNotch_WhileKeepingActionButtonsVisible()
+    {
+        RunOnSta(() =>
+        {
+            var settings = new FakeSettingsService
+            {
+                CurrentSettings = new AppSettings
+                {
+                    DisplayMode = WidgetDisplayMode.Notch,
+                    ShowFooter = true,
+                    AlwaysOnTop = false
+                }
+            };
+            var vm = CreateViewModel(settings);
+            var window = new MainWindow(vm)
+            {
+                ShowActivated = false,
+                Opacity = 0
+            };
+
+            try
+            {
+                window.Show();
+                FlushDispatcher();
+                window.SetNotchExpanded(true, animate: false);
+                FlushDispatcher();
+
+                Assert.Equal(Visibility.Visible, window.NotchSessionStatsText.Visibility);
+                Assert.Equal(Visibility.Visible, window.NotchQuickActionsPanel.Visibility);
+
+                vm.ShowFooter = false;
+                FlushDispatcher();
+
+                Assert.Equal(Visibility.Collapsed, window.NotchSessionStatsText.Visibility);
+                Assert.Equal(Visibility.Visible, window.NotchQuickActionsPanel.Visibility);
+            }
+            finally
+            {
+                window.Close();
+                FlushDispatcher();
+            }
+        });
+    }
+
     private static string? GetScreenDeviceName(Window window)
     {
         var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;

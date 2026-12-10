@@ -42,5 +42,7 @@ public interface ITrafficJournalService
     string ExportToCsv(TrafficTimeframe timeframe);
 
     void SaveHistory();
+
+    int GetTrackedDayCount(TrafficTimeframe timeframe) => 1;
 }
 

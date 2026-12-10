@@ -528,6 +528,162 @@ public class ThemeCustomizerTests
     }
 
     [Fact]
+    public void UsageReportWindow_YearTabAndKpiSummary_UpdatesSplitRatioAndDailyAverage()
+    {
+        Exception? staEx = null;
+        string? totalVal = null;
+        string? totalUnit = null;
+        string? dlPct = null;
+        string? ulPct = null;
+        string? appsCount = null;
+        System.Windows.Visibility yearAvgVis = System.Windows.Visibility.Collapsed;
+        System.Windows.Visibility sessionAvgVis = System.Windows.Visibility.Visible;
+        int rowCount = 0;
+
+        var thread = new Thread(() =>
+        {
+            string tempJournal = Path.Combine(Path.GetTempPath(), $"year_report_{Guid.NewGuid():N}.json");
+            try
+            {
+                string day10 = DateTime.UtcNow.AddDays(-10).ToString("yyyy-MM-dd");
+                string day120 = DateTime.UtcNow.AddDays(-120).ToString("yyyy-MM-dd");
+                long oneTb = 1024L * 1024 * 1024 * 1024;
+                File.WriteAllText(
+                    tempJournal,
+                    $"{{\"Version\":1,\"Days\":{{" +
+                    $"\"{day10}\":{{\"bigapp.exe\":{{\"Dl\":{oneTb},\"Ul\":0,\"ActiveSec\":3600}}}}," +
+                    $"\"{day120}\":{{\"oldapp.exe\":{{\"Dl\":0,\"Ul\":{oneTb},\"ActiveSec\":7200}}}}" +
+                    $"}}}}");
+
+                var journal = new TrafficJournalService(tempJournal);
+                var win = new Views.UsageReportWindow(journal, SpeedUnit.Mbps, isKernelTrackingActive: true);
+                var tabYear = win.FindName("TabYearBtn") as System.Windows.Controls.Button;
+                var tabSession = win.FindName("TabSessionBtn") as System.Windows.Controls.Button;
+                var totalValTb = win.FindName("SummaryTotalValueText") as System.Windows.Controls.TextBlock;
+                var totalUnitTb = win.FindName("SummaryTotalUnitText") as System.Windows.Controls.TextBlock;
+                var dlPctTb = win.FindName("SummaryDlPercentText") as System.Windows.Controls.TextBlock;
+                var ulPctTb = win.FindName("SummaryUlPercentText") as System.Windows.Controls.TextBlock;
+                var appsTb = win.FindName("SummaryAppsTotalText") as System.Windows.Controls.TextBlock;
+                var dlAvgTb = win.FindName("SummaryDlAvgText") as System.Windows.Controls.TextBlock;
+                var grid = win.FindName("RecordsGrid") as System.Windows.Controls.DataGrid;
+
+                Assert.NotNull(tabYear);
+                Assert.NotNull(tabSession);
+                Assert.NotNull(grid);
+
+                tabYear!.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                totalVal = totalValTb!.Text;
+                totalUnit = totalUnitTb!.Text;
+                dlPct = dlPctTb!.Text;
+                ulPct = ulPctTb!.Text;
+                appsCount = appsTb!.Text;
+                yearAvgVis = dlAvgTb!.Visibility;
+                rowCount = ((IReadOnlyList<ProcessUsageRecord>)grid!.ItemsSource).Count;
+
+                tabSession!.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                sessionAvgVis = dlAvgTb.Visibility;
+
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+            finally
+            {
+                if (File.Exists(tempJournal)) File.Delete(tempJournal);
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        Assert.Equal("2.00", totalVal);
+        Assert.Equal("TB", totalUnit);
+        Assert.Equal("50.0%", dlPct);
+        Assert.Equal("50.0%", ulPct);
+        Assert.Equal("2", appsCount);
+        Assert.Equal(2, rowCount);
+        Assert.Equal(System.Windows.Visibility.Visible, yearAvgVis);
+        Assert.Equal(System.Windows.Visibility.Collapsed, sessionAvgVis);
+    }
+
+    [Fact]
+    public void UsageReportWindow_SelectedTabRetainsActiveVioletBrush_WhenKeyboardFocused()
+    {
+        Exception? staEx = null;
+        string? sessionBorderHexInitial = null;
+        string? yearBorderHexFocused = null;
+        string? sessionBorderHexInactive = null;
+        string? expectedActiveHex = null;
+        bool yearWasKeyboardFocused = false;
+
+        var thread = new Thread(() =>
+        {
+            string tempJournal = Path.Combine(Path.GetTempPath(), $"tab_focus_{Guid.NewGuid():N}.json");
+            try
+            {
+                var journal = new TrafficJournalService(tempJournal);
+                var win = new Views.UsageReportWindow(journal, SpeedUnit.Mbps, isKernelTrackingActive: true)
+                {
+                    ShowInTaskbar = false,
+                    WindowStartupLocation = System.Windows.WindowStartupLocation.Manual,
+                    Left = -32000,
+                    Top = -32000
+                };
+
+                expectedActiveHex = win.Theme.TabActiveBgHex;
+                win.Show();
+                win.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+
+                var tabSession = (System.Windows.Controls.Button)win.FindName("TabSessionBtn")!;
+                var tabYear = (System.Windows.Controls.Button)win.FindName("TabYearBtn")!;
+                tabSession.ApplyTemplate();
+                tabYear.ApplyTemplate();
+
+                tabSession.Focus();
+                win.UpdateLayout();
+                var sessionBd = (System.Windows.Controls.Border)tabSession.Template.FindName("bd", tabSession)!;
+                sessionBorderHexInitial = (sessionBd.Background as System.Windows.Media.SolidColorBrush)?.Color.ToString();
+
+                tabYear.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                tabYear.Focus();
+                win.UpdateLayout();
+
+                yearWasKeyboardFocused = tabYear.IsKeyboardFocused;
+                var yearBd = (System.Windows.Controls.Border)tabYear.Template.FindName("bd", tabYear)!;
+                yearBorderHexFocused = (yearBd.Background as System.Windows.Media.SolidColorBrush)?.Color.ToString();
+                sessionBorderHexInactive = (sessionBd.Background as System.Windows.Media.SolidColorBrush)?.Color.ToString();
+
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                staEx = ex;
+            }
+            finally
+            {
+                if (File.Exists(tempJournal)) File.Delete(tempJournal);
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (staEx != null) throw staEx;
+
+        string expectedArgb = ((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(expectedActiveHex!)!).ToString();
+        Assert.Equal(expectedArgb, sessionBorderHexInitial);
+        Assert.True(yearWasKeyboardFocused);
+        Assert.Equal(expectedArgb, yearBorderHexFocused);
+        Assert.Equal(System.Windows.Media.Colors.Transparent.ToString(), sessionBorderHexInactive);
+    }
+
+    [Fact]
     public void AllThemes_MeetWcagContrastForTextControlsAndStatusBadges()
     {
         foreach (ThemePalette palette in Enum.GetValues<ThemePalette>())

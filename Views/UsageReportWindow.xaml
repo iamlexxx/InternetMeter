@@ -4,13 +4,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:models="clr-namespace:InternetMeter.Models"
+        xmlns:conv="clr-namespace:InternetMeter.Converters"
         mc:Ignorable="d"
         Title="Application Data Usage Report — InternetMeter"
         Icon="/InternetMeter;component/Resources/InternetMeter.ico"
-        Width="720"
-        Height="540"
-        MinWidth="600"
-        MinHeight="400"
+        Width="810"
+        Height="584"
+        MinWidth="660"
+        MinHeight="440"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -24,39 +25,96 @@
                 <ResourceDictionary Source="/InternetMeter;component/Resources/SharedThemeResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
+            <conv:StarGridLengthConverter x:Key="StarGridLength"/>
+
             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ThemeScrollBarStyle}"/>
 
-            <!-- Pill Button Style -->
-        <Style x:Key="TabButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- Timeframe Segmented Tab Button -->
+            <Style x:Key="TabButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Tag" Value="Inactive"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="11,6"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="5"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver" Value="True"/>
+                                        <Condition Property="Tag" Value="Inactive"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </MultiTrigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsKeyboardFocused" Value="True"/>
+                                        <Condition Property="Tag" Value="Inactive"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
-        <Style x:Key="GlassActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ThemeActionButtonStyle}"/>
+            <!-- Elevated KPI Card Container -->
+            <Style x:Key="KpiCardBorderStyle" TargetType="Border">
+                <Setter Property="Background" Value="{Binding Theme.SurfaceElevatedBrush}"/>
+                <Setter Property="BorderBrush" Value="{Binding Theme.CardBorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="6"/>
+                <Setter Property="Padding" Value="12,9"/>
+            </Style>
+
+            <!-- Subtle Row Action Icon Button -->
+            <Style x:Key="RowActionBtnStyle" TargetType="Button">
+                <Setter Property="Width" Value="22"/>
+                <Setter Property="Height" Value="22"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Background" Value="{Binding DataContext.Theme.ActionButtonBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Setter Property="BorderBrush" Value="{Binding DataContext.Theme.ActionButtonBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.Theme.ActionButtonHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="GlassActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ThemeActionButtonStyle}"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -69,11 +127,11 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/> <!-- Header / Title Bar -->
-                <RowDefinition Height="Auto"/> <!-- Controls Bar (Tabs + Search) -->
-                <RowDefinition Height="Auto"/> <!-- Summary Cards -->
-                <RowDefinition Height="*"/>    <!-- Data Grid -->
-                <RowDefinition Height="Auto"/> <!-- Footer Actions -->
+                <RowDefinition Height="Auto"/> <!-- 0. Header / Title Bar -->
+                <RowDefinition Height="Auto"/> <!-- 1. Unified Control Bar (Tabs + Search) -->
+                <RowDefinition Height="Auto"/> <!-- 2. Elevated KPI Summary Cards -->
+                <RowDefinition Height="*"/>    <!-- 3. Tabular DataGrid -->
+                <RowDefinition Height="Auto"/> <!-- 4. Footer Actions -->
             </Grid.RowDefinitions>
 
             <!-- 1. Custom Title Bar -->
@@ -83,88 +141,82 @@
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
                     Height="44">
                 <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Path Data="{StaticResource BarChartIconGeometry}"
-                          Fill="{Binding Theme.UploadBrush}"
-                          Width="14"
-                          Height="14"
-                          Stretch="Uniform"
-                          VerticalAlignment="Center"
-                          Margin="0,0,9,0"/>
-                    <TextBlock Text="Application Data Usage Report"
-                               Foreground="{Binding Theme.TextPrimaryBrush}"
-                               FontWeight="Bold"
-                               FontSize="13"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Text="— InternetMeter"
-                               Foreground="{Binding Theme.TextMutedBrush}"
-                               FontSize="12"
-                               Margin="6,0,0,0"
-                               VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Path Data="{StaticResource BarChartIconGeometry}"
+                              Fill="{Binding Theme.UploadBrush}"
+                              Width="14"
+                              Height="14"
+                              Stretch="Uniform"
+                              VerticalAlignment="Center"
+                              Margin="0,0,9,0"/>
+                        <TextBlock Text="Application Data Usage Report"
+                                   Foreground="{Binding Theme.TextPrimaryBrush}"
+                                   FontWeight="Bold"
+                                   FontSize="13"
+                                   VerticalAlignment="Center"/>
 
-                    <StackPanel x:Name="StandardModePanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed">
-                        <TextBlock Text="Standard Mode (Partial)"
-                                   Foreground="{Binding Theme.TextSecondaryBrush}"
-                                   FontSize="10.5"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center"
-                                   ToolTip="Non-Admin mode cannot observe Winsock apps like Speedtest.exe."/>
-                        <Button Content="Restart as Admin"
-                                Click="RestartAsAdmin_Click"
-                                Margin="6,0,0,0"
-                                Padding="8,2"
-                                FontSize="10"
-                                FontWeight="SemiBold"
-                                Foreground="{Binding Theme.TabActiveFgBrush}"
-                                Background="{Binding Theme.TabActiveBgBrush}"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                ToolTip="Relaunch InternetMeter as Administrator to enable accurate Kernel ETW per-app tracking">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="btnBd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="btnBd" Property="Opacity" Value="0.88"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
+                        <StackPanel x:Name="StandardModePanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed">
+                            <TextBlock Text="Standard Mode (Partial)"
+                                       Foreground="{Binding Theme.TextSecondaryBrush}"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       ToolTip="Non-Admin mode cannot observe Winsock apps like Speedtest.exe."/>
+                            <Button Content="Restart as Admin"
+                                    Click="RestartAsAdmin_Click"
+                                    Margin="6,0,0,0"
+                                    Padding="8,2"
+                                    FontSize="10"
+                                    FontWeight="SemiBold"
+                                    Foreground="{Binding Theme.TabActiveFgBrush}"
+                                    Background="{Binding Theme.TabActiveBgBrush}"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Relaunch InternetMeter as Administrator to enable accurate Kernel ETW per-app tracking">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="btnBd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="btnBd" Property="Opacity" Value="0.88"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
 
-                <!-- Close Window Button -->
-                <Button Grid.Column="1"
-                        Content="✕"
-                        AutomationProperties.Name="Close Usage Report"
-                        Style="{StaticResource ThemeWindowCloseBtnStyle}"
-                        Click="CloseButton_Click"
-                        ToolTip="Close Report (Esc)"/>
+                    <Button Grid.Column="1"
+                            Content="✕"
+                            AutomationProperties.Name="Close Usage Report"
+                            Style="{StaticResource ThemeWindowCloseBtnStyle}"
+                            Click="CloseButton_Click"
+                            ToolTip="Close Report (Esc)"/>
                 </Grid>
             </Border>
 
-            <!-- 2. Controls Bar: Timeframe Tabs + Search Filter -->
+            <!-- 2. Unified Control Bar: Timeframe Tabs + Search Input -->
             <Border Grid.Row="1"
                     Background="{Binding Theme.ControlsBarBrush}"
                     BorderBrush="{Binding Theme.CardBorderBrush}"
                     BorderThickness="0,1,0,1"
-                    Padding="14,10">
+                    Padding="16,10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="220"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Timeframe Segmented Selector -->
+                    <!-- Timeframe Segmented Control -->
                     <Border Grid.Column="0"
                             Background="{Binding Theme.InputBackgroundBrush}"
                             BorderBrush="{Binding Theme.CardBorderBrush}"
@@ -184,16 +236,20 @@
                                     Content="This Month"
                                     Style="{StaticResource TabButtonStyle}"
                                     Click="TabMonth_Click"/>
+                            <Button x:Name="TabYearBtn"
+                                    Content="1 Year"
+                                    Style="{StaticResource TabButtonStyle}"
+                                    Click="TabYear_Click"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Search Input Box -->
+                    <!-- Search Box -->
                     <Border Grid.Column="2"
                             Background="{Binding Theme.InputBackgroundBrush}"
                             BorderBrush="{Binding Theme.CardBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="6,3">
+                            CornerRadius="6"
+                            Padding="8,5">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -211,7 +267,7 @@
                                   Height="12"
                                   Stretch="Uniform"
                                   VerticalAlignment="Center"
-                                  Margin="3,0,7,0"/>
+                                  Margin="1,0,7,0"/>
 
                             <TextBox x:Name="SearchBox"
                                      Grid.Column="1"
@@ -224,7 +280,6 @@
                                      VerticalAlignment="Center"
                                      TextChanged="SearchBox_TextChanged"/>
 
-                            <!-- Placeholder Hint -->
                             <TextBlock x:Name="SearchPlaceholder"
                                        Grid.Column="1"
                                        Text="Filter apps..."
@@ -233,7 +288,6 @@
                                        IsHitTestVisible="False"
                                        VerticalAlignment="Center"/>
 
-                            <!-- Clear Button -->
                             <Button x:Name="ClearSearchBtn"
                                     Grid.Column="2"
                                     Content="✕"
@@ -253,47 +307,94 @@
                 </Grid>
             </Border>
 
-            <!-- 3. Summary Stats Banner -->
+            <!-- 3. Elevated Sentence-Case KPI Cards -->
             <Border Grid.Row="2"
                     Background="{Binding Theme.PanelBackgroundBrush}"
                     BorderBrush="{Binding Theme.CardBorderBrush}"
                     BorderThickness="0,0,0,1"
-                    Padding="16,10">
+                    Padding="16,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Total Data Card -->
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="TOTAL TRACKED" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="SummaryTotalText" Text="0 B" Foreground="{Binding Theme.TextPrimaryBrush}" FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <!-- Card 1: Total Tracked + DL/UL Ratio Bar -->
+                    <Border Grid.Column="0" Style="{StaticResource KpiCardBorderStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Total tracked" Foreground="{Binding Theme.TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock x:Name="SummaryTotalValueText" Text="0" Foreground="{Binding Theme.TextPrimaryBrush}" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" VerticalAlignment="Bottom"/>
+                                <TextBlock x:Name="SummaryTotalUnitText" Text="B" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="4,0,0,2" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                            <Border Grid.Row="2" Background="{Binding Theme.ProgressTrackBrush}" CornerRadius="2" Height="4" VerticalAlignment="Bottom" Margin="0,8,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="SummaryRatioDlCol" Width="0*"/>
+                                        <ColumnDefinition x:Name="SummaryRatioUlCol" Width="0*"/>
+                                        <ColumnDefinition x:Name="SummaryRatioEmptyCol" Width="100*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{Binding Theme.DownloadBrush}" CornerRadius="2,0,0,2"/>
+                                    <Border Grid.Column="1" Background="{Binding Theme.UploadBrush}" CornerRadius="0,2,2,0"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
 
-                    <!-- Download Card -->
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="DOWNLOAD" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="SummaryDlText" Text="↓ 0 B" Foreground="{Binding Theme.ReadableDownloadBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <!-- Card 2: Download + Share + Daily Avg -->
+                    <Border Grid.Column="2" Style="{StaticResource KpiCardBorderStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Download" Foreground="{Binding Theme.TextMutedBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="SummaryDlPercentText" Text="0%" Foreground="{Binding Theme.ReadableDownloadBrush}" FontFamily="Consolas" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <Control Style="{StaticResource DirectionArrowStyle}" Foreground="{Binding Theme.ReadableDownloadBrush}" Width="11" Height="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SummaryDlValueText" Text="0" Foreground="{Binding Theme.ReadableDownloadBrush}" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" VerticalAlignment="Bottom"/>
+                                <TextBlock x:Name="SummaryDlUnitText" Text="B" Foreground="{Binding Theme.ReadableDownloadBrush}" Opacity="0.78" FontSize="11" FontWeight="SemiBold" Margin="4,0,0,2" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SummaryDlAvgText" Text="" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,5,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
 
-                    <!-- Upload Card -->
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="UPLOAD" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="SummaryUlText" Text="↑ 0 B" Foreground="{Binding Theme.ReadableUploadBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <!-- Card 3: Upload + Share + Daily Avg -->
+                    <Border Grid.Column="4" Style="{StaticResource KpiCardBorderStyle}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Upload" Foreground="{Binding Theme.TextMutedBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="SummaryUlPercentText" Text="0%" Foreground="{Binding Theme.ReadableUploadBrush}" FontFamily="Consolas" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <Control Style="{StaticResource DirectionArrowStyle}" Tag="Up" Foreground="{Binding Theme.ReadableUploadBrush}" Width="11" Height="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SummaryUlValueText" Text="0" Foreground="{Binding Theme.ReadableUploadBrush}" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" VerticalAlignment="Bottom"/>
+                                <TextBlock x:Name="SummaryUlUnitText" Text="B" Foreground="{Binding Theme.ReadableUploadBrush}" Opacity="0.78" FontSize="11" FontWeight="SemiBold" Margin="4,0,0,2" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SummaryUlAvgText" Text="" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,5,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
 
-                    <!-- Active Apps Count Card -->
-                    <StackPanel Grid.Column="3">
-                        <TextBlock Text="APPLICATIONS" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="SummaryAppsText" Text="0 active · 0 closed" Foreground="{Binding Theme.TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0"/>
-                    </StackPanel>
+                    <!-- Card 4: Applications Count -->
+                    <Border Grid.Column="6" Style="{StaticResource KpiCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Applications" Foreground="{Binding Theme.TextMutedBrush}" FontSize="11" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="SummaryAppsTotalText" Text="0" Foreground="{Binding Theme.TextPrimaryBrush}" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="SummaryAppsText" Text="0 active · 0 closed" Foreground="{Binding Theme.TextMutedBrush}" FontSize="10.5" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 
-            <!-- 4. Records Data Grid -->
+            <!-- 4. Aligned Tabular DataGrid -->
             <Grid Grid.Row="3" Background="{Binding Theme.CardBackgroundBrush}">
                 <DataGrid x:Name="RecordsGrid"
                           AutoGenerateColumns="False"
@@ -315,13 +416,13 @@
                           MouseDoubleClick="RecordsGrid_MouseDoubleClick">
 
                     <DataGrid.Resources>
-                        <!-- Column Header Style -->
-                        <Style TargetType="DataGridColumnHeader">
+                        <!-- Base Column Header Style -->
+                        <Style x:Key="BaseColumnHeaderStyle" TargetType="DataGridColumnHeader">
                             <Setter Property="Background" Value="{Binding DataContext.Theme.PanelBackgroundBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Setter Property="FontSize" Value="11"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
-                            <Setter Property="Padding" Value="10,8"/>
+                            <Setter Property="Padding" Value="12,8"/>
                             <Setter Property="BorderThickness" Value="0,0,0,1"/>
                             <Setter Property="BorderBrush" Value="{Binding DataContext.Theme.CardBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                             <Setter Property="Cursor" Value="Hand"/>
@@ -386,9 +487,33 @@
                             </Setter>
                         </Style>
 
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource BaseColumnHeaderStyle}"/>
+
+                        <Style x:Key="RightColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource BaseColumnHeaderStyle}">
+                            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+                        </Style>
+
+                        <!-- Row Style: Accessible Name + Left Hover Accent -->
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleStatusLabel}"/>
+                            <Setter Property="Height" Value="36"/>
+                            <Setter Property="BorderThickness" Value="2,0,0,0"/>
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{Binding DataContext.Theme.RowSelectedBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Setter Property="BorderBrush" Value="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{Binding DataContext.Theme.RowSelectedBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Setter Property="BorderBrush" Value="{Binding DataContext.Theme.TabActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
                         <!-- Cell Style -->
                         <Style TargetType="DataGridCell">
-                            <Setter Property="Padding" Value="8,6"/>
+                            <Setter Property="Padding" Value="12,6"/>
                             <Setter Property="BorderThickness" Value="0"/>
                             <Setter Property="Template">
                                 <Setter.Value>
@@ -401,7 +526,7 @@
                             </Setter>
                             <Style.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{Binding DataContext.Theme.RowSelectedBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Setter Property="Background" Value="Transparent"/>
                                     <Setter Property="Foreground" Value="{Binding DataContext.Theme.RowSelectedFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 </Trigger>
                             </Style.Triggers>
@@ -409,154 +534,252 @@
                     </DataGrid.Resources>
 
                     <DataGrid.Columns>
-                        <!-- Application (Icon + Name + Status Dot) -->
-                        <DataGridTemplateColumn Header="Application" Width="2.4*" SortMemberPath="ProcessName">
+                        <!-- Column 0: Application (Uniform 18x18 Icon Slot + Clean Typography, No Pills/Dots) -->
+                        <DataGridTemplateColumn Header="Application" Width="2.3*" SortMemberPath="ProcessName">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- App Icon -->
-                                        <Image Source="{Binding Icon}"
-                                               Width="16"
-                                               Height="16"
-                                               Margin="0,0,8,0"
-                                               VerticalAlignment="Center">
-                                            <Image.Style>
-                                                <Style TargetType="Image">
-                                                    <Style.Triggers>
-                                                        <Trigger Property="Source" Value="{x:Null}">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Image.Style>
-                                        </Image>
+                                    <Grid VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
 
-                                        <!-- Name -->
-                                        <TextBlock Text="{Binding ProcessName}"
-                                                   Foreground="{Binding DataContext.Theme.ProcessNameBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="12"
-                                                   MaxWidth="150"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center"/>
-
-                                        <!-- Status Indicator Badge -->
-                                        <Border CornerRadius="4"
-                                                Padding="4,1"
-                                                Margin="8,0,0,0"
+                                        <Border Grid.Column="0"
+                                                Width="18"
+                                                Height="18"
+                                                CornerRadius="4"
+                                                Margin="0,0,10,0"
+                                                Background="{Binding DataContext.Theme.SurfaceElevatedBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                BorderBrush="{Binding DataContext.Theme.SurfaceBorderBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                BorderThickness="1"
                                                 VerticalAlignment="Center">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{Binding DataContext.Theme.ActiveBadgeBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            <Grid>
+                                                <Image Source="{Binding Icon}"
+                                                       Width="14"
+                                                       Height="14"
+                                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                                       VerticalAlignment="Center"
+                                                       HorizontalAlignment="Center">
+                                                    <Image.Style>
+                                                        <Style TargetType="Image">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="Source" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Image.Style>
+                                                </Image>
+                                                <Path Data="{StaticResource FallbackAppIconGeometry}"
+                                                      Stroke="{Binding DataContext.Theme.TextMutedBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      StrokeThickness="1.4"
+                                                      Width="11"
+                                                      Height="11"
+                                                      Stretch="Uniform"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center">
+                                                    <Path.Style>
+                                                        <Style TargetType="Path">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Path.Style>
+                                                </Path>
+                                            </Grid>
+                                        </Border>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ProcessName}"
+                                                   FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Binding AccessibleStatusLabel}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{Binding DataContext.Theme.ProcessNameBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsActive}" Value="False">
-                                                            <Setter Property="Background" Value="{Binding DataContext.Theme.ClosedBadgeBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                            <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                                            <Setter Property="FontWeight" Value="Medium"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Border.Style>
-                                            <TextBlock FontSize="9" FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="ACTIVE"/>
-                                                        <Setter Property="Foreground" Value="{Binding DataContext.Theme.ActiveBadgeFgBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsActive}" Value="False">
-                                                                <Setter Property="Text" Value="CLOSED"/>
-                                                                <Setter Property="Foreground" Value="{Binding DataContext.Theme.TextMutedBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
-                                    </StackPanel>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Uptime Column -->
-                        <DataGridTemplateColumn Header="Uptime" Width="0.85*" SortMemberPath="ActiveSeconds">
+                        <!-- Column 1: Active Time (Right-aligned Tabular) -->
+                        <DataGridTemplateColumn Header="Active Time" Width="0.9*" SortMemberPath="ActiveSeconds" HeaderStyle="{StaticResource RightColumnHeaderStyle}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding FormattedUptime}"
                                                Foreground="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                FontFamily="Consolas"
                                                FontSize="11.5"
+                                               Typography.NumeralAlignment="Tabular"
+                                               HorizontalAlignment="Right"
                                                ToolTip="{Binding UptimeTooltip}"
                                                VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Download Column -->
-                        <DataGridTemplateColumn Header="Download" Width="1*" SortMemberPath="TotalDownloadBytes">
+                        <!-- Column 2: Download (Right-aligned Value + Soft Unit) -->
+                        <DataGridTemplateColumn Header="Download" Width="1.0*" SortMemberPath="TotalDownloadBytes" HeaderStyle="{StaticResource RightColumnHeaderStyle}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding FormattedTotalDownload}"
-                                               Foreground="{Binding DataContext.Theme.DownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontFamily="Consolas"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FormattedTotalDownloadValue}"
+                                                   Foreground="{Binding DataContext.Theme.ReadableDownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Typography.NumeralAlignment="Tabular"
+                                                   VerticalAlignment="Bottom"/>
+                                        <TextBlock Text="{Binding FormattedTotalDownloadUnit}"
+                                                   Foreground="{Binding DataContext.Theme.ReadableDownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   Opacity="0.72"
+                                                   FontFamily="Consolas"
+                                                   FontSize="10"
+                                                   FontWeight="Medium"
+                                                   Margin="3,0,0,1"
+                                                   VerticalAlignment="Bottom"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Upload Column -->
-                        <DataGridTemplateColumn Header="Upload" Width="1*" SortMemberPath="TotalUploadBytes">
+                        <!-- Column 3: Upload (Right-aligned Value + Soft Unit) -->
+                        <DataGridTemplateColumn Header="Upload" Width="1.0*" SortMemberPath="TotalUploadBytes" HeaderStyle="{StaticResource RightColumnHeaderStyle}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding FormattedTotalUpload}"
-                                               Foreground="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontFamily="Consolas"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FormattedTotalUploadValue}"
+                                                   Foreground="{Binding DataContext.Theme.ReadableUploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Typography.NumeralAlignment="Tabular"
+                                                   VerticalAlignment="Bottom"/>
+                                        <TextBlock Text="{Binding FormattedTotalUploadUnit}"
+                                                   Foreground="{Binding DataContext.Theme.ReadableUploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   Opacity="0.72"
+                                                   FontFamily="Consolas"
+                                                   FontSize="10"
+                                                   FontWeight="Medium"
+                                                   Margin="3,0,0,1"
+                                                   VerticalAlignment="Bottom"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Total Column -->
-                        <DataGridTemplateColumn Header="Total" Width="1*" SortMemberPath="CombinedBytes">
+                        <!-- Column 4: Total (Right-aligned Bold Value + Soft Unit) -->
+                        <DataGridTemplateColumn Header="Total" Width="1.0*" SortMemberPath="CombinedBytes" HeaderStyle="{StaticResource RightColumnHeaderStyle}">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding FormattedTotal}"
-                                               Foreground="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontFamily="Consolas"
-                                               FontSize="12"
-                                               FontWeight="Bold"
-                                               VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FormattedTotalValue}"
+                                                   Foreground="{Binding DataContext.Theme.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Typography.NumeralAlignment="Tabular"
+                                                   VerticalAlignment="Bottom"/>
+                                        <TextBlock Text="{Binding FormattedTotalUnit}"
+                                                   Foreground="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   Opacity="0.82"
+                                                   FontFamily="Consolas"
+                                                   FontSize="10"
+                                                   FontWeight="Medium"
+                                                   Margin="3,0,0,1"
+                                                   VerticalAlignment="Bottom"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Share Progress Bar Column -->
-                        <DataGridTemplateColumn Header="Share" Width="1*" SortMemberPath="PercentageOfTotal">
+                        <!-- Column 5: Stacked DL/UL Share Bar + Hover Open-Folder Action -->
+                        <DataGridTemplateColumn Header="Share" Width="1.45*" SortMemberPath="PercentageOfTotal">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Grid VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Grid VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="34"/>
+                                            <ColumnDefinition Width="26"/>
                                         </Grid.ColumnDefinitions>
-                                        <ProgressBar Grid.Column="0"
-                                                     Value="{Binding PercentageOfTotal, Mode=OneWay}"
-                                                     Maximum="100"
-                                                     Height="6"
-                                                     Background="{Binding DataContext.Theme.ProgressTrackBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                     Foreground="{Binding DataContext.Theme.TabActiveBgBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                     BorderThickness="0"
-                                                     VerticalAlignment="Center"/>
+
+                                        <Border Grid.Column="0"
+                                                Background="{Binding DataContext.Theme.ProgressTrackBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CornerRadius="3"
+                                                Height="6"
+                                                VerticalAlignment="Center">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{Binding DownloadSharePercent, Converter={StaticResource StarGridLength}}"/>
+                                                    <ColumnDefinition Width="{Binding UploadSharePercent, Converter={StaticResource StarGridLength}}"/>
+                                                    <ColumnDefinition Width="{Binding RemainingSharePercent, Converter={StaticResource StarGridLength}}"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0"
+                                                        Background="{Binding DataContext.Theme.DownloadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CornerRadius="2"/>
+                                                <Border Grid.Column="1"
+                                                        Background="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CornerRadius="2"/>
+                                            </Grid>
+                                        </Border>
+
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding PercentageOfTotal, StringFormat={}{0:F0}%}"
                                                    Foreground="{Binding DataContext.Theme.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    FontFamily="Consolas"
-                                                   FontSize="10.5"
+                                                   FontSize="11"
                                                    FontWeight="SemiBold"
+                                                   Typography.NumeralAlignment="Tabular"
                                                    TextAlignment="Right"
                                                    VerticalAlignment="Center"
                                                    Margin="6,0,0,0"/>
+
+                                        <Button Grid.Column="2"
+                                                Margin="6,0,0,0"
+                                                AutomationProperties.Name="Open file location in Explorer"
+                                                ToolTip="Open file location in Explorer"
+                                                Click="OpenRowLocation_Click">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource RowActionBtnStyle}">
+                                                    <Setter Property="Opacity" Value="0"/>
+                                                    <Setter Property="IsHitTestVisible" Value="False"/>
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True"/>
+                                                                <Condition Binding="{Binding HasExecutableLocation}" Value="True"/>
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                            <Setter Property="IsHitTestVisible" Value="True"/>
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <Path Data="{StaticResource OpenExternalIconGeometry}"
+                                                  Stroke="{Binding DataContext.Theme.UploadBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  StrokeThickness="1.7"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Width="11"
+                                                  Height="11"
+                                                  Stretch="Uniform"/>
+                                        </Button>
                                     </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -564,7 +787,6 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <!-- Empty State Message -->
                 <TextBlock x:Name="EmptyStateText"
                            Text="No application traffic recorded for this timeframe."
                            Foreground="{Binding Theme.TextMutedBrush}"
@@ -581,7 +803,7 @@
                     BorderBrush="{Binding Theme.CardBorderBrush}"
                     BorderThickness="0,1,0,0"
                     CornerRadius="0,0,9,9"
-                    Padding="16,12">
+                    Padding="16,11">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -617,7 +839,6 @@
                                Text="Double-click row to open file in Explorer"
                                Foreground="{Binding Theme.TextMutedBrush}"
                                FontSize="11"
-                               FontStyle="Italic"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Center"/>
 
@@ -645,4 +866,3 @@
         </Grid>
     </Border>
 </Window>
-

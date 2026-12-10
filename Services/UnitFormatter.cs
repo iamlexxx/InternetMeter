@@ -27,17 +27,29 @@ public static class UnitFormatter
         };
     }
 
-    public static string FormatDataSize(long bytes)
+    public static (string Value, string Unit) FormatDataSizeParts(long bytes)
     {
         if (bytes < 0) bytes = 0;
 
+        const double kb = 1024.0;
+        const double mb = kb * 1024.0;
+        const double gb = mb * 1024.0;
+        const double tb = gb * 1024.0;
+
         return bytes switch
         {
-            < 1024 => $"{bytes} B",
-            < 1024 * 1024 => $"{(bytes / 1024.0):F1} KB",
-            < 1024 * 1024 * 1024 => $"{(bytes / (1024.0 * 1024.0)):F1} MB",
-            _ => $"{(bytes / (1024.0 * 1024.0 * 1024.0)):F2} GB"
+            < 1024 => (bytes.ToString(), "B"),
+            < 1024 * 1024 => ((bytes / kb).ToString("F1"), "KB"),
+            < 1024 * 1024 * 1024 => ((bytes / mb).ToString("F1"), "MB"),
+            < 1024L * 1024 * 1024 * 1024 => ((bytes / gb).ToString("F2"), "GB"),
+            _ => ((bytes / tb).ToString("F2"), "TB")
         };
+    }
+
+    public static string FormatDataSize(long bytes)
+    {
+        var (value, unit) = FormatDataSizeParts(bytes);
+        return $"{value} {unit}";
     }
 
     public static string FormatUptime(long totalSeconds)

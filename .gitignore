@@ -211,3 +211,9 @@ $RECYCLE.BIN/
 *.msix
 *.msm
 *.msp
+
+# --------------------------------------------------
+# 15. Local AI Agent Skills
+# --------------------------------------------------
+.agents/skills/anti-slop-design/
+.agents/skills/hallmark/

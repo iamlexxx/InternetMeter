@@ -264,5 +264,142 @@ public class TrafficJournalServiceTests : IDisposable
         var reloaded = new TrafficJournalService(_tempFile);
         Assert.Empty(reloaded.GetRecords(TrafficTimeframe.Today, SpeedUnit.Mbps));
         Assert.Empty(reloaded.GetRecords(TrafficTimeframe.Month, SpeedUnit.Mbps));
+        Assert.Empty(reloaded.GetRecords(TrafficTimeframe.Year, SpeedUnit.Mbps));
+    }
+
+    [Fact]
+    public void YearTimeframe_Retains365RollingDays_PrunesOlder_AndPersistsExePaths()
+    {
+        string day45 = DateTime.UtcNow.AddDays(-45).ToString("yyyy-MM-dd");
+        string day200 = DateTime.UtcNow.AddDays(-200).ToString("yyyy-MM-dd");
+        string day400 = DateTime.UtcNow.AddDays(-400).ToString("yyyy-MM-dd");
+
+        string seededJson =
+            $"{{\"Version\":1,\"Days\":{{" +
+            $"\"{day45}\":{{\"appA.exe\":{{\"Dl\":2000,\"Ul\":500,\"ActiveSec\":120}}}}," +
+            $"\"{day200}\":{{\"appA.exe\":{{\"Dl\":1000,\"Ul\":500,\"ActiveSec\":60}}}}," +
+            $"\"{day400}\":{{\"expired.exe\":{{\"Dl\":9999,\"Ul\":9999,\"ActiveSec\":999}}}}" +
+            $"}},\"ExePaths\":{{\"appA.exe\":\"C:\\\\Apps\\\\appA.exe\"}}}}";
+        File.WriteAllText(_tempFile, seededJson);
+
+        var reloaded = new TrafficJournalService(_tempFile);
+        var yearRecords = reloaded.GetRecords(TrafficTimeframe.Year, SpeedUnit.Mbps);
+        var monthRecords = reloaded.GetRecords(TrafficTimeframe.Month, SpeedUnit.Mbps);
+
+        var appA = Assert.Single(yearRecords);
+        Assert.Equal("appA.exe", appA.ProcessName);
+        Assert.Equal(3000L, appA.TotalDownloadBytes);
+        Assert.Equal(1000L, appA.TotalUploadBytes);
+        Assert.Equal(180L, appA.ActiveSeconds);
+        Assert.Equal(@"C:\Apps\appA.exe", appA.ExecutablePath);
+        Assert.True(appA.HasExecutableLocation);
+        Assert.DoesNotContain(yearRecords, r => r.ProcessName == "expired.exe");
+        Assert.Empty(monthRecords);
+
+        Assert.Equal(75.0, appA.DownloadSharePercent, 2);
+        Assert.Equal(25.0, appA.UploadSharePercent, 2);
+        Assert.Equal(100.0, appA.PercentageOfTotal, 2);
+        Assert.Equal(0.0, appA.RemainingSharePercent, 2);
+        Assert.Equal(("2.9", "KB"), (appA.FormattedTotalDownloadValue, appA.FormattedTotalDownloadUnit));
+
+        Assert.Equal(2, reloaded.GetTrackedDayCount(TrafficTimeframe.Year));
+
+        reloaded.RecordTraffic("appB.exe", @"C:\Apps\appB.exe", null, 500, 500, 0, 0, true);
+        reloaded.SaveHistory();
+        var reloadedAgain = new TrafficJournalService(_tempFile);
+        var persistedB = reloadedAgain.GetRecords(TrafficTimeframe.Year, SpeedUnit.Mbps).Single(r => r.ProcessName == "appB.exe");
+        Assert.Equal(@"C:\Apps\appB.exe", persistedB.ExecutablePath);
+    }
+
+    [Fact]
+    public void ReloadedHistoricalRecords_ExtractFrozenIconFromPersistedPath_AndEnvironmentFallback()
+    {
+        string realExe = !string.IsNullOrEmpty(Environment.ProcessPath) && File.Exists(Environment.ProcessPath)
+            ? Environment.ProcessPath
+            : Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        string realProcessName = Path.GetFileName(realExe);
+
+        // Simulate saving with explicit ExePath but without an in-memory icon cached across restart
+        _journal.RecordTraffic(realProcessName, realExe, null, 2048, 512, 0, 0, true);
+        _journal.SaveHistory();
+
+        var reloaded = new TrafficJournalService(_tempFile);
+        var yearRecord = reloaded.GetRecords(TrafficTimeframe.Year, SpeedUnit.Mbps)
+            .Single(r => r.ProcessName.Equals(realProcessName, StringComparison.OrdinalIgnoreCase));
+
+        Assert.False(yearRecord.IsActive);
+        Assert.Equal(realExe, yearRecord.ExecutablePath);
+        Assert.NotNull(yearRecord.Icon);
+        Assert.True(yearRecord.Icon.IsFrozen);
+
+        // Simulate legacy usage_history.json lacking ExePaths (cmd.exe resolves from System32, System.exe stays null)
+        string legacyPath = Path.Combine(Path.GetTempPath(), $"traffic_legacy_{Guid.NewGuid():N}.json");
+        try
+        {
+            string todayKey = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            File.WriteAllText(
+                legacyPath,
+                $"{{\"Version\":1,\"Days\":{{\"{todayKey}\":{{\"cmd.exe\":{{\"Dl\":1024,\"Ul\":64,\"ActiveSec\":5}},\"System.exe\":{{\"Dl\":512,\"Ul\":32,\"ActiveSec\":5}}}}}}}}");
+
+            var legacyJournal = new TrafficJournalService(legacyPath);
+            var records = legacyJournal.GetRecords(TrafficTimeframe.Year, SpeedUnit.Mbps);
+
+            var cmdRecord = records.Single(r => r.ProcessName.Equals("cmd.exe", StringComparison.OrdinalIgnoreCase));
+            Assert.True(File.Exists(cmdRecord.ExecutablePath));
+            Assert.NotNull(cmdRecord.Icon);
+            Assert.True(cmdRecord.Icon.IsFrozen);
+
+            var systemRecord = records.Single(r => r.ProcessName.Equals("System.exe", StringComparison.OrdinalIgnoreCase));
+            Assert.Null(systemRecord.ExecutablePath);
+            Assert.Null(systemRecord.Icon);
+        }
+        finally
+        {
+            if (File.Exists(legacyPath))
+            {
+                try { File.Delete(legacyPath); } catch { }
+            }
+        }
+    }
+
+    [Fact]
+    public void TryNormalizeExistingExe_AndIndexExecutablesInDirectory_HandleQuotedIconResourcesAndDepth()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), $"im_exe_idx_{Guid.NewGuid():N}");
+        try
+        {
+            string depth1Dir = Path.Combine(tempRoot, "Speedtest");
+            string depth3Dir = Path.Combine(tempRoot, "Vendor", "Product", "Bin");
+            string tooDeepDir = Path.Combine(depth3Dir, "Extra");
+            Directory.CreateDirectory(depth1Dir);
+            Directory.CreateDirectory(tooDeepDir);
+
+            string depth1Exe = Path.Combine(depth1Dir, "MockSpeedtest.exe");
+            string depth3Exe = Path.Combine(depth3Dir, "MockClient.exe");
+            string depth4Exe = Path.Combine(tooDeepDir, "TooDeep.exe");
+            File.WriteAllBytes(depth1Exe, []);
+            File.WriteAllBytes(depth3Exe, []);
+            File.WriteAllBytes(depth4Exe, []);
+
+            // DisplayIcon formats from Windows Uninstall registry entries
+            Assert.Equal(depth1Exe, TrafficJournalService.TryNormalizeExistingExe($"\"{depth1Exe}\",0"));
+            Assert.Equal(depth1Exe, TrafficJournalService.TryNormalizeExistingExe($"\"{depth1Exe}\", -101"));
+            Assert.Equal(depth1Exe, TrafficJournalService.TryNormalizeExistingExe($"{depth1Exe},0"));
+            Assert.Null(TrafficJournalService.TryNormalizeExistingExe(Path.Combine(tempRoot, "missing.exe")));
+
+            var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            TrafficJournalService.IndexExecutablesInDirectory(tempRoot, maxDepth: 3, skipReparsePoints: true, index);
+
+            Assert.Equal(depth1Exe, index["MockSpeedtest.exe"]);
+            Assert.Equal(depth3Exe, index["MockClient.exe"]);
+            Assert.False(index.ContainsKey("TooDeep.exe"));
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
     }
 }

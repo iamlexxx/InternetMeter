@@ -465,19 +465,7 @@ public class ProcessNetworkService : IProcessNetworkService, IDisposable
             try
             {
                 exePath = proc.MainModule?.FileName;
-                if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
-                {
-                    using var sysIcon = Icon.ExtractAssociatedIcon(exePath);
-                    if (sysIcon != null)
-                    {
-                        var bmpSource = Imaging.CreateBitmapSourceFromHIcon(
-                            sysIcon.Handle,
-                            Int32Rect.Empty,
-                            BitmapSizeOptions.FromEmptyOptions());
-                        bmpSource.Freeze();
-                        icon = bmpSource;
-                    }
-                }
+                icon = TryExtractIconFromFile(exePath);
             }
             catch
             {
@@ -496,5 +484,32 @@ public class ProcessNetworkService : IProcessNetworkService, IDisposable
 
         _metadataCache[pid] = new CachedMetadata(name, icon, exePath, startTimeUtc, nowTicks);
         return (name, icon, exePath, startTimeUtc);
+    }
+
+    internal static ImageSource? TryExtractIconFromFile(string? exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath))
+            return null;
+
+        try
+        {
+            if (!File.Exists(exePath))
+                return null;
+
+            using var sysIcon = Icon.ExtractAssociatedIcon(exePath);
+            if (sysIcon == null)
+                return null;
+
+            var bmpSource = Imaging.CreateBitmapSourceFromHIcon(
+                sysIcon.Handle,
+                Int32Rect.Empty,
+                BitmapSizeOptions.FromEmptyOptions());
+            bmpSource.Freeze();
+            return bmpSource;
+        }
+        catch
+        {
+            return null;
+        }
     }
 }

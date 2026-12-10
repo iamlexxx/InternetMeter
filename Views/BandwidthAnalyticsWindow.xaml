@@ -83,30 +83,6 @@
             </Setter>
         </Style>
 
-        <!-- Window Minimize Control Button Style -->
-        <Style x:Key="TitleBarBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{Binding DataContext.TextSecondaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{Binding DataContext.CurrentTokens.ControlHoverBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                <Setter Property="Foreground" Value="{Binding DataContext.CurrentTokens.TextPrimaryBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -156,11 +132,6 @@
                                Foreground="{Binding CurrentTokens.TextPrimaryBrush}"
                                FontWeight="Bold"
                                FontSize="13"
-                               VerticalAlignment="Center"/>
-                    <TextBlock Text="— 24h Rolling Inspector"
-                               Foreground="{Binding CurrentTokens.TextMutedBrush}"
-                               FontSize="12"
-                               Margin="6,0,0,0"
                                VerticalAlignment="Center"/>
                 </StackPanel>
 
@@ -219,20 +190,13 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Right Window Control Buttons -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
-                    <Button Style="{StaticResource TitleBarBtnStyle}"
-                            AutomationProperties.Name="Minimize Bandwidth Analytics"
-                            Click="MinimizeButton_Click"
-                            ToolTip="Minimize">
-                        <TextBlock Text="─" FontSize="11"/>
-                    </Button>
-                    <Button Content="✕"
-                            AutomationProperties.Name="Close Bandwidth Analytics"
-                            Style="{StaticResource ThemeWindowCloseBtnStyle}"
-                            Click="CloseButton_Click"
-                            ToolTip="Close (Esc)"/>
-                </StackPanel>
+                <!-- Right Window Control Button -->
+                <Button Grid.Column="2"
+                        Content="✕"
+                        AutomationProperties.Name="Close Bandwidth Analytics"
+                        Style="{StaticResource ThemeWindowCloseBtnStyle}"
+                        Click="CloseButton_Click"
+                        ToolTip="Close (Esc)"/>
                 </Grid>
             </Border>
 

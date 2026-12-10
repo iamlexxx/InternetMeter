@@ -54,6 +54,7 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         _refreshTimer.Tick += RefreshTimer_Tick;
 
         InitializeComponent();
+        UpdateTabStyles();
         Loaded += UsageReportWindow_Loaded;
         Closed += UsageReportWindow_Closed;
     }
@@ -119,9 +120,44 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
             }, DispatcherPriority.Loaded);
         }
 
-        SummaryTotalText.Text = UnitFormatter.FormatDataSize(summary.TotalCombined);
-        SummaryDlText.Text = $"↓ {UnitFormatter.FormatDataSize(summary.TotalDownload)}";
-        SummaryUlText.Text = $"↑ {UnitFormatter.FormatDataSize(summary.TotalUpload)}";
+        var (totalVal, totalUnit) = UnitFormatter.FormatDataSizeParts(summary.TotalCombined);
+        var (dlVal, dlUnit) = UnitFormatter.FormatDataSizeParts(summary.TotalDownload);
+        var (ulVal, ulUnit) = UnitFormatter.FormatDataSizeParts(summary.TotalUpload);
+
+        SummaryTotalValueText.Text = totalVal;
+        SummaryTotalUnitText.Text = totalUnit;
+
+        double dlShare = summary.TotalCombined > 0 ? (summary.TotalDownload / (double)summary.TotalCombined) * 100.0 : 0.0;
+        double ulShare = summary.TotalCombined > 0 ? (summary.TotalUpload / (double)summary.TotalCombined) * 100.0 : 0.0;
+        double emptyShare = Math.Max(0.0, 100.0 - (dlShare + ulShare));
+        SummaryRatioDlCol.Width = new GridLength(dlShare, GridUnitType.Star);
+        SummaryRatioUlCol.Width = new GridLength(ulShare, GridUnitType.Star);
+        SummaryRatioEmptyCol.Width = new GridLength(emptyShare, GridUnitType.Star);
+
+        SummaryDlValueText.Text = dlVal;
+        SummaryDlUnitText.Text = dlUnit;
+        SummaryDlPercentText.Text = summary.TotalCombined > 0 ? $"{dlShare:F1}%" : "0%";
+
+        SummaryUlValueText.Text = ulVal;
+        SummaryUlUnitText.Text = ulUnit;
+        SummaryUlPercentText.Text = summary.TotalCombined > 0 ? $"{ulShare:F1}%" : "0%";
+
+        bool showDailyAverage = (_currentTimeframe == TrafficTimeframe.Month || _currentTimeframe == TrafficTimeframe.Year);
+        int trackedDays = showDailyAverage ? Math.Max(1, _journal.GetTrackedDayCount(_currentTimeframe)) : 1;
+        if (showDailyAverage && trackedDays > 1 && summary.TotalCombined > 0)
+        {
+            SummaryDlAvgText.Text = $"~{UnitFormatter.FormatDataSize(summary.TotalDownload / trackedDays)} / day";
+            SummaryUlAvgText.Text = $"~{UnitFormatter.FormatDataSize(summary.TotalUpload / trackedDays)} / day";
+            SummaryDlAvgText.Visibility = Visibility.Visible;
+            SummaryUlAvgText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            SummaryDlAvgText.Visibility = Visibility.Collapsed;
+            SummaryUlAvgText.Visibility = Visibility.Collapsed;
+        }
+
+        SummaryAppsTotalText.Text = (summary.ActiveCount + summary.ClosedCount).ToString();
         SummaryAppsText.Text = $"{summary.ActiveCount} active · {summary.ClosedCount} closed";
     }
 
@@ -167,36 +203,37 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
         var activeFg = Theme.TabActiveFgBrush;
         var inactiveFg = Theme.TextSecondaryBrush;
 
-        TabSessionBtn.Background = _currentTimeframe == TrafficTimeframe.Session ? activeBg : InactiveTabBg;
-        TabSessionBtn.Foreground = _currentTimeframe == TrafficTimeframe.Session ? activeFg : inactiveFg;
+        (System.Windows.Controls.Button Button, TrafficTimeframe Timeframe)[] tabs =
+        [
+            (TabSessionBtn, TrafficTimeframe.Session),
+            (TabTodayBtn, TrafficTimeframe.Today),
+            (TabMonthBtn, TrafficTimeframe.Month),
+            (TabYearBtn, TrafficTimeframe.Year)
+        ];
 
-        TabTodayBtn.Background = _currentTimeframe == TrafficTimeframe.Today ? activeBg : InactiveTabBg;
-        TabTodayBtn.Foreground = _currentTimeframe == TrafficTimeframe.Today ? activeFg : inactiveFg;
-
-        TabMonthBtn.Background = _currentTimeframe == TrafficTimeframe.Month ? activeBg : InactiveTabBg;
-        TabMonthBtn.Foreground = _currentTimeframe == TrafficTimeframe.Month ? activeFg : inactiveFg;
+        foreach (var (button, timeframe) in tabs)
+        {
+            bool isSelected = _currentTimeframe == timeframe;
+            button.Tag = isSelected ? "Active" : "Inactive";
+            button.Background = isSelected ? activeBg : InactiveTabBg;
+            button.Foreground = isSelected ? activeFg : inactiveFg;
+        }
     }
 
-    private void TabSession_Click(object sender, RoutedEventArgs e)
+    private void SelectTimeframe(TrafficTimeframe timeframe)
     {
-        _currentTimeframe = TrafficTimeframe.Session;
+        _currentTimeframe = timeframe;
         UpdateTabStyles();
         ReloadData();
     }
 
-    private void TabToday_Click(object sender, RoutedEventArgs e)
-    {
-        _currentTimeframe = TrafficTimeframe.Today;
-        UpdateTabStyles();
-        ReloadData();
-    }
+    private void TabSession_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TrafficTimeframe.Session);
 
-    private void TabMonth_Click(object sender, RoutedEventArgs e)
-    {
-        _currentTimeframe = TrafficTimeframe.Month;
-        UpdateTabStyles();
-        ReloadData();
-    }
+    private void TabToday_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TrafficTimeframe.Today);
+
+    private void TabMonth_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TrafficTimeframe.Month);
+
+    private void TabYear_Click(object sender, RoutedEventArgs e) => SelectTimeframe(TrafficTimeframe.Year);
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -259,22 +296,38 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        if (RecordsGrid.SelectedItem is ProcessUsageRecord record && !string.IsNullOrEmpty(record.ExecutablePath))
+        OpenExecutableInExplorer(RecordsGrid.SelectedItem as ProcessUsageRecord);
+    }
+
+    private void OpenRowLocation_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ProcessUsageRecord record })
         {
-            try
+            OpenExecutableInExplorer(record);
+            e.Handled = true;
+        }
+    }
+
+    private static void OpenExecutableInExplorer(ProcessUsageRecord? record)
+    {
+        if (record == null || string.IsNullOrEmpty(record.ExecutablePath))
+        {
+            return;
+        }
+
+        try
+        {
+            if (File.Exists(record.ExecutablePath))
             {
-                if (File.Exists(record.ExecutablePath))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{record.ExecutablePath}\"")
                 {
-                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{record.ExecutablePath}\"")
-                    {
-                        UseShellExecute = true
-                    });
-                }
+                    UseShellExecute = true
+                });
             }
-            catch
-            {
-                // Fallback or permission restricted
-            }
+        }
+        catch
+        {
+            // Fallback or permission restricted
         }
     }
 
@@ -296,7 +349,7 @@ public partial class UsageReportWindow : Window, INotifyPropertyChanged
     private void ClearHistory_Click(object sender, RoutedEventArgs e)
     {
         var result = System.Windows.MessageBox.Show(
-            "Are you sure you want to permanently delete all saved application traffic history (including Today and This Month) and clear the current session?\n\nThis action cannot be undone.",
+            "Are you sure you want to permanently delete all saved application traffic history (including Today, This Month, and 1 Year) and clear the current session?\n\nThis action cannot be undone.",
             "Clear All Usage History",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);

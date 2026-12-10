@@ -1449,15 +1449,17 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
+                                <TextBlock x:Name="NotchSessionStatsText"
+                                           Grid.Column="0"
                                            Text="{Binding SessionStatsText}"
+                                           Visibility="{Binding ShowFooter, Converter={StaticResource BoolToVis}}"
                                            Foreground="{Binding TextMutedBrush}"
                                            FontSize="9.5"
                                            FontFamily="Segoe UI, Consolas"
                                            TextTrimming="CharacterEllipsis"
                                            Margin="0,0,6,0"
                                            VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel x:Name="NotchQuickActionsPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Style="{StaticResource GlassButtonStyle}"
                                             AutomationProperties.Name="Open Bandwidth Analytics"
                                             Command="{Binding OpenAnalyticsCommand}"
